@@ -17,6 +17,8 @@ export const GALLERIES = {
   clockit: {
     title: 'CLOCK IT',
     sub: '27.11.26',
+    // square cover shown above the photos (it carries the title, so the h1 is screen-reader only)
+    cover: { src: '/work/clockit/clockit-cover.webp', w: 1254, h: 1254 },
     photos: [
       { src: '/work/clockit/clockit-01.webp', w: 1800, h: 1192 },
       { src: '/work/clockit/clockit-02.webp', w: 1800, h: 1192 },

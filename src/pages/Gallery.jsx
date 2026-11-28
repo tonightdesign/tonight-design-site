@@ -139,9 +139,21 @@ export default function Gallery({ slug }) {
     <div className="yuu">
       <Header simple />
       <main id="main" className="wrap yuu-main">
-        <div className="yuu-hd">
-          <div>
-            <h1 translate="no">{g.title}</h1>
+        <div className={g.cover ? 'yuu-hd has-cover' : 'yuu-hd'}>
+          {g.cover && (
+            <img
+              className="yuu-cover"
+              src={g.cover.src}
+              srcSet={`${small(g.cover.src)} 900w, ${g.cover.src} ${g.cover.w}w`}
+              sizes="(max-width: 699px) 100vw, 460px"
+              width={g.cover.w}
+              height={g.cover.h}
+              alt=""
+              fetchPriority="high"
+            />
+          )}
+          <div className="yuu-hd-tx">
+            <h1 translate="no" className={g.cover ? 'sr' : undefined}>{g.title}</h1>
             {g.sub && <p className="yuu-sub" translate="no">{g.sub}</p>}
           </div>
           <Download slug={slug} />

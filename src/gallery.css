@@ -36,3 +36,15 @@
 .yuu-lb-nav.yuu-next{right:8px}
 .yuu-lb-n{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-family:var(--mono);font-size:12px;color:var(--dim)}
 @media (max-width:699px){.yuu-lb-nav{top:auto;bottom:max(2px,env(safe-area-inset-bottom));transform:none}}
+
+/* cover (e.g. /clockit): full width on phones; on desktop the cover sits left, date and download beside it */
+.yuu-cover{width:100%;height:auto;display:block}
+.yuu-hd.has-cover{flex-direction:column;align-items:stretch;gap:20px}
+.yuu-hd.has-cover .yuu-sub{margin-top:0}
+@media (max-width:699px){.yuu-hd.has-cover{display:grid;grid-template-columns:auto auto;align-items:center;justify-content:space-between}.yuu-hd.has-cover .yuu-cover{grid-column:1/-1}.yuu-hd.has-cover .yuu-pw{grid-column:1/-1}}
+@media (min-width:700px){
+  .yuu-hd.has-cover{display:grid;grid-template-columns:min(460px,45%) auto;grid-template-rows:1fr auto auto;column-gap:32px;row-gap:16px;align-items:end;justify-content:start}
+  .yuu-hd.has-cover .yuu-cover{grid-row:1/4}
+  .yuu-hd.has-cover .yuu-hd-tx{grid-column:2;grid-row:2}
+  .yuu-hd.has-cover>.btn,.yuu-hd.has-cover>.yuu-pw{grid-column:2;grid-row:3;justify-self:start}
+}

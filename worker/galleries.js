@@ -34,6 +34,7 @@ export const GALLERIES = {
     zip: 'clockit-27.11.26.zip',
     folder: 'Clock It 27.11.26/',
     files: [
+      { name: 'clockit-cover.png', size: 3302844, crc: 1960229237 },
       { name: 'clockit-01.jpg', size: 9277400, crc: 1051054989 },
       { name: 'clockit-02.jpg', size: 10490394, crc: 854242582 },
       { name: 'clockit-03.jpg', size: 10296219, crc: 670865223 },
