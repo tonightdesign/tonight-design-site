@@ -159,7 +159,7 @@ function render(){
     bindSnap();heatTimer=setTimeout(heat,2500);
   }
   if(st.i)scrollToIdx(st.i,false);
-  {const on=document.querySelector('#adSeg .adbtn[aria-pressed=true]');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'})}
+  {const on=document.querySelector('#adSeg .adbtn[aria-pressed=true]');if(on&&document.body.classList.contains('m')){const l=$('adSeg');l.scrollLeft=Math.max(0,on.offsetLeft-l.offsetLeft-10)}}
   document.body.style.setProperty('--fill',st.pl==='feed'?(CONFIG.fillDark||'#111111'):(CONFIG.fillLight||'#efece8'));
   stripKey='';setTimeout(fit,0);
 }
