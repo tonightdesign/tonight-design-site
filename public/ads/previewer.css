@@ -69,7 +69,8 @@ main{position:relative;min-width:0;min-height:0;height:100vh;height:100dvh;overf
 .dots i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.3}
 .dots i.on{opacity:1}
 /* FEED */
-.feed{position:absolute;inset:0;background:#fff;color:#111;overflow:hidden;padding-top:34px}
+.feed{position:absolute;inset:0;background:#fff;color:#111;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-top:34px}
+.feed::-webkit-scrollbar{display:none}
 .feed .top{display:flex;justify-content:space-between;align-items:center;padding:8px 14px 10px;border-bottom:1px solid #efefef}
 .feed .top .w{font-size:22px;font-weight:600;letter-spacing:-.02em;font-family:Georgia,serif;font-style:italic}
 .feed .ph{display:flex;align-items:center;justify-content:space-between;padding:10px 12px}

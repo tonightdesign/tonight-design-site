@@ -35,7 +35,7 @@ export default {
     if (gallery?.kind === 'login') return handleGalleryLogin(gallery.slug, request, env)
     if (gallery?.kind === 'files') return handleGalleryFiles(gallery.slug, request, env, ctx)
     // Ads previews change often: make browsers check for a fresh copy of the page every time
-    if (/^\/[a-z0-9-]+\/ads\/(index\.html)?$/i.test(url.pathname)) {
+    if (/^\/[a-z0-9-]+\/ads\/(index\.html)?$/i.test(url.pathname) || /^\/ads\/previewer\.(css|js)$/.test(url.pathname)) {
       const res = await env.ASSETS.fetch(request)
       const out = new Response(res.body, res)
       out.headers.set('Cache-Control', 'no-cache')
