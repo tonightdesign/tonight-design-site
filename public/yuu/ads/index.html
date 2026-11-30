@@ -12,7 +12,7 @@
 <script>
 /* YUU Temaki + HiFi Bar ads preview: tonight.design/yuu/ads
    Frames live in this folder's img/ (WebP 1080x1920 for stories and reels; video as H.264 720x1280 with a poster).
-   Feed shows the vertical creative cropped to 4:5 unless an ad has its own feed frames.
+   Every ad has its own 4:5 feed frames (no logo, the profile row already shows it) and 9:16 frames for Stories and Reels. Ad 2 runs in Stories only (its location line sits in the Reels caption area).
    status: draft | review | approved | live */
 const V=(id,label,status='review')=>({
   en:[{video:`/yuu/ads/img/${id}-en.mp4`,src:`/yuu/ads/img/${id}-en-poster.jpg`,label,status}],
@@ -28,10 +28,10 @@ AdsPreview({
   languages:{en:'EN', es:'ES'},
   campaigns:[{id:'week1', label:'Week 1'}],
   ads:{
-    a1:{camp:'week1', name:'Ad 1 · Video', vert:V('ad1','Temakis, cocktails and vinyl')},
-    a2:{camp:'week1', name:'Ad 2 · Vinyl', vert:I('ad2','Dinner, drinks and vinyl')},
-    a3:{camp:'week1', name:'Ad 3 · Temakis', vert:I('ad3','Temakis from $170')},
-    a4:{camp:'week1', name:'Ad 4 · The week', vert:I('ad4','Every night is different')}
+    a1:{camp:'week1', name:'Ad 1 · Video', vert:V('ad1','Temakis, cocktails and vinyl'), feed:V('ad1-feed','Temakis, cocktails and vinyl')},
+    a2:{camp:'week1', name:'Ad 2 · Vinyl', vert:I('ad2','Dinner, drinks and vinyl'), feed:I('ad2-feed','Dinner, drinks and vinyl')},
+    a3:{camp:'week1', name:'Ad 3 · Temakis', vert:I('ad3','Temakis from $170'), feed:I('ad3-feed','Temakis from $170')},
+    a4:{camp:'week1', name:'Ad 4 · The week', vert:I('ad4','Every night is different'), feed:I('ad4-feed','Every night is different')}
   }
 });
 </script>
