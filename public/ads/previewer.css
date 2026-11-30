@@ -1,7 +1,7 @@
 /* tonight.design Ads Preview. Base = tonight.design (night ground, grain, cyan for the active choice).
    Layout: ads listed on the left, the Instagram screen on its own (no phone frame), placement and language tabs above it.
    A brand page overrides the tokens through AdsPreview({theme, fonts, brand.logo}). */
-:root{--top:34px;--fb:122px;--rt:50px;--tb:106px;--bg:#1a1a1a;--panel:#202323;--line:#2d3333;--ink:#ffffff;--muted:#b9c1c1;--accent:#03bdd3;--accent-ink:#0b1414;--grain:url("/img/grain.png");
+:root{--top:34px;--fb:122px;--rt:50px;--tb:106px;--rb:106px;--bg:#1a1a1a;--panel:#202323;--line:#2d3333;--ink:#ffffff;--muted:#b9c1c1;--accent:#03bdd3;--accent-ink:#0b1414;--grain:url("/img/grain.png");
   --ui:"Inter","Helvetica Neue",Arial,sans-serif;--label:"Noto Sans Mono",ui-monospace,monospace;--title:var(--label);--side:340px}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -88,31 +88,31 @@ main{position:relative;min-width:0;min-height:0;height:100vh;height:100dvh;overf
 .feed .meta{font-size:11px;color:#8e8e8e;padding:4px 12px 14px}
 /* STORIES + REELS */
 .vert{position:absolute;inset:0;background:#000}
-.story .frame{position:absolute;left:0;right:0;top:var(--top);bottom:var(--fb);overflow:hidden;border-radius:8px}
+.story .frame{position:absolute;left:0;right:0;top:var(--top);height:604px;overflow:hidden;border-radius:8px}
 .story .strack{position:absolute;inset:0;display:flex;transition:transform .35s ease}
 .story .strack img,.story .strack video{flex:0 0 100%;width:100%;height:100%;object-fit:cover;display:block}
 .story .bars{position:absolute;top:calc(var(--top) + 8px);left:8px;right:8px;display:flex;gap:3px;z-index:5}
 .story .bars span{flex:1;height:2.5px;background:rgba(255,255,255,.35);border-radius:2px;overflow:hidden}
 .story .bars span i{display:block;height:100%;width:0;background:#fff}
 .story .hd{position:absolute;top:calc(var(--top) + 20px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;z-index:5;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-.story .tap{position:absolute;top:var(--top);bottom:var(--fb);width:50%;z-index:4;cursor:pointer}
+.story .tap{position:absolute;top:var(--top);height:604px;width:50%;z-index:4;cursor:pointer}
 .story .tap.l{left:0}.story .tap.r{right:0}
-.story .ctaw{position:absolute;left:0;right:0;bottom:calc(var(--fb) + 22px);display:flex;flex-direction:column;align-items:center;gap:2px;z-index:6}
+.story .ctaw{position:absolute;left:0;right:0;top:calc(var(--top) + 520px);display:flex;flex-direction:column;align-items:center;gap:2px;z-index:6}
 .story .pill{background:#fff;color:#111;font-size:13.5px;font-weight:600;padding:9px 18px;border-radius:20px;box-shadow:0 1px 6px rgba(0,0,0,.25)}
 .story .foot{position:absolute;left:0;right:0;bottom:0;height:calc(var(--fb) + 4px);display:flex;align-items:flex-start;justify-content:space-between;padding:16px 16px 0;gap:12px}
 .story .reply{flex:1;border:1px solid rgba(255,255,255,.5);border-radius:22px;height:42px;display:flex;align-items:center;padding:0 16px;font-size:13px;opacity:.8}
 .story .foot .ico{margin-top:9px}
-.reels .snap{position:absolute;left:0;right:0;top:var(--rt);bottom:var(--tb)}
+.reels .snap{position:absolute;left:0;right:0;top:var(--rt);height:604px}
 .reels .snap>div{height:100%}
-.reels .grad{position:absolute;left:0;right:0;bottom:var(--tb);height:254px;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.55));pointer-events:none}
+.reels .grad{position:absolute;left:0;right:0;bottom:var(--rb);height:254px;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.55));pointer-events:none}
 .reels .hd{position:absolute;top:calc(var(--rt) + 10px);left:16px;right:16px;display:flex;justify-content:space-between;font-size:18px;font-weight:700;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-.reels .side{position:absolute;right:10px;bottom:calc(var(--tb) + 20px);display:flex;flex-direction:column;align-items:center;gap:18px;font-size:11px;font-weight:600;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.reels .side{position:absolute;right:10px;bottom:calc(var(--rb) + 20px);display:flex;flex-direction:column;align-items:center;gap:18px;font-size:11px;font-weight:600;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.4)}
 .reels .side div{display:flex;flex-direction:column;align-items:center;gap:3px}
 .reels .side .ico{width:27px;height:27px}
-.reels .rdots{position:absolute;left:0;right:0;bottom:calc(var(--tb) + 190px);color:#fff;pointer-events:none}
-.reels .rcta{position:absolute;left:15px;right:68px;bottom:calc(var(--tb) + 108px);height:43px;background:rgba(255,255,255,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:8px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:13.5px;font-weight:600;transition:background .3s;pointer-events:none}
+.reels .rdots{position:absolute;left:0;right:0;bottom:calc(var(--rb) + 190px);color:#fff;pointer-events:none}
+.reels .rcta{position:absolute;left:15px;right:68px;bottom:calc(var(--rb) + 108px);height:43px;background:rgba(255,255,255,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:8px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:13.5px;font-weight:600;transition:background .3s;pointer-events:none}
 .reels .rcta.hot{background:var(--cta,#0095f6)}
-.reels .bot{position:absolute;left:15px;right:60px;bottom:calc(var(--tb) + 16px);pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.reels .bot{position:absolute;left:15px;right:60px;bottom:calc(var(--rb) + 16px);pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.4)}
 .reels .bot .cap{font-size:13px;line-height:1.35;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .reels .bot .aud{font-size:11.5px;margin-top:6px;opacity:.9;display:flex;align-items:center;gap:5px}
 .tabbar{position:absolute;left:0;right:0;bottom:0;height:var(--tb);display:flex;justify-content:space-around;align-items:flex-start;padding-top:14px;background:#000}
@@ -142,7 +142,7 @@ body.m{--top:0px;--fb:64px;--rt:0px;--tb:56px}
 body.m .story .foot{padding-top:12px}
 body.m .tabbar{padding-top:10px}
 body.m .tg .r{display:none}
-body.m main{flex:1;height:auto}
+body.m main{flex:1;height:auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
 body.m .strip{display:none}
 body.m .stage{position:relative;inset:auto;height:100%;align-items:flex-start}
 body.m .screen{border-radius:0;box-shadow:none}

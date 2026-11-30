@@ -208,10 +208,15 @@ function fit(){
   const vw=window.innerWidth,vh=window.innerHeight,mobile=vw<=760;
   document.body.classList.toggle('m',mobile);
   let s;
-  if(mobile){const top=document.querySelector('aside').offsetHeight;s=vw/340;R.setProperty('--ph',((vh-top)/s).toFixed(1)+'px')}
+  if(mobile){
+    /* full width; Stories and Reels keep a true 9:16 frame (340x604) and scroll a little on short screens instead of squashing */
+    const top=document.querySelector('aside').offsetHeight;s=vw/340;
+    let ph=(vh-top)/s;if(st.pl!=='feed')ph=Math.max(ph,604+64);
+    R.setProperty('--ph',ph.toFixed(1)+'px');R.setProperty('--rb',(ph-604).toFixed(1)+'px');
+  }
   else{
     /* fit the screen into the space it actually has, never above 100%, with a margin all round */
-    R.setProperty('--ph','760px');
+    R.setProperty('--ph','760px');R.setProperty('--rb','106px');
     const m=document.querySelector('main'),pad=48;
     s=Math.max(.35,Math.min(1,(m.clientHeight-pad)/760,(m.clientWidth-pad)/340));
   }
