@@ -122,15 +122,17 @@ function render(opt={}){
   try{history.replaceState(null,'','#'+st.ad+'-'+st.pl+'-'+st.lang)}catch(e){}
   if(renderAbort)renderAbort.abort();renderAbort=new AbortController();clearTimeout(heatTimer);
   if(isM()){const l=adsFor(st.pl);if(l.length&&!l.some(x=>x[0]===st.ad)){st.ad=l[0][0];st.i=0}}
+  /* an ad that doesn't run in this placement: show the first ad in the set that does, so no button is ever dead */
+  {const ok=x=>(x.places||['feed','stories','reels']).includes(st.pl);if(!ok(a0())){const l=adsFor(st.pl);if(l.length){st.ad=l[0][0];st.i=0}}}
+  const pls=['feed','stories','reels'];
+  try{history.replaceState(null,'','#'+st.ad+'-'+st.pl+'-'+st.lang)}catch(e){}
   const a=a0();
-  const pls=a.places||['feed','stories','reels'];if(!pls.includes(st.pl)){st.pl=pls[0];try{history.replaceState(null,'','#'+st.ad+'-'+st.pl+'-'+st.lang)}catch(e){}}
-  if(!has(a,st.lang))st.lang=LANGS.find(l=>has(a,l))||st.lang;
   $('campSel').value=a.camp;
   document.querySelectorAll('#cList .cbtn').forEach(b=>{b.hidden=b.dataset.camp!==a.camp;b.setAttribute('aria-pressed',b.dataset.ad===st.ad)});
   document.body.classList.toggle('one-ad',Object.values(ADS).filter(x=>x.camp===a.camp).length<2);
   document.body.classList.toggle('one-camp',camps.length<2);
-  document.querySelectorAll('#plSeg button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.pl===st.pl);b.disabled=!pls.includes(b.dataset.pl)});
-  document.querySelectorAll('#lgSeg button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.lg===st.lang);b.disabled=!has(a,b.dataset.lg)});
+  document.querySelectorAll('#plSeg button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.pl===st.pl);b.disabled=false});
+  document.querySelectorAll('#lgSeg button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.lg===st.lang);b.disabled=false});
   screen.classList.toggle('noui',!st.ui);
   const fr=frames();
   $('status').style.color=st.pl==='feed'?'#111':'#fff';
@@ -169,7 +171,7 @@ function render(opt={}){
       <div class="acts ui">${ic('heart')}${ic('comment')}${ic('send')}${fr.length>1?`<div class="dots" id="dots">${dotsHTML(fr.length,0)}</div>`:''}<span class="sv">${ic('save')}</span></div>
       <div class="cap ui"><b>${BN()}</b> ${cap()} <span class="more">${t('more')}</span></div>
       <div class="meta ui">${t('cmts')}</div></div>`;
-    bindSnap();heatTimer=setTimeout(heat,2500);
+    bindSnap();heat();heatTimer=setTimeout(heat,700);
   } else if(st.pl==='stories'){
     view.innerHTML=`<div class="vert story">
       <div class="frame"><div class="strack" id="strack" style="transform:translateX(-${st.i*100}%)">${fr.map(f=>media(f)).join('')}</div></div>
@@ -179,7 +181,7 @@ function render(opt={}){
       <div class="ctaw ui">${ic('up','style="width:18px;height:18px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))"')}<div class="pill">${ctaL()}</div></div>
       <div class="foot ui"><div class="reply">${t('msg')}</div>${ic('heart')}${ic('send')}</div></div>`;
     $('tl').onclick=()=>{if(Date.now()-swipedAt>400)storyStep(-1)};$('tr').onclick=()=>{if(Date.now()-swipedAt>400)storyStep(1)};paintBars();
-    {const sv=view.querySelector('.story');if(opt.dir)sv.classList.add(opt.dir>0?'in-n':'in-p');
+    {const sv=view.querySelector('.story');
      let x0=0,y0=0;sv.addEventListener('touchstart',e=>{const p=e.touches[0];x0=p.clientX;y0=p.clientY},{passive:true});
      sv.addEventListener('touchend',e=>{const p=e.changedTouches[0],dx=p.clientX-x0,dy=p.clientY-y0;
        if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy)){swipedAt=Date.now();adStep(dx<0?1:-1,false)}},{passive:true})}
@@ -194,7 +196,7 @@ function render(opt={}){
       <div class="bot ui"><div class="who">${AVA('width:30px;height:30px')}<div><div class="n">${BN()}</div><div class="s">${t('sp')}</div></div></div>
         <div class="cap">${cap()}</div><div class="aud">${ic('audio','style="width:13px;height:13px"')} ${t('aud')}</div></div>
       <div class="tabbar ui">${ic('home')}${ic('search')}${ic('reel')}${ic('send')}${AVA('width:25px;height:25px')}</div></div>`;
-    bindSnap();heatTimer=setTimeout(heat,2500);
+    bindSnap();heat();heatTimer=setTimeout(heat,700);
   }
   if(st.i&&!stream)scrollToIdx(st.i,false);
   {const on=document.querySelector('#cList .cbtn[aria-pressed=true]');if(on&&document.body.classList.contains('m')){const l=$('cList');l.scrollLeft=Math.max(0,on.offsetLeft-l.offsetLeft-10)}}
@@ -226,8 +228,9 @@ function bindStream(){
     sn.addEventListener('scroll',()=>{clearTimeout(to);to=setTimeout(()=>{const n=sn.children.length,i=Math.round(sn.scrollLeft/sn.clientWidth);
       const c=item.querySelector('.count');if(c)c.textContent=(i+1)+'/'+n;const d=item.querySelector('.dots');if(d)d.innerHTML=dotsHTML(n,i)},60)},{passive:true});
   });
-  heatTimer=setTimeout(()=>view.querySelectorAll('[data-ad]').forEach(item=>{const c=item.querySelector('.cta,.rcta');if(!c)return;
-    const tn=toneOf(item.querySelector('.snap > div > *'));if(tn)c.style.setProperty('--cta',tn);c.classList.add('hot')}),2500);
+  const heatAll=()=>view.querySelectorAll('[data-ad]').forEach(item=>{const c=item.querySelector('.cta,.rcta');if(!c)return;
+    const tn=toneOf(item.querySelector('.snap > div > *'));if(tn)c.style.setProperty('--cta',tn);c.classList.add('hot')});
+  heatAll();heatTimer=setTimeout(heatAll,700);
   /* only the video on screen plays */
   if(playIO)playIO.disconnect();
   if(window.IntersectionObserver){playIO=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.intersectionRatio>.5){v.play&&v.play().catch(()=>{})}else v.pause()}),{threshold:[0,.5,1]});
