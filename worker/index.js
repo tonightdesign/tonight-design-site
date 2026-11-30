@@ -3,7 +3,7 @@
  * - Serves the built site from dist/ (single-page app: unknown paths get index.html)
  * - www.tonight.design redirects to tonight.design
  * - POST /api/brief emails a brief through Resend
- * - /<brand>/adspreview/: client ads previews (static, public/<brand>/adspreview/index.html)
+ * - /<brand>/ads/: client ads previews (static, public/<brand>/ads/index.html)
  * - /api/<slug> and /<slug>-files/*: password-gated client galleries (see worker/galleries.js)
  *
  * Variables (Workers & Pages > tonight-design-site > Settings > Variables and secrets):
@@ -25,10 +25,10 @@ export default {
       if (request.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405)
       return handleBrief(request, env)
     }
-    // /<brand>/adspreviewer and /<brand>/adspreview (no slash) both land on /<brand>/adspreview/
-    const ads = url.pathname.match(/^\/([a-z0-9-]+)\/adspreview(?:er)?\/?$/i)
-    if (ads && !url.pathname.endsWith('/adspreview/')) {
-      url.pathname = `/${ads[1].toLowerCase()}/adspreview/`
+    // /<brand>/ads (no slash) and /<brand>/adspreview(er) all land on /<brand>/ads/
+    const ads = url.pathname.match(/^\/([a-z0-9-]+)\/(?:ads|adspreview|adspreviewer)\/?$/i)
+    if (ads && !url.pathname.endsWith('/ads/')) {
+      url.pathname = `/${ads[1].toLowerCase()}/ads/`
       return Response.redirect(url.toString(), 301)
     }
     const gallery = matchGallery(url.pathname)

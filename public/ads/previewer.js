@@ -1,5 +1,5 @@
 /* tonight.design Ads Preview engine
-   Shared by every /<brand>/adspreview/ page. A brand page loads this file,
+   Shared by every /<brand>/ads/ page. A brand page loads this file,
    then calls AdsPreview({...config}). See README "Ads previews". */
 (function () {
 'use strict';
