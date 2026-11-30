@@ -160,6 +160,7 @@ function render(){
   }
   if(st.i)scrollToIdx(st.i,false);
   {const on=document.querySelector('#cList .cbtn[aria-pressed=true]');if(on&&document.body.classList.contains('m')){const l=$('cList');l.scrollLeft=Math.max(0,on.offsetLeft-l.offsetLeft-10)}}
+  if(document.body.classList.contains('m')){document.body.classList.remove('bar-off');window.scrollTo(0,0)}
   document.body.style.setProperty('--fill',st.pl==='feed'?(CONFIG.fillDark||'#111111'):(CONFIG.fillLight||'#efece8'));
   stripKey='';setTimeout(fit,0);
 }
@@ -204,24 +205,35 @@ window.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='
 function fromHash(){const m=(location.hash||'').match(/^#([\w]+)-(feed|stories|reels)-(\w+)$/);
   if(m&&ADS[m[1]]){st.ad=m[1];st.pl=m[2];if(LANGS.includes(m[3]))st.lang=m[3];st.i=0}}
 window.addEventListener('hashchange',()=>{fromHash();render()});
+let vhW=0,vhMax=0;
 function fit(){
   const vw=window.innerWidth,vh=window.innerHeight,mobile=vw<=760;
-  document.body.classList.toggle('m',mobile);
+  document.body.classList.toggle('m',mobile);document.documentElement.classList.toggle('m',mobile);
   let s;
   if(mobile){
-    /* full width; Stories and Reels keep a true 9:16 frame (340x604) and scroll a little on short screens instead of squashing */
-    const top=document.querySelector('aside').offsetHeight;s=vw/340;
-    let ph=(vh-top)/s;if(st.pl!=='feed')ph=Math.max(ph,604+64);
+    /* full width. Height = the whole phone screen (the bar slides away), but never less than the content:
+       a true 9:16 frame plus the reply bar for Stories and Reels, the whole post for Feed.
+       Use the tallest height seen at this width so the browser's address bar hiding doesn't make it jump. */
+    if(vw!==vhW){vhW=vw;vhMax=vh}else vhMax=Math.max(vhMax,vh);
+    R.setProperty('--barh',document.querySelector('aside').offsetHeight+'px');
+    s=vw/340;
+    let need=604+64;
+    if(st.pl==='feed'){const f=view.querySelector('.feed');need=0;if(f)for(const el of f.children)need=Math.max(need,el.offsetTop+el.offsetHeight);need+=8}
+    const ph=Math.max(vhMax/s,need);
     R.setProperty('--ph',ph.toFixed(1)+'px');R.setProperty('--rb',(ph-604).toFixed(1)+'px');
-  }
-  else{
+  }else{
     /* fit the screen into the space it actually has, never above 100%, with a margin all round */
     R.setProperty('--ph','760px');R.setProperty('--rb','106px');
+    document.body.classList.remove('bar-off');
     const m=document.querySelector('main'),pad=48;
     s=Math.max(.35,Math.min(1,(m.clientHeight-pad)/760,(m.clientWidth-pad)/340));
   }
   $('pwrap').style.setProperty('--s',s.toFixed(3));layoutStrip();
 }
+/* phones: the control bar slides up as soon as you scroll down, and comes back only at the top of the page,
+   so scrolling back up to see the top of a story never puts the bar over the ad */
+window.addEventListener('scroll',()=>{if(!document.body.classList.contains('m'))return;
+  document.body.classList.toggle('bar-off',window.scrollY>24)},{passive:true});
 /* re-fit whenever the space changes: window size, browser zoom, panel growing as fonts load */
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>fit());ro.observe(document.querySelector('main'));ro.observe(document.querySelector('aside'))}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
