@@ -317,11 +317,11 @@ function fit(){
     if(st.pl!=='reels'){const mk=document.getElementById('snapmarks');if(mk)mk.innerHTML=''}
     R.setProperty('--ph',ph.toFixed(1)+'px');
   }else{
-    /* fit the screen into the space it actually has, never above 100%, with a margin all round */
+    /* scale to the viewport height (with a margin), up or down, on any monitor */
     R.setProperty('--ph','760px');R.setProperty('--rb','106px');
     document.body.classList.remove('bar-off');
     const m=document.querySelector('main'),pad=48;
-    s=Math.max(.35,Math.min(1,(m.clientHeight-pad)/760,(m.clientWidth-pad)/340));
+    s=Math.max(.35,Math.min((m.clientHeight-pad)/760,(m.clientWidth-pad)/340));
   }
   $('pwrap').style.setProperty('--s',s.toFixed(3));layoutStrip();
   if(pendingAd&&mobile){const k=pendingAd;pendingAd=null;requestAnimationFrame(()=>scrollToAd(k,false))}
