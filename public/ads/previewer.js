@@ -13,28 +13,28 @@ function PH(ratio, label) {
 }
 
 const MARKUP = `
-<header>
+<aside>
   <div class="brandmark"><b id="bname"></b><span>Ads preview · <a href="https://tonight.design" target="_blank" rel="noopener">tonight.design</a></span></div>
-  <div class="controls">
-    <div class="seg" id="adSeg" role="group" aria-label="Ad"></div>
-    <div class="row">
-      <div class="seg" id="plSeg" role="group" aria-label="Placement">
-        <button data-pl="feed">Feed<span class="r"> 4:5</span></button><button data-pl="stories">Stories<span class="r"> 9:16</span></button><button data-pl="reels">Reels<span class="r"> 9:16</span></button>
-      </div>
-      <div class="seg" id="lgSeg" role="group" aria-label="Language"></div>
-      <div class="ctrl"><button id="uiBtn" aria-pressed="true" title="Show or hide the Instagram interface">Meta UI</button></div>
-    </div>
-  </div>
   <label class="campsw" for="campSel"><span class="sr">Campaign</span><select id="campSel"></select></label>
-</header>
-<div class="strip" id="strip" aria-hidden="true"></div>
-<div class="stage">
-  <div class="pwrap" id="pwrap"><div class="phone"><div class="screen" id="screen">
-    <div class="notch"></div>
-    <div class="status" id="status"><span>9:41</span><span>●●● ▮</span></div>
-    <div id="view"></div>
-  </div></div></div>
-</div>`;
+  <div class="tabs">
+    <div class="grp"><span class="lbl">Placement</span><div class="tg" id="plSeg" role="group" aria-label="Placement">
+      <button data-pl="feed">Feed <span class="r">4:5</span></button><button data-pl="stories">Stories <span class="r">9:16</span></button><button data-pl="reels">Reels <span class="r">9:16</span></button>
+    </div></div>
+    <div class="grp"><span class="lbl">Language</span><div class="tg" id="lgSeg" role="group" aria-label="Language"></div></div>
+    <div class="grp"><span class="lbl">View</span><div class="tg"><button id="uiBtn" aria-pressed="true" title="Show or hide the Instagram interface">Instagram UI</button></div></div>
+  </div>
+  <div class="grp ads"><span class="lbl">Ads</span><nav class="adlist" id="adSeg" aria-label="Ads"></nav></div>
+</aside>
+<main>
+  <div class="strip" id="strip" aria-hidden="true"></div>
+  <div class="stage">
+    <div class="pwrap" id="pwrap"><div class="phone"><div class="screen" id="screen">
+      <div class="notch"></div>
+      <div class="status" id="status"><span>9:41</span><span></span></div>
+      <div id="view"></div>
+    </div></div></div>
+  </div>
+</main>`;
 
 function AdsPreview(CONFIG) {
 document.body.innerHTML = MARKUP;
@@ -71,7 +71,7 @@ for(const [k,v] of Object.entries(CONFIG.theme||{})){
   R.setProperty('--'+k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),v);
 }
 const F=CONFIG.fonts||{};
-{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Sans+Mono:wght@400;500;600&display=swap';document.head.appendChild(l)}
+{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Mono:wght@400;500;600&display=swap';document.head.appendChild(l)}
 if(F.css){const l=document.createElement('link');l.rel='stylesheet';l.href=F.css;document.head.appendChild(l)}
 if(F.faces){const st=document.createElement('style');st.textContent=F.faces.map(f=>`@font-face{font-family:"${f.family}";src:url("${f.src}") format("${f.format||'woff2'}");font-weight:${f.weight||400};font-style:${f.style||'normal'};font-display:swap}`).join('');document.head.appendChild(st)}
 if(F.ui)R.setProperty('--ui',F.ui);
@@ -88,7 +88,14 @@ const camps=CONFIG.campaigns||[{id:'main',label:'Campaign'}];
 for(const a of Object.values(ADS))if(!a.camp)a.camp=camps[0].id;
 $('campSel').innerHTML=camps.map(c=>`<option value="${c.id}">${esc(c.label)}</option>`).join('');
 $('campSel').parentElement.style.visibility=camps.length<2?'hidden':'';
-$('adSeg').innerHTML=Object.entries(ADS).map(([k,a])=>`<button data-ad="${k}" data-camp="${a.camp}">${esc(a.name)}</button>`).join('');
+function thumbOf(a,l){const set=a.vert||a.feed||{};const fr=set[l]||set[LANGS.find(x=>set[x])]||[];return fr[0]||null}
+function kindOf(a,l){const set=a.vert||a.feed||{};const fr=set[l]||set[LANGS.find(x=>set[x])]||[];if(fr.some(f=>f.video))return 'Video';return fr.length>1?'Carousel · '+fr.length:'Image'}
+function buildList(){
+  $('adSeg').innerHTML=Object.entries(ADS).map(([k,a])=>{const f=thumbOf(a,st.lang),st0=f&&f.status;
+    const nm=String(a.name).replace(/^Ad\s*\d+\s*·\s*/i,'');const num=(String(a.name).match(/^Ad\s*(\d+)/i)||[])[1];
+    return `<button class="adbtn" data-ad="${k}" data-camp="${a.camp}"><span class="th" style="background-image:url('${f?f.src:''}')"></span><span class="tx"><span class="nm">${num?num+'. ':''}${esc(nm)}</span><span class="mt">${kindOf(a,st.lang)}${st0?' · '+(STATUS[st0]||st0):''}</span></span></button>`}).join('');
+}
+buildList();
 $('lgSeg').innerHTML=LANGS.map(l=>`<button data-lg="${l}">${esc(CONFIG.languages[l])}</button>`).join('');
 $('lgSeg').hidden=LANGS.length<2;
 
@@ -111,7 +118,7 @@ function render(){
   const a=a0();
   if(!has(a,st.lang))st.lang=LANGS.find(l=>has(a,l))||st.lang;
   $('campSel').value=a.camp;
-  document.querySelectorAll('#adSeg button').forEach(b=>{b.hidden=b.dataset.camp!==a.camp;b.setAttribute('aria-pressed',b.dataset.ad===st.ad)});
+  document.querySelectorAll('#adSeg .adbtn').forEach(b=>{b.hidden=b.dataset.camp!==a.camp;b.setAttribute('aria-pressed',b.dataset.ad===st.ad)});
   document.body.classList.toggle('one-ad',Object.values(ADS).filter(x=>x.camp===a.camp).length<2);
   document.body.classList.toggle('one-camp',camps.length<2);
   document.querySelectorAll('#plSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pl===st.pl));
@@ -152,8 +159,8 @@ function render(){
     bindSnap();heatTimer=setTimeout(heat,2500);
   }
   if(st.i)scrollToIdx(st.i,false);
-  {const on=document.querySelector('#adSeg button[aria-pressed=true]');if(on&&document.body.classList.contains('m')){const seg=$('adSeg');seg.scrollLeft=on.offsetLeft-seg.offsetLeft-8}}
-  document.body.style.setProperty('--fill',st.pl==='feed'?'#fff':'#000');
+  {const on=document.querySelector('#adSeg .adbtn[aria-pressed=true]');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'})}
+  document.body.style.setProperty('--fill',st.pl==='feed'?(CONFIG.fillDark||'#111111'):(CONFIG.fillLight||'#efece8'));
   stripKey='';setTimeout(fit,0);
 }
 /* CTA turns from grey to a tone sampled from the current card, like Meta's live CTA */
@@ -191,7 +198,7 @@ function paintBars(){document.querySelectorAll('.story .bars i').forEach((b,k)=>
 
 $('campSel').onchange=e=>{const c=e.target.value;if(a0().camp===c)return;st.ad=Object.keys(ADS).find(k=>ADS[k].camp===c);st.i=0;render()};
 $('adSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.ad=b.dataset.ad;st.i=0;render()};
-$('lgSeg').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;st.lang=b.dataset.lg;render()};
+$('lgSeg').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;st.lang=b.dataset.lg;buildList();render()};
 $('plSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.pl=b.dataset.pl;st.i=0;render()};
 $('uiBtn').onclick=e=>{st.ui=!st.ui;e.currentTarget.setAttribute('aria-pressed',st.ui);screen.classList.toggle('noui',!st.ui)};
 window.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
@@ -199,10 +206,11 @@ function fromHash(){const m=(location.hash||'').match(/^#([\w]+)-(feed|stories|r
   if(m&&ADS[m[1]]){st.ad=m[1];st.pl=m[2];if(LANGS.includes(m[3]))st.lang=m[3];st.i=0}}
 window.addEventListener('hashchange',()=>{fromHash();render()});
 function fit(){
-  const vw=window.innerWidth,vh=window.innerHeight,mobile=vw<=600;
+  const vw=window.innerWidth,vh=window.innerHeight,mobile=vw<=760;
   document.body.classList.toggle('m',mobile);
-  const used=document.querySelector('header').offsetHeight;
-  const s=mobile?Math.min(vw/340,(vh-used)/760):Math.max(.45,Math.min(1,(vh-used-28)/780,(vw-24)/360));
+  let s;
+  if(mobile){const top=document.querySelector('aside').offsetHeight;s=Math.min(vw/340,(vh-top)/760)}
+  else{const mw=document.querySelector('main').clientWidth;s=Math.max(.5,Math.min(1.2,(vh-48)/760,(mw-48)/340))}
   $('pwrap').style.setProperty('--s',s.toFixed(3));layoutStrip();
 }
 /* neighbouring cards shown either side of the phone */
