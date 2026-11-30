@@ -24,9 +24,10 @@ const I=(id,label,status='review')=>({
   en:[{src:`/yuu/ads/img/${id}-en.webp`,label,status}],
   es:[{src:`/yuu/ads/img/${id}-es.webp`,label,status}]});
 const CAP={
-  booth:{en:'Hand-rolled temakis, signature cocktails and records on a proper hi-fi. Tulum Beach Road, from 6pm. No reservations, just walk in.', es:'Temakis hechos a mano, cocteles de autor y vinilos en un buen hi-fi. Zona Hotelera de Tulum, desde las 6pm. Sin reservación, solo llega.'},
-  vinyl:{en:'Dinner, drinks and a record playing. YUU is a temaki and hi-fi bar on Tulum Beach Road, open from 6pm. No reservations, just walk in.', es:'Cena, drinks y un disco sonando. YUU es un bar de temakis y hi-fi en la Zona Hotelera de Tulum, abierto desde las 6pm. Sin reservación, solo llega.'},
-  temakis:{en:'Temakis from $170 MXN, hand-rolled to order, with cocktails and vinyl. Tulum Beach Road, from 6pm.', es:'Temakis desde $170 MXN, hechos a mano al momento, con cocteles y vinilo. Zona Hotelera de Tulum, desde las 6pm.'},
+  video:{en:'Hand-rolled temakis, signature cocktails and records on a proper hi-fi. Tulum Beach Road, from 6pm. No reservations, just walk in.', es:'Temakis hechos a mano, cocteles de autor y vinilos en un buen hi-fi. Zona Hotelera de Tulum, desde las 6pm. Sin reservación, solo llega.'},
+  booth:{en:'A listening bar on Tulum Beach Road: temakis, cocktails and vinyl on a hi-fi built for it. Open from 6pm, no reservations.', es:'Un listening bar en la Zona Hotelera de Tulum: temakis, cocteles y vinilo en un hi-fi hecho para escucharse. Abierto desde las 6pm, sin reservación.'},
+  vinyl:{en:'Dinner, drinks and a record on the turntable. Hand-rolled temakis and signature cocktails on Tulum Beach Road, from 6pm. No reservations, just walk in.', es:'Cena, drinks y un disco en el tornamesa. Temakis hechos a mano y cocteles de autor en la Zona Hotelera de Tulum, desde las 6pm. Sin reservación, solo llega.'},
+  temakis:{en:'Dinner with friends, temakis hand-rolled to order from $170 MXN, and records on the hi-fi. Tulum Beach Road, from 6pm.', es:'Cena con amigos, temakis hechos a mano desde $170 MXN y vinilos en el hi-fi. Zona Hotelera de Tulum, desde las 6pm.'},
   week:{en:'This week at YUU: jazz + funk on Monday, guest DJs Thursday to Saturday (Lisandro Monaco, Alan Saad, Tucci), classical and chanson on Sunday. Closed Wednesday. From 6pm, Tulum Beach Road.', es:'Esta semana en YUU: jazz + funk el lunes, DJs invitados de jueves a sábado (Lisandro Monaco, Alan Saad, Tucci) y clásica con chanson el domingo. El miércoles descansamos. Desde las 6pm, Zona Hotelera de Tulum.'}};
 const SR=['stories','reels'];
 AdsPreview({
@@ -37,12 +38,12 @@ AdsPreview({
   languages:{en:'EN', es:'ES'},
   campaigns:[{id:'o1', label:'Option 1 · Clean'},{id:'o2', label:'Option 2 · Vinyl'}],
   ads:{
-    o1v:{camp:'o1', name:'Video', places:SR, cap:CAP.booth, vert:V('video','Temakis, cocktails and vinyl')},
+    o1v:{camp:'o1', name:'Video', places:SR, cap:CAP.video, vert:V('video','Temakis, cocktails and vinyl')},
     o1a:{camp:'o1', name:'Booth', cap:CAP.booth, vert:I('o1-booth','Temakis, cocktails and vinyl'), feed:I('o1-booth-feed','Temakis, cocktails and vinyl')},
     o1b:{camp:'o1', name:'Vinyl', cap:CAP.vinyl, vert:I('o1-vinyl','Dinner, drinks and vinyl'), feed:I('o1-vinyl-feed','Temakis, cocktails and vinyl')},
     o1c:{camp:'o1', name:'Temakis', cap:CAP.temakis, vert:I('o1-temakis','Temakis from $170'), feed:I('o1-temakis-feed','Dinner, drinks and vinyl')},
     o1d:{camp:'o1', name:'The week', cap:CAP.week, vert:I('o1-week','Every night is different'), feed:I('o1-week-feed','Every night is different')},
-    o2v:{camp:'o2', name:'Video', places:SR, cap:CAP.booth, vert:V('video','Temakis, cocktails and vinyl')},
+    o2v:{camp:'o2', name:'Video', places:SR, cap:CAP.video, vert:V('video','Temakis, cocktails and vinyl')},
     o2a:{camp:'o2', name:'Booth', cap:{en:CAP.booth.en}, vert:E('v-ad1','Temakis, cocktails and vinyl'), feed:E('v-ad1-feed','Temakis, cocktails and vinyl')},
     o2b:{camp:'o2', name:'Vinyl', cap:{en:CAP.vinyl.en}, vert:E('v-ad2','Dinner, drinks and vinyl'), feed:E('v-ad2-feed','Temakis, cocktails and vinyl')},
     o2c:{camp:'o2', name:'Temakis', cap:{en:CAP.temakis.en}, vert:E('v-ad3','Temakis from $170'), feed:E('v-ad3-feed','Dinner, drinks and vinyl')},
