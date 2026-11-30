@@ -286,6 +286,7 @@ function paintBars(){document.querySelectorAll('.story .bars i').forEach((b,k)=>
 
 $('campSel').onchange=e=>{const c=e.target.value;if(a0().camp===c)return;st.ad=Object.keys(ADS).find(k=>ADS[k].camp===c);st.i=0;render()};
 $('cList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.ad;
+  {const pl=ADS[k].places;if(pl&&!pl.includes(st.pl)){st.pl=pl[0];st.ad=k;st.i=0;render();return}}
   if(isM()&&st.pl!=='stories'&&scrollToAd(k)){st.ad=k;st.i=0;markChips();return}
   st.ad=k;st.i=0;render()};
 $('lgSeg').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;st.lang=b.dataset.lg;buildList();render()};
