@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>YUU · Ads preview</title>
+<link rel="stylesheet" href="/adspreview/previewer.css">
+</head>
+<body>
+<script src="/adspreview/previewer.js"></script>
+<script>
+/* YUU Temaki + HiFi Bar ads preview: tonight.design/yuu/adspreview
+   Put frames in this folder's img/ and point src at them, e.g.
+   {src:'/yuu/adspreview/img/a1-feed-en-01.webp', label:'Opening', status:'review'}
+   Feed frames 1080x1350 (4:5), stories and reels 1080x1920 (9:16).
+   status: draft | review | approved | live */
+AdsPreview({
+  brand:{name:'yuuhifi', avatar:'', initials:'YUU', avatarBg:'#111111', avatarInk:'#ffffff'},
+  languages:{en:'EN', es:'ES'},
+  note:'Swipe or use the arrows. Captions and buttons are drafts.',
+  campaigns:[{id:'launch', label:'Launch'}],
+  ads:{
+    a1:{camp:'launch', name:'Ad 1 · Carousel',
+      cta:{en:'Learn more', es:'Más información'},
+      cap:{en:'Caption to come.', es:'Texto por definir.'},
+      feed:{en:[1,2,3].map(n=>PH('4:5','Card '+n)), es:[1,2,3].map(n=>PH('4:5','Tarjeta '+n))},
+      vert:{en:[1,2,3].map(n=>PH('9:16','Card '+n)), es:[1,2,3].map(n=>PH('9:16','Tarjeta '+n))}}
+  }
+});
+</script>
+</body>
+</html>

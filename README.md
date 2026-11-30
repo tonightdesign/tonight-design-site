@@ -19,6 +19,15 @@ Variables (Workers & Pages > tonight-design-site > Settings > Variables and secr
 
 The same Worker redirects www.tonight.design to tonight.design and serves everything else from `dist/` as a single-page app.
 
+## Ads previews
+Phone mockups of a client's Meta ads (Feed 4:5, Stories and Reels 9:16, EN/ES) at `tonight.design/<brand>/adspreview`. `/<brand>/adspreviewer` redirects there too. Pages are unlisted and noindex.
+
+- Engine: `public/adspreview/previewer.js` and `previewer.css`, shared by every brand.
+- One brand = one folder: `public/<brand>/adspreview/index.html` (the config) plus `img/` for the frames.
+- New brand: copy `public/adspreview/template/` to `public/<brand>/adspreview/`, set brand name, avatar and ads, drop frames in `img/` (WebP, 1080x1350 feed, 1080x1920 stories and reels), push.
+- Each frame: `{src:'/<brand>/adspreview/img/x.webp', label:'Name', status:'review'}`. Status: draft, review, approved, live.
+- Link to one ad and placement: `.../adspreview/#a1-stories-es`.
+
 ## Develop
 ```
 npm install

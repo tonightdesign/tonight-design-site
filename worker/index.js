@@ -3,6 +3,7 @@
  * - Serves the built site from dist/ (single-page app: unknown paths get index.html)
  * - www.tonight.design redirects to tonight.design
  * - POST /api/brief emails a brief through Resend
+ * - /<brand>/adspreview/: client ads previews (static, public/<brand>/adspreview/index.html)
  * - /api/<slug> and /<slug>-files/*: password-gated client galleries (see worker/galleries.js)
  *
  * Variables (Workers & Pages > tonight-design-site > Settings > Variables and secrets):
@@ -23,6 +24,12 @@ export default {
     if (url.pathname === '/api/brief') {
       if (request.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405)
       return handleBrief(request, env)
+    }
+    // /<brand>/adspreviewer and /<brand>/adspreview (no slash) both land on /<brand>/adspreview/
+    const ads = url.pathname.match(/^\/([a-z0-9-]+)\/adspreview(?:er)?\/?$/i)
+    if (ads && !url.pathname.endsWith('/adspreview/')) {
+      url.pathname = `/${ads[1].toLowerCase()}/adspreview/`
+      return Response.redirect(url.toString(), 301)
     }
     const gallery = matchGallery(url.pathname)
     if (gallery?.kind === 'login') return handleGalleryLogin(gallery.slug, request, env)
