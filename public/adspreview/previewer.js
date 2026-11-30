@@ -1,0 +1,216 @@
+/* tonight.design Ads Preview engine
+   Shared by every /<brand>/adspreview/ page. A brand page loads this file,
+   then calls AdsPreview({...config}). See README "Ads previews". */
+(function () {
+'use strict';
+
+/* Placeholder card, used until real frames are in */
+function PH(ratio, label) {
+  const [w, h] = ratio === '4:5' ? [1080, 1350] : [1080, 1920];
+  const hue = (label.length * 47) % 360;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${hue} 18% 62%)"/><stop offset="1" stop-color="hsl(${hue} 22% 34%)"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><text x="50%" y="48%" fill="#fff" font-family="Georgia,serif" font-size="88" text-anchor="middle">${label}</text><text x="50%" y="54%" fill="#fff" opacity=".75" font-family="Helvetica,Arial,sans-serif" font-size="34" letter-spacing="8" text-anchor="middle">${ratio}  PLACEHOLDER</text></svg>`;
+  return { src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg), label, status: 'draft' };
+}
+
+const MARKUP = `
+<header>
+  <label class="campsw" for="campSel"><span class="sr">Campaign</span><select id="campSel"></select></label>
+  <div class="seg" id="adSeg" role="group" aria-label="Ad"></div>
+  <div class="row">
+    <div class="seg small" id="plSeg" role="group" aria-label="Placement">
+      <button data-pl="feed">Feed 4:5</button><button data-pl="stories">Stories 9:16</button><button data-pl="reels">Reels 9:16</button>
+    </div>
+    <div class="seg small" id="lgSeg" role="group" aria-label="Language"></div>
+    <div class="ctrl"><button id="uiBtn" aria-pressed="true" title="Show or hide the Instagram interface">Meta UI</button></div>
+  </div>
+</header>
+<div class="strip" id="strip" aria-hidden="true"></div>
+<div class="stage">
+  <div class="pwrap" id="pwrap"><div class="phone"><div class="screen" id="screen">
+    <div class="notch"></div>
+    <div class="status" id="status"><span>9:41</span><span>●●● ▮</span></div>
+    <div id="view"></div>
+  </div></div></div>
+</div>
+<div class="ctlrow" id="ctlrow"><button class="nav" id="prev" aria-label="Previous card">‹</button><div class="info" id="info"></div><button class="nav" id="next" aria-label="Next card">›</button></div>
+<div class="note" id="note"></div>
+<a class="credit" href="https://tonight.design" target="_blank" rel="noopener">tonight.design</a>`;
+
+function AdsPreview(CONFIG) {
+document.body.innerHTML = MARKUP;
+
+const TX={en:{sp:'Sponsored',msg:'Send message',more:'… more',cmts:'View all comments',aud:'Original audio',like:'Like',cta:'Learn more'},
+ es:{sp:'Publicidad',msg:'Enviar mensaje',more:'… más',cmts:'Ver todos los comentarios',aud:'Audio original',like:'Me gusta',cta:'Más información'}};
+const STATUS={approved:'Approved',review:'In review',live:'Live now',draft:'Draft'};
+const PL={feed:'Feed 4:5',stories:'Stories 9:16',reels:'Reels 9:16'};
+const ICON={
+ heart:'<path d="M12 20s-7-4.4-9.2-8.6C1.3 8.4 3.2 5 6.5 5c2 0 3.4 1.1 4.2 2.4h2.6C14.1 6.1 15.5 5 17.5 5c3.3 0 5.2 3.4 3.7 6.4C19 15.6 12 20 12 20z" transform="translate(0 -.5)"/>',
+ comment:'<path d="M20.5 12a8.5 8.5 0 1 1-3.4-6.8A8.4 8.4 0 0 1 20.5 12z"/><path d="M20.5 12c0 1.6-.5 3.2-1.2 4.4L20.5 20.5l-4.2-1.1"/>',
+ send:'<path d="M21.5 3.5 10.5 13M21.5 3.5l-6.8 17-3.7-7.5-7.5-3.7z"/>',
+ save:'<path d="M19 21l-7-5-7 5V4h14z"/>',
+ more:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
+ x:'<path d="M6 6l12 12M18 6 6 18"/>',chev:'<path d="M9 6l6 6-6 6"/>',up:'<path d="M6 15l6-6 6 6"/>',
+ cam:'<rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7 10 4.5h4L15.5 7"/>',
+ home:'<path d="M4 10.5 12 4l8 6.5V20h-5v-5.5H9V20H4z"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+ reel:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M3.5 8.5h17M9 3.5l2.5 5M14.5 3.5l2.5 5"/><path d="M10.5 11.5v5l4-2.5z"/>',
+ audio:'<path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'
+};
+const ic=(n,s='')=>`<svg class="ico" viewBox="0 0 24 24" ${s}>${ICON[n]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ADS=CONFIG.ads, LANGS=Object.keys(CONFIG.languages||{en:'EN'});
+let st={ad:Object.keys(ADS)[0],pl:'feed',i:0,ui:true,lang:LANGS[0]};
+const $=id=>document.getElementById(id);
+const view=$('view'),screen=$('screen');
+
+/* theme + brand */
+document.title=CONFIG.title||((CONFIG.brand&&CONFIG.brand.name||'')+' · Ads preview');
+const R=document.documentElement.style;
+for(const [k,v] of Object.entries(CONFIG.theme||{}))R.setProperty('--'+k,v);
+const B=CONFIG.brand||{};
+R.setProperty('--ava-bg',B.avatarBg||'#f3f1ec');R.setProperty('--ava-ink',B.avatarInk||'#26241f');
+if(B.avatar)R.setProperty('--ava-img',`url("${B.avatar}")`);
+const AVA=(s='')=>`<div class="ava" style="${s}">${B.avatar?'':esc(B.initials||'')}</div>`;
+const BN=()=>esc(B.name||'');
+$('note').textContent=CONFIG.note||'';
+
+/* build controls from CONFIG */
+const camps=CONFIG.campaigns||[{id:'main',label:'Campaign'}];
+for(const a of Object.values(ADS))if(!a.camp)a.camp=camps[0].id;
+$('campSel').innerHTML=camps.map(c=>`<option value="${c.id}">${esc(c.label)}</option>`).join('');
+$('campSel').parentElement.hidden=camps.length<2;
+$('adSeg').innerHTML=Object.entries(ADS).map(([k,a])=>`<button data-ad="${k}" data-camp="${a.camp}">${esc(a.name)}</button>`).join('');
+$('lgSeg').innerHTML=LANGS.map(l=>`<button data-lg="${l}">${esc(CONFIG.languages[l])}</button>`).join('');
+$('lgSeg').hidden=LANGS.length<2;
+
+const t=k=>(TX[st.lang]||TX.en)[k];
+const a0=()=>ADS[st.ad];
+const has=(a,l)=>!!((a.feed||{})[l]||(a.vert||{})[l]);
+const pick=o=>o?(o[st.lang]??o[LANGS.find(l=>o[l]!=null)]):null;
+function frames(){const a=a0(),k=st.pl==='feed'?'feed':'vert',set=a[k]||{};return set[st.lang]||set[LANGS.find(l=>set[l])]||[]}
+const cap=()=>esc(pick(a0().cap)||'');
+const ctaL=()=>esc(pick(a0().cta)||t('cta'));
+const dotsHTML=(n,i)=>Array.from({length:n},(_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');
+const imgs=(fr,alt=true)=>fr.map(f=>`<div><img src="${f.src}" alt="${alt?esc(f.label||''):''}" draggable="false"></div>`).join('');
+
+function info(){
+  const fr=frames(),f=fr[st.i];if(!f){$('info').textContent='No frames for this placement';return}
+  $('info').innerHTML=`<b>${esc(a0().name)}</b> · ${PL[st.pl]} · card ${st.i+1} of ${fr.length} · ${esc(f.label||'')}<span class="tag ${f.status||'draft'}">${STATUS[f.status]||STATUS.draft}</span>`;
+  setTimeout(fit,0);
+}
+let renderAbort=null,heatTimer=null;
+function render(){
+  try{history.replaceState(null,'','#'+st.ad+'-'+st.pl+'-'+st.lang)}catch(e){}
+  if(renderAbort)renderAbort.abort();renderAbort=new AbortController();clearTimeout(heatTimer);
+  const a=a0();
+  if(!has(a,st.lang))st.lang=LANGS.find(l=>has(a,l))||st.lang;
+  $('campSel').value=a.camp;
+  document.querySelectorAll('#adSeg button').forEach(b=>{b.hidden=b.dataset.camp!==a.camp;b.setAttribute('aria-pressed',b.dataset.ad===st.ad)});
+  document.querySelectorAll('#plSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pl===st.pl));
+  document.querySelectorAll('#lgSeg button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.lg===st.lang);b.disabled=!has(a,b.dataset.lg)});
+  screen.classList.toggle('noui',!st.ui);
+  const fr=frames();
+  $('status').style.color=st.pl==='feed'?'#111':'#fff';
+  if(st.pl==='feed'){
+    view.innerHTML=`<div class="feed">
+      <div class="top ui"><span class="w">Instagram</span><span style="display:flex;gap:16px">${ic('heart')}${ic('send')}</span></div>
+      <div class="ph ui"><div class="who">${AVA()}<div><div class="n">${BN()}</div><div class="s" style="color:#262626">${t('sp')}</div></div></div>${ic('more')}</div>
+      <div class="media"><div class="snap" id="snap">${imgs(fr)}</div>${fr.length>1?`<div class="count ui" id="count">1/${fr.length}</div>`:''}</div>
+      <div class="cta ui" id="cta"><span>${ctaL()}</span>${ic('chev','style="width:18px;height:18px"')}</div>
+      <div class="acts ui">${ic('heart')}${ic('comment')}${ic('send')}${fr.length>1?`<div class="dots" id="dots">${dotsHTML(fr.length,0)}</div>`:''}<span class="sv">${ic('save')}</span></div>
+      <div class="cap ui"><b>${BN()}</b> ${cap()} <span class="more">${t('more')}</span></div>
+      <div class="meta ui">${t('cmts')}</div></div>`;
+    bindSnap();heatTimer=setTimeout(heat,2500);
+  } else if(st.pl==='stories'){
+    view.innerHTML=`<div class="vert story">
+      <div class="frame"><div class="strack" id="strack" style="transform:translateX(-${st.i*100}%)">${fr.map(f=>`<img src="${f.src}" alt="">`).join('')}</div></div>
+      <div class="bars ui">${fr.map(()=>'<span><i></i></span>').join('')}</div>
+      <div class="hd ui"><div class="who">${AVA('width:30px;height:30px')}<div><div class="n">${BN()}</div><div class="s">${t('sp')}</div></div></div><div style="display:flex;gap:14px">${ic('more')}${ic('x')}</div></div>
+      <div class="tap l" id="tl"></div><div class="tap r" id="tr"></div>
+      <div class="ctaw ui">${ic('up','style="width:18px;height:18px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))"')}<div class="pill">${ctaL()}</div></div>
+      <div class="foot ui"><div class="reply">${t('msg')}</div>${ic('heart')}${ic('send')}</div></div>`;
+    $('tl').onclick=()=>go(-1);$('tr').onclick=()=>go(1);paintBars();
+  } else {
+    view.innerHTML=`<div class="vert reels">
+      <div class="snap" id="snap">${imgs(fr)}</div>
+      <div class="grad ui"></div>
+      <div class="hd ui"><span>Reels</span>${ic('cam')}</div>
+      ${fr.length>1?`<div class="dots rdots ui" id="dots">${dotsHTML(fr.length,0)}</div>`:''}
+      <div class="rcta ui" id="cta"><span>${ctaL()}</span>${ic('chev','style="width:18px;height:18px"')}</div>
+      <div class="side ui"><div>${ic('heart')}<span>${t('like')}</span></div><div>${ic('comment')}<span>0</span></div><div>${ic('send')}</div><div>${ic('more')}</div></div>
+      <div class="bot ui"><div class="who">${AVA('width:30px;height:30px')}<div><div class="n">${BN()}</div><div class="s">${t('sp')}</div></div></div>
+        <div class="cap">${cap()}</div><div class="aud">${ic('audio','style="width:13px;height:13px"')} ${t('aud')}</div></div>
+      <div class="tabbar ui">${ic('home')}${ic('search')}${ic('reel')}${ic('send')}${AVA('width:25px;height:25px')}</div></div>`;
+    bindSnap();heatTimer=setTimeout(heat,2500);
+  }
+  if(st.i)scrollToIdx(st.i,false);
+  stripKey='';info();
+}
+/* CTA turns from grey to a tone sampled from the current card, like Meta's live CTA */
+function ctaTone(){
+  try{const el=[...document.querySelectorAll('#snap img')][st.i];if(!el||!el.complete)return null;
+    const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(el,0,0,16,16);
+    const d=x.getImageData(0,0,16,16).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];n++}
+    r/=n*255;g/=n*255;b/=n*255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0;const l=(mx+mn)/2;
+    if(mx!==mn){const dd=mx-mn;s=l>.5?dd/(2-mx-mn):dd/(mx+mn);h=mx===r?(g-b)/dd+(g<b?6:0):mx===g?(b-r)/dd+2:(r-g)/dd+4;h*=60}
+    return `hsl(${Math.round(h)} ${Math.round(Math.min(.5,Math.max(.22,s*1.6))*100)}% 40%)`}catch(e){return null}}
+function heat(){const c=$('cta');if(!c)return;const tn=ctaTone();if(tn)c.style.setProperty('--cta',tn);c.classList.add('hot')}
+function bindSnap(){
+  const s=$('snap');if(!s)return;let to;const sig={signal:renderAbort.signal};
+  s.addEventListener('scroll',()=>{clearTimeout(to);to=setTimeout(()=>{const i=Math.round(s.scrollLeft/s.clientWidth);if(i!==st.i){st.i=i;syncIdx()}},60)},{passive:true});
+  let down=false,x0=0,l0=0;
+  s.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down=true;x0=e.clientX;l0=s.scrollLeft;s.style.scrollSnapType='none'});
+  window.addEventListener('pointermove',e=>{if(down)s.scrollLeft=l0-(e.clientX-x0)},sig);
+  window.addEventListener('pointerup',e=>{if(!down)return;down=false;s.style.scrollSnapType='';
+    const dx=e.clientX-x0,n=frames().length;let i=st.i;if(dx<-40)i++;if(dx>40)i--;st.i=(i+n)%n;scrollToIdx(st.i);syncIdx()},sig);
+}
+function scrollToIdx(i,smooth=true){const s=$('snap');if(s)s.scrollTo({left:i*s.clientWidth,behavior:smooth?'smooth':'auto'})}
+function syncIdx(){
+  const n=frames().length;
+  const c=$('count');if(c)c.textContent=(st.i+1)+'/'+n;
+  const d=$('dots');if(d)d.innerHTML=dotsHTML(n,st.i);
+  info();layoutStrip();
+  const ce=$('cta');if(ce&&ce.classList.contains('hot')){const tn=ctaTone();if(tn)ce.style.setProperty('--cta',tn)}
+}
+function go(dir){
+  const n=frames().length;if(!n)return;st.i=(st.i+dir+n)%n;
+  if(st.pl==='stories'){$('strack').style.transform=`translateX(-${st.i*100}%)`;paintBars();info();layoutStrip();return}
+  scrollToIdx(st.i);syncIdx();
+}
+function paintBars(){document.querySelectorAll('.story .bars i').forEach((b,k)=>{b.style.width=k<=st.i?'100%':'0'})}
+
+$('campSel').onchange=e=>{const c=e.target.value;if(a0().camp===c)return;st.ad=Object.keys(ADS).find(k=>ADS[k].camp===c);st.i=0;render()};
+$('adSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.ad=b.dataset.ad;st.i=0;render()};
+$('lgSeg').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;st.lang=b.dataset.lg;render()};
+$('plSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.pl=b.dataset.pl;st.i=0;render()};
+$('uiBtn').onclick=e=>{st.ui=!st.ui;e.currentTarget.setAttribute('aria-pressed',st.ui);screen.classList.toggle('noui',!st.ui)};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+window.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+function fromHash(){const m=(location.hash||'').match(/^#([\w]+)-(feed|stories|reels)-(\w+)$/);
+  if(m&&ADS[m[1]]){st.ad=m[1];st.pl=m[2];if(LANGS.includes(m[3]))st.lang=m[3];st.i=0}}
+window.addEventListener('hashchange',()=>{fromHash();render()});
+function fit(){
+  const used=document.querySelector('header').offsetHeight+$('ctlrow').offsetHeight+$('note').offsetHeight+24;
+  const s=Math.max(.45,Math.min(1,(window.innerHeight-used)/780,(window.innerWidth-24)/360));
+  $('pwrap').style.setProperty('--s',s.toFixed(3));layoutStrip();
+}
+/* neighbouring cards shown either side of the phone */
+let stripKey='';
+function mediaEl(){return st.pl==='feed'?document.querySelector('.feed .media'):st.pl==='stories'?document.querySelector('.story .frame'):document.querySelector('.reels .snap')}
+function layoutStrip(){
+  const strip=$('strip'),fr=frames(),el=mediaEl();
+  if(!el){strip.innerHTML='';return}
+  const key=st.ad+st.pl+st.lang;
+  if(key!==stripKey){strip.innerHTML=fr.map(f=>`<img src="${f.src}" alt="">`).join('');stripKey=key;
+    [...strip.children].forEach((im,k)=>im.addEventListener('click',()=>{if(k!==st.i)go(k-st.i)}))}
+  const r=el.getBoundingClientRect();
+  const s=parseFloat(getComputedStyle($('pwrap')).getPropertyValue('--s'))||1,gap=Math.round(22*s);
+  [...strip.children].forEach((im,k)=>{im.style.width=r.width+'px';im.style.height=r.height+'px';im.style.top=r.top+'px';
+    im.style.left=(r.left+(k-st.i)*(r.width+gap))+'px';im.style.visibility=k===st.i?'hidden':'visible'});
+}
+window.addEventListener('resize',fit);
+fromHash();render();fit();
+}
+
+window.PH = PH;
+window.AdsPreview = AdsPreview;
+})();
