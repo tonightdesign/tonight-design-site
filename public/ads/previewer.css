@@ -122,7 +122,8 @@ main{position:relative;min-width:0;min-height:0;height:100vh;height:100dvh;overf
 
 /* Phones: the page scrolls like any site. The control bar is fixed at the top and slides away on scroll down,
    so the Instagram screen fills the display. Stories and Reels stay a true 9:16. */
-html.m,html.m body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:visible}
+html.m{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
+html.m body{height:auto;min-height:100%;overflow:visible}
 body.m{display:block;background:var(--fill,#000);--top:0px;--fb:64px;--rt:0px;--tb:56px}
 body.m aside{position:fixed;top:0;left:0;right:0;z-index:50;display:grid;grid-template-columns:1fr auto;grid-template-areas:"set lang" "pl pl" "ads ads";gap:8px;height:auto;overflow:visible;border:0;border-bottom:1px solid var(--line);background:var(--bg) var(--grain);padding:10px 12px;transition:transform .28s ease;will-change:transform}
 body.m.bar-off aside{transform:translateY(-100%)}
@@ -152,9 +153,22 @@ body.m .strip{display:none}
 body.m .stage{position:static;display:block;padding:0;overflow:visible;pointer-events:auto}
 body.m .pwrap{margin:0}
 body.m .screen{border-radius:0;box-shadow:none}
-body.m .feed{overflow:hidden}
+body.m .feed{position:relative;inset:auto;overflow:visible;overscroll-behavior:auto}
+body.m .feed .post+.post{margin-top:6px;border-top:1px solid #efefef}
+body.m .reel{position:relative;inset:auto;height:var(--rh,760px)}
+html.m.snapy{scroll-snap-type:y mandatory}
+body.m main{scroll-snap-align:start}
+#snapmarks{position:absolute;left:0;top:0;width:1px;height:0;pointer-events:none}
+#snapmarks i{position:absolute;left:0;width:1px;scroll-snap-align:start;scroll-snap-stop:always}
 body.m .story .frame{border-radius:0}
 body.m .story .foot{padding-top:12px}
 body.m .tabbar{padding-top:10px}
 .cbtn[hidden],body.m .cbtn[hidden]{display:none}
 body.m .grp.crv>.lbl{display:none}
+/* Stories: tap and swipe between cards and ads, like the app */
+.story{touch-action:pan-y}
+.story.in-n{animation:storyN .26s ease}
+.story.in-p{animation:storyP .26s ease}
+@keyframes storyN{from{transform:translateX(28%);opacity:.35}to{transform:none;opacity:1}}
+@keyframes storyP{from{transform:translateX(-28%);opacity:.35}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.story.in-n,.story.in-p{animation:none}body.m aside{transition:none}}

@@ -110,11 +110,18 @@ const ctaL=()=>esc(pick(a0().cta)||t('cta'));
 const dotsHTML=(n,i)=>Array.from({length:n},(_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');
 const media=(f,alt='')=>f.video?`<video src="${f.video}"${f.src?` poster="${f.src}"`:''} muted loop playsinline autoplay preload="metadata" aria-label="${esc(alt)}"></video>`:`<img src="${f.src}" alt="${esc(alt)}" draggable="false">`;
 const imgs=(fr,alt=true)=>fr.map(f=>`<div>${media(f,alt?(f.label||''):'')}</div>`).join('');
+const framesOf=(a,pl)=>{const k=pl==='feed'&&a.feed?'feed':'vert',set=a[k]||{};return set[st.lang]||set[LANGS.find(l=>set[l])]||[]};
+const capOf=a=>esc(pick(a.cap)||''),ctaOf=a=>esc(pick(a.cta)||t('cta'));
+/* ads in the current set that run in this placement */
+const adsFor=pl=>Object.entries(ADS).filter(([k,a])=>a.camp===a0().camp&&(a.places||['feed','stories','reels']).includes(pl)&&framesOf(a,pl).length);
+const isM=()=>window.innerWidth<=760;
+let pendingAd=null,swipedAt=0;
 
 let renderAbort=null,heatTimer=null;
-function render(){
+function render(opt={}){
   try{history.replaceState(null,'','#'+st.ad+'-'+st.pl+'-'+st.lang)}catch(e){}
   if(renderAbort)renderAbort.abort();renderAbort=new AbortController();clearTimeout(heatTimer);
+  if(isM()){const l=adsFor(st.pl);if(l.length&&!l.some(x=>x[0]===st.ad)){st.ad=l[0][0];st.i=0}}
   const a=a0();
   const pls=a.places||['feed','stories','reels'];if(!pls.includes(st.pl)){st.pl=pls[0];try{history.replaceState(null,'','#'+st.ad+'-'+st.pl+'-'+st.lang)}catch(e){}}
   if(!has(a,st.lang))st.lang=LANGS.find(l=>has(a,l))||st.lang;
@@ -127,7 +134,33 @@ function render(){
   screen.classList.toggle('noui',!st.ui);
   const fr=frames();
   $('status').style.color=st.pl==='feed'?'#111':'#fff';
-  if(st.pl==='feed'){
+  const M=isM(),stream=M&&st.pl!=='stories';
+  document.documentElement.classList.toggle('snapy',M&&st.pl==='reels');
+  view.querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}});
+  if(stream&&st.pl==='feed'){
+    /* phones: a real feed, every ad in the set as a post, each with its own swipeable carousel */
+    view.innerHTML=`<div class="feed stream"><div class="top ui"><span class="w">Instagram</span><span style="display:flex;gap:16px">${ic('heart')}${ic('send')}</span></div>`+
+      adsFor('feed').map(([k,a])=>{const f2=framesOf(a,'feed');return `<article class="post" data-ad="${k}">
+      <div class="ph ui"><div class="who">${AVA()}<div><div class="n">${BN()}</div><div class="s" style="color:#262626">${t('sp')}</div></div></div>${ic('more')}</div>
+      <div class="media"><div class="snap">${imgs(f2)}</div>${f2.length>1?`<div class="count ui">1/${f2.length}</div>`:''}</div>
+      <div class="cta ui"><span>${ctaOf(a)}</span>${ic('chev','style="width:18px;height:18px"')}</div>
+      <div class="acts ui">${ic('heart')}${ic('comment')}${ic('send')}${f2.length>1?`<div class="dots">${dotsHTML(f2.length,0)}</div>`:''}<span class="sv">${ic('save')}</span></div>
+      <div class="cap ui"><b>${BN()}</b> ${capOf(a)} <span class="more">${t('more')}</span></div>
+      <div class="meta ui">${t('cmts')}</div></article>`}).join('')+`</div>`;
+    bindStream();
+  } else if(stream){
+    /* phones: Reels as a vertical stack you swipe up through, one reel per screen */
+    view.innerHTML=adsFor('reels').map(([k,a])=>{const f2=framesOf(a,'reels');return `<section class="vert reels reel" data-ad="${k}">
+      <div class="snap">${imgs(f2)}</div><div class="grad ui"></div>
+      <div class="hd ui"><span>Reels</span>${ic('cam')}</div>
+      ${f2.length>1?`<div class="dots rdots ui">${dotsHTML(f2.length,0)}</div>`:''}
+      <div class="rcta ui"><span>${ctaOf(a)}</span>${ic('chev','style="width:18px;height:18px"')}</div>
+      <div class="side ui"><div>${ic('heart')}<span>${t('like')}</span></div><div>${ic('comment')}<span>0</span></div><div>${ic('send')}</div><div>${ic('more')}</div></div>
+      <div class="bot ui"><div class="who">${AVA('width:30px;height:30px')}<div><div class="n">${BN()}</div><div class="s">${t('sp')}</div></div></div>
+        <div class="cap">${capOf(a)}</div><div class="aud">${ic('audio','style="width:13px;height:13px"')} ${t('aud')}</div></div>
+      <div class="tabbar ui">${ic('home')}${ic('search')}${ic('reel')}${ic('send')}${AVA('width:25px;height:25px')}</div></section>`}).join('');
+    bindStream();
+  } else if(st.pl==='feed'){
     view.innerHTML=`<div class="feed">
       <div class="top ui"><span class="w">Instagram</span><span style="display:flex;gap:16px">${ic('heart')}${ic('send')}</span></div>
       <div class="ph ui"><div class="who">${AVA()}<div><div class="n">${BN()}</div><div class="s" style="color:#262626">${t('sp')}</div></div></div>${ic('more')}</div>
@@ -145,7 +178,11 @@ function render(){
       <div class="tap l" id="tl"></div><div class="tap r" id="tr"></div>
       <div class="ctaw ui">${ic('up','style="width:18px;height:18px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))"')}<div class="pill">${ctaL()}</div></div>
       <div class="foot ui"><div class="reply">${t('msg')}</div>${ic('heart')}${ic('send')}</div></div>`;
-    $('tl').onclick=()=>go(-1);$('tr').onclick=()=>go(1);paintBars();
+    $('tl').onclick=()=>{if(Date.now()-swipedAt>400)storyStep(-1)};$('tr').onclick=()=>{if(Date.now()-swipedAt>400)storyStep(1)};paintBars();
+    {const sv=view.querySelector('.story');if(opt.dir)sv.classList.add(opt.dir>0?'in-n':'in-p');
+     let x0=0,y0=0;sv.addEventListener('touchstart',e=>{const p=e.touches[0];x0=p.clientX;y0=p.clientY},{passive:true});
+     sv.addEventListener('touchend',e=>{const p=e.changedTouches[0],dx=p.clientX-x0,dy=p.clientY-y0;
+       if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy)){swipedAt=Date.now();adStep(dx<0?1:-1,false)}},{passive:true})}
   } else {
     view.innerHTML=`<div class="vert reels">
       <div class="snap" id="snap">${imgs(fr)}</div>
@@ -159,9 +196,10 @@ function render(){
       <div class="tabbar ui">${ic('home')}${ic('search')}${ic('reel')}${ic('send')}${AVA('width:25px;height:25px')}</div></div>`;
     bindSnap();heatTimer=setTimeout(heat,2500);
   }
-  if(st.i)scrollToIdx(st.i,false);
+  if(st.i&&!stream)scrollToIdx(st.i,false);
   {const on=document.querySelector('#cList .cbtn[aria-pressed=true]');if(on&&document.body.classList.contains('m')){const l=$('cList');l.scrollLeft=Math.max(0,on.offsetLeft-l.offsetLeft-10)}}
-  if(document.body.classList.contains('m')){document.body.classList.remove('bar-off');window.scrollTo(0,0)}
+  if(M&&!opt.keep){document.body.classList.remove('bar-off');window.scrollTo(0,0)}
+  if(stream&&opt.scrollTo)pendingAd=opt.scrollTo;
   document.body.style.setProperty('--fill',st.pl==='feed'?(CONFIG.fillDark||'#111111'):(CONFIG.fillLight||'#efece8'));
   stripKey='';setTimeout(fit,0);
 }
@@ -173,6 +211,49 @@ function ctaTone(){
     r/=n*255;g/=n*255;b/=n*255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0;const l=(mx+mn)/2;
     if(mx!==mn){const dd=mx-mn;s=l>.5?dd/(2-mx-mn):dd/(mx+mn);h=mx===r?(g-b)/dd+(g<b?6:0):mx===g?(b-r)/dd+2:(r-g)/dd+4;h*=60}
     return `hsl(${Math.round(h)} ${Math.round(Math.min(.5,Math.max(.22,s*1.6))*100)}% 40%)`}catch(e){return null}}
+function toneOf(el){
+  try{if(!el||(el.tagName==='IMG'?!el.complete:el.readyState<2))return null;
+    const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(el,0,0,16,16);
+    const d=x.getImageData(0,0,16,16).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];n++}
+    r/=n*255;g/=n*255;b/=n*255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0;const l=(mx+mn)/2;
+    if(mx!==mn){const dd=mx-mn;s=l>.5?dd/(2-mx-mn):dd/(mx+mn);h=mx===r?(g-b)/dd+(g<b?6:0):mx===g?(b-r)/dd+2:(r-g)/dd+4;h*=60}
+    return `hsl(${Math.round(h)} ${Math.round(Math.min(.5,Math.max(.22,s*1.6))*100)}% 40%)`}catch(e){return null}}
+let playIO=null;
+function bindStream(){
+  const sig={signal:renderAbort.signal};
+  view.querySelectorAll('[data-ad]').forEach(item=>{
+    const sn=item.querySelector('.snap');if(!sn)return;let to;
+    sn.addEventListener('scroll',()=>{clearTimeout(to);to=setTimeout(()=>{const n=sn.children.length,i=Math.round(sn.scrollLeft/sn.clientWidth);
+      const c=item.querySelector('.count');if(c)c.textContent=(i+1)+'/'+n;const d=item.querySelector('.dots');if(d)d.innerHTML=dotsHTML(n,i)},60)},{passive:true});
+  });
+  heatTimer=setTimeout(()=>view.querySelectorAll('[data-ad]').forEach(item=>{const c=item.querySelector('.cta,.rcta');if(!c)return;
+    const tn=toneOf(item.querySelector('.snap > div > *'));if(tn)c.style.setProperty('--cta',tn);c.classList.add('hot')}),2500);
+  /* only the video on screen plays */
+  if(playIO)playIO.disconnect();
+  if(window.IntersectionObserver){playIO=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.intersectionRatio>.5){v.play&&v.play().catch(()=>{})}else v.pause()}),{threshold:[0,.5,1]});
+    view.querySelectorAll('video').forEach(v=>playIO.observe(v))}
+}
+/* which ad is on screen while scrolling a phone stream: keep the chips in step */
+function markChips(){document.querySelectorAll('#cList .cbtn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ad===st.ad));
+  const on=document.querySelector('#cList .cbtn[aria-pressed=true]');if(on){const l=$('cList');const want=on.offsetLeft-l.offsetLeft-12;if(Math.abs(l.scrollLeft-want)>4)l.scrollTo({left:Math.max(0,want),behavior:'smooth'})}
+  try{history.replaceState(null,'','#'+st.ad+'-'+st.pl+'-'+st.lang)}catch(e){}}
+function trackStream(){
+  if(!isM()||st.pl==='stories')return;const items=[...view.querySelectorAll('[data-ad]')];if(!items.length)return;
+  const mid=window.innerHeight*.45;let cur=items[0];for(const el of items){if(el.getBoundingClientRect().top<=mid)cur=el}
+  if(cur.dataset.ad!==st.ad){st.ad=cur.dataset.ad;st.i=0;markChips()}}
+window.addEventListener('scroll',trackStream,{passive:true});
+function scrollToAd(k,smooth=true){const el=view.querySelector(`[data-ad="${k}"]`);if(!el)return false;
+  window.scrollTo({top:Math.round(el.getBoundingClientRect().top+window.scrollY),behavior:smooth?'smooth':'auto'});return true}
+/* Stories: tap moves through the cards, then on to the next or previous ad; swipe jumps between ads */
+function storyStep(dir){const n=frames().length;
+  if(dir>0&&st.i<n-1){st.i++;moveStory();return}
+  if(dir<0&&st.i>0){st.i--;moveStory();return}
+  adStep(dir,dir<0)}
+function adStep(dir,toEnd){const list=adsFor('stories').map(x=>x[0]);if(!list.length)return;
+  let j=list.indexOf(st.ad);j=(j+dir+list.length)%list.length;
+  if(list[j]===st.ad&&frames().length<2)return;
+  st.ad=list[j];const n=framesOf(ADS[st.ad],'stories').length;st.i=toEnd?Math.max(0,n-1):0;render({keep:true,dir})}
+function moveStory(){$('strack').style.transform=`translateX(-${st.i*100}%)`;paintBars();layoutStrip()}
 function heat(){const c=$('cta');if(!c)return;const tn=ctaTone();if(tn)c.style.setProperty('--cta',tn);c.classList.add('hot')}
 function bindSnap(){
   const s=$('snap');if(!s)return;let to;const sig={signal:renderAbort.signal};
@@ -192,36 +273,45 @@ function syncIdx(){
   const ce=$('cta');if(ce&&ce.classList.contains('hot')){const tn=ctaTone();if(tn)ce.style.setProperty('--cta',tn)}
 }
 function go(dir){
-  const n=frames().length;if(!n)return;st.i=(st.i+dir+n)%n;
-  if(st.pl==='stories'){$('strack').style.transform=`translateX(-${st.i*100}%)`;paintBars();layoutStrip();return}
+  const n=frames().length;if(!n)return;
+  if(st.pl==='stories'){storyStep(dir);return}
+  st.i=(st.i+dir+n)%n;
+  if(st.pl==='stories'){storyStep(dir);return}
   scrollToIdx(st.i);syncIdx();
 }
 function paintBars(){document.querySelectorAll('.story .bars i').forEach((b,k)=>{b.style.width=k<=st.i?'100%':'0'})}
 
 $('campSel').onchange=e=>{const c=e.target.value;if(a0().camp===c)return;st.ad=Object.keys(ADS).find(k=>ADS[k].camp===c);st.i=0;render()};
-$('cList').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.ad=b.dataset.ad;st.i=0;render()};
+$('cList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.ad;
+  if(isM()&&st.pl!=='stories'&&scrollToAd(k)){st.ad=k;st.i=0;markChips();return}
+  st.ad=k;st.i=0;render()};
 $('lgSeg').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;st.lang=b.dataset.lg;buildList();render()};
 $('plSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.pl=b.dataset.pl;st.i=0;render()};
 window.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
 function fromHash(){const m=(location.hash||'').match(/^#([\w]+)-(feed|stories|reels)-(\w+)$/);
   if(m&&ADS[m[1]]){st.ad=m[1];st.pl=m[2];if(LANGS.includes(m[3]))st.lang=m[3];st.i=0}}
 window.addEventListener('hashchange',()=>{fromHash();render()});
-let vhW=0,vhMax=0;
+let vhW=0,vhMax=0,lastM=null;
 function fit(){
   const vw=window.innerWidth,vh=window.innerHeight,mobile=vw<=760;
   document.body.classList.toggle('m',mobile);document.documentElement.classList.toggle('m',mobile);
   let s;
+  if(lastM!==null&&lastM!==mobile){lastM=mobile;render();return}
+  lastM=mobile;
   if(mobile){
-    /* full width. Height = the whole phone screen (the bar slides away), but never less than the content:
-       a true 9:16 frame plus the reply bar for Stories and Reels, the whole post for Feed.
-       Use the tallest height seen at this width so the browser's address bar hiding doesn't make it jump. */
+    /* full width. Height = the whole phone screen (the bar slides away), never less than the content.
+       Use the tallest height seen at this width so the address bar hiding doesn't make it jump. */
     if(vw!==vhW){vhW=vw;vhMax=vh}else vhMax=Math.max(vhMax,vh);
-    R.setProperty('--barh',document.querySelector('aside').offsetHeight+'px');
-    s=vw/340;
-    let need=604+64;
-    if(st.pl==='feed'){const f=view.querySelector('.feed');need=0;if(f)for(const el of f.children)need=Math.max(need,el.offsetTop+el.offsetHeight);need+=8}
-    const ph=Math.max(vhMax/s,need);
-    R.setProperty('--ph',ph.toFixed(1)+'px');R.setProperty('--rb',(ph-604).toFixed(1)+'px');
+    const barh=document.querySelector('aside').offsetHeight;R.setProperty('--barh',barh+'px');
+    s=vw/340;const screenU=vhMax/s;let ph;
+    if(st.pl==='feed'){const f=view.querySelector('.feed');let need=0;if(f)for(const el of f.children)need=Math.max(need,el.offsetTop+el.offsetHeight);ph=Math.max(screenU,need+8);R.setProperty('--rb','106px')}
+    else if(st.pl==='reels'){const rh=Math.max(screenU,604+56),n=Math.max(1,view.querySelectorAll('.reel').length);R.setProperty('--rh',rh.toFixed(1)+'px');R.setProperty('--rb',(rh-604).toFixed(1)+'px');ph=rh*n;
+      /* snap points live outside the scaled screen so every browser snaps exactly one reel at a time */
+      let mk=document.getElementById('snapmarks');if(!mk){mk=document.createElement('div');mk.id='snapmarks';document.querySelector('main').appendChild(mk)}
+      mk.innerHTML=Array.from({length:n},(_,i)=>`<i style="top:${(barh+i*rh*s).toFixed(1)}px;height:${(rh*s).toFixed(1)}px"></i>`).join('')}
+    else{ph=Math.max(screenU,604+64);R.setProperty('--rb',(ph-604).toFixed(1)+'px')}
+    if(st.pl!=='reels'){const mk=document.getElementById('snapmarks');if(mk)mk.innerHTML=''}
+    R.setProperty('--ph',ph.toFixed(1)+'px');
   }else{
     /* fit the screen into the space it actually has, never above 100%, with a margin all round */
     R.setProperty('--ph','760px');R.setProperty('--rb','106px');
@@ -230,6 +320,7 @@ function fit(){
     s=Math.max(.35,Math.min(1,(m.clientHeight-pad)/760,(m.clientWidth-pad)/340));
   }
   $('pwrap').style.setProperty('--s',s.toFixed(3));layoutStrip();
+  if(pendingAd&&mobile){const k=pendingAd;pendingAd=null;requestAnimationFrame(()=>scrollToAd(k,false))}
 }
 /* phones: the control bar slides up as soon as you scroll down, and comes back only at the top of the page,
    so scrolling back up to see the top of a story never puts the bar over the ad */
@@ -254,7 +345,7 @@ function layoutStrip(){
     im.style.left=(r.left+(k-st.i)*(r.width+gap))+'px';im.style.visibility=k===st.i?'hidden':'visible'});
 }
 window.addEventListener('resize',fit);
-fromHash();render();fit();
+fromHash();{const k=st.ad;render();fit();if(isM()&&st.pl!=='stories'){const first=view.querySelector('[data-ad]');if(first&&first.dataset.ad!==k){pendingAd=k;fit()}}}
 }
 
 window.PH = PH;
