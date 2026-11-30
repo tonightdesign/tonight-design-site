@@ -10,14 +10,15 @@ body{background:var(--bg) var(--grain);color:var(--ink);font-family:var(--ui);-w
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* left: brand + ad list */
-aside{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;min-height:0;height:100%;overflow:hidden;border-right:1px solid var(--line)}
+aside{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow-y:auto;overflow-x:hidden;border-right:1px solid var(--line);scrollbar-width:thin}
+aside>*{flex:none}
 .brandmark{padding:24px 24px 22px}
-.credit{flex:none;padding:14px 24px 20px;border-top:1px solid var(--line);font:500 11px var(--label);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.credit{margin-top:auto;padding:14px 24px 20px;border-top:1px solid var(--line);font:500 11px var(--label);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .credit a{color:inherit;text-decoration:none}
 .credit a:hover{color:var(--ink)}
 .brandmark b{font:600 20px/1.1 var(--title);letter-spacing:.02em}
 .brandmark b img{display:block;height:40px;width:auto}
-.adlist{display:block;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 12px 24px;scrollbar-width:thin}
+.adlist{display:block;padding:0 12px 24px}
 .adbtn{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:14px;width:100%;margin:0 0 4px;flex:none;text-align:left;border:0;background:transparent;color:var(--ink);padding:8px 12px;cursor:pointer;font:inherit}
 .adbtn:hover{background:var(--panel)}
 .adbtn .th{flex:none;width:44px;height:78px;background:#000 center/cover no-repeat;outline:1px solid var(--line)}
@@ -31,7 +32,8 @@ aside{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;min-height:0;
 main{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;min-height:0}
 .tabs{flex:none;display:flex;flex-direction:column;gap:14px;padding:0 24px 18px}
 .grp{display:flex;flex-direction:column;gap:7px}
-.grp.ads{display:grid;grid-template-rows:auto minmax(0,1fr);gap:7px;min-height:0;overflow:hidden;padding:4px 0 0;border-top:1px solid var(--line)}
+.grp.ads{display:block;padding:4px 0 0;border-top:1px solid var(--line)}
+.grp.ads>.lbl{display:block;margin-bottom:7px}
 .grp.ads>.lbl{padding:14px 24px 0}
 .lbl{font:500 10.5px var(--label);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .tg{flex-wrap:wrap}
@@ -119,7 +121,7 @@ main{position:relative;display:flex;flex-direction:column;align-items:center;min
 
 /* Phones: the Instagram screen fills the display; ads and tabs sit in one bar above it */
 body.m{display:flex;flex-direction:column;background:var(--fill,#000)}
-body.m aside{display:flex;flex-direction:column;height:auto;flex:none;border:0;background:var(--bg) var(--grain);border-bottom:1px solid var(--line);padding:8px 0 10px;gap:8px}
+body.m aside{display:flex;flex-direction:column;height:auto;overflow:visible;flex:none;border:0;background:var(--bg) var(--grain);border-bottom:1px solid var(--line);padding:8px 0 10px;gap:8px}
 body.m .brandmark,body.m .credit,body.m .lbl{display:none}
 body.m .grp.ads{display:block;order:-1;border:0;padding:0}
 body.m .adlist{display:flex;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:0 10px;gap:6px;scrollbar-width:none}
@@ -144,3 +146,4 @@ body.m .strip{display:none}
 body.m .stage{padding:0;align-items:flex-start}
 body.m .screen{border-radius:0;box-shadow:none}
 body.m .story .frame{border-radius:0}
+body.m .grp.ads>.lbl{display:none}
