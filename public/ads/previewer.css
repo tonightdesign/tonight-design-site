@@ -148,3 +148,4 @@ body.m .stage{position:relative;inset:auto;height:100%;align-items:flex-start}
 body.m .screen{border-radius:0;box-shadow:none}
 body.m .story .frame{border-radius:0}
 body.m .grp.crv>.lbl{display:none}
+.cbtn[hidden],body.m .cbtn[hidden]{display:none}

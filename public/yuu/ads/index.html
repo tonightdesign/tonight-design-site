@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>YUU · Ads preview</title>
-<link rel="stylesheet" href="/ads/previewer.css?v=11">
+<link rel="stylesheet" href="/ads/previewer.css?v=12">
 </head>
 <body>
 <script src="/ads/previewer.js?v=11"></script>
@@ -13,10 +13,13 @@
 /* YUU Temaki + HiFi Bar ads preview: tonight.design/yuu/ads
    Frames live in this folder's img/ (WebP 1080x1920 for stories and reels; video as H.264 720x1280 with a poster).
    Every ad has its own 4:5 feed frames (no logo, the profile row already shows it) and 9:16 frames for Stories and Reels. Ad 2 runs in Stories only (its location line sits in the Reels caption area).
-   status: draft | review | approved | live */
+   status: draft | review | approved | live
+   Round 2 = Julian's baseline (EN) + Spanish versions; Ad 1 (video) and Ad 4 (this week) join it once the vinyl-effect versions come back.
+   Option 2 · Vinyl = vinyl-sleeve texture versions, English only. */
 const V=(id,label,status='review')=>({
   en:[{video:`/yuu/ads/img/${id}-en.mp4`,src:`/yuu/ads/img/${id}-en-poster.jpg`,label,status}],
   es:[{video:`/yuu/ads/img/${id}-es.mp4`,src:`/yuu/ads/img/${id}-es-poster.jpg`,label,status}]});
+const E=(id,label,status='review')=>({en:[{src:`/yuu/ads/img/${id}-en.webp`,label,status}]});
 const I=(id,label,status='review')=>({
   en:[{src:`/yuu/ads/img/${id}-en.webp`,label,status}],
   es:[{src:`/yuu/ads/img/${id}-es.webp`,label,status}]});
@@ -26,8 +29,14 @@ AdsPreview({
   theme:{bg:'#a83511', panel:'#952f13', line:'rgba(255,255,255,.3)', ink:'#ffffff', muted:'rgba(255,255,255,.78)', accent:'#ffffff', accentInk:'#a83511', bezel:'#140806', grain:false},
   fonts:{faces:[{family:'UglyDave', src:'/yuu/ads/fonts/uglydave.woff2'}], title:'"UglyDave",sans-serif'},
   languages:{en:'EN', es:'ES'},
-  campaigns:[{id:'week1', label:'Week 1'}],
+  campaigns:[{id:'r2', label:'Round 2'},{id:'vinyl', label:'Option 2 · Vinyl'},{id:'week1', label:'Week 1 (old)'}],
   ads:{
+    r2a2:{camp:'r2', name:'Ad 2 · Vinyl', vert:I('r2-ad2','Dinner, drinks and vinyl'), feed:I('r2-ad2-feed','Temakis, cocktails and vinyl')},
+    r2a3:{camp:'r2', name:'Ad 3 · Temakis', vert:I('r2-ad3','Temakis from $170'), feed:I('r2-ad3-feed','Dinner, drinks and vinyl')},
+    v1:{camp:'vinyl', name:'1 · Booth', vert:E('v-ad1','Temakis, cocktails and vinyl'), feed:E('v-ad1-feed','Temakis, cocktails and vinyl')},
+    v2:{camp:'vinyl', name:'2 · Vinyl', vert:E('v-ad2','Dinner, drinks and vinyl'), feed:E('v-ad2-feed','Temakis, cocktails and vinyl')},
+    v3:{camp:'vinyl', name:'3 · Temakis', vert:E('v-ad3','Temakis from $170'), feed:E('v-ad3-feed','Dinner, drinks and vinyl')},
+    v4:{camp:'vinyl', name:'4 · The week', vert:E('v-ad4','Every night is different'), feed:E('v-ad4-feed','Every night is different')},
     a1:{camp:'week1', name:'Ad 1 · Video', vert:V('ad1','Temakis, cocktails and vinyl'), feed:V('ad1-feed','Temakis, cocktails and vinyl')},
     a2:{camp:'week1', name:'Ad 2 · Vinyl', vert:I('ad2','Dinner, drinks and vinyl'), feed:I('ad2-feed','Dinner, drinks and vinyl')},
     a3:{camp:'week1', name:'Ad 3 · Temakis', vert:I('ad3','Temakis from $170'), feed:I('ad3-feed','Temakis from $170')},
