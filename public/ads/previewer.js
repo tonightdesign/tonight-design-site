@@ -22,7 +22,7 @@ const MARKUP = `
     <div class="grp"><span class="lbl">Language</span><div class="tg" id="lgSeg" role="group" aria-label="Language"></div></div>
     <div class="grp"><label class="lbl" for="campSel">Ad set</label><select class="setsel" id="campSel" aria-label="Ad set"></select></div>
   </div>
-  <div class="grp ads"><span class="lbl">Ads</span><nav class="adlist" id="adSeg" aria-label="Ads"></nav></div>
+  <div class="grp crv"><span class="lbl">Ads</span><nav class="clist" id="cList" aria-label="Creatives"></nav></div>
   <div class="credit">Ads preview · <a href="https://tonight.design" target="_blank" rel="noopener">tonight.design</a></div>
 </aside>
 <main>
@@ -91,9 +91,9 @@ $('campSel').innerHTML=camps.map(c=>`<option value="${c.id}">${esc(c.label)}</op
 function thumbOf(a,l){const set=a.vert||a.feed||{};const fr=set[l]||set[LANGS.find(x=>set[x])]||[];return fr[0]||null}
 function kindOf(a,l){const set=a.vert||a.feed||{};const fr=set[l]||set[LANGS.find(x=>set[x])]||[];if(fr.some(f=>f.video))return 'Video';return fr.length>1?'Carousel · '+fr.length:'Image'}
 function buildList(){
-  $('adSeg').innerHTML=Object.entries(ADS).map(([k,a])=>{const f=thumbOf(a,st.lang),st0=f&&f.status;
+  $('cList').innerHTML=Object.entries(ADS).map(([k,a])=>{const f=thumbOf(a,st.lang),st0=f&&f.status;
     const nm=String(a.name).replace(/^Ad\s*\d+\s*·\s*/i,'');const num=(String(a.name).match(/^Ad\s*(\d+)/i)||[])[1];
-    return `<button class="adbtn" data-ad="${k}" data-camp="${a.camp}"><span class="th" style="background-image:url('${f?f.src:''}')"></span><span class="tx"><span class="nm">${num?num+'. ':''}${esc(nm)}</span><span class="mt">${kindOf(a,st.lang)}${st0?' · '+(STATUS[st0]||st0):''}</span></span></button>`}).join('');
+    return `<button class="cbtn" data-ad="${k}" data-camp="${a.camp}"><span class="th" style="background-image:url('${f?f.src:''}')"></span><span class="tx"><span class="nm">${num?num+'. ':''}${esc(nm)}</span><span class="mt">${kindOf(a,st.lang)}${st0?' · '+(STATUS[st0]||st0):''}</span></span></button>`}).join('');
 }
 buildList();
 $('lgSeg').innerHTML=LANGS.map(l=>`<button data-lg="${l}">${esc(CONFIG.languages[l])}</button>`).join('');
@@ -118,7 +118,7 @@ function render(){
   const a=a0();
   if(!has(a,st.lang))st.lang=LANGS.find(l=>has(a,l))||st.lang;
   $('campSel').value=a.camp;
-  document.querySelectorAll('#adSeg .adbtn').forEach(b=>{b.hidden=b.dataset.camp!==a.camp;b.setAttribute('aria-pressed',b.dataset.ad===st.ad)});
+  document.querySelectorAll('#cList .cbtn').forEach(b=>{b.hidden=b.dataset.camp!==a.camp;b.setAttribute('aria-pressed',b.dataset.ad===st.ad)});
   document.body.classList.toggle('one-ad',Object.values(ADS).filter(x=>x.camp===a.camp).length<2);
   document.body.classList.toggle('one-camp',camps.length<2);
   document.querySelectorAll('#plSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pl===st.pl));
@@ -159,7 +159,7 @@ function render(){
     bindSnap();heatTimer=setTimeout(heat,2500);
   }
   if(st.i)scrollToIdx(st.i,false);
-  {const on=document.querySelector('#adSeg .adbtn[aria-pressed=true]');if(on&&document.body.classList.contains('m')){const l=$('adSeg');l.scrollLeft=Math.max(0,on.offsetLeft-l.offsetLeft-10)}}
+  {const on=document.querySelector('#cList .cbtn[aria-pressed=true]');if(on&&document.body.classList.contains('m')){const l=$('cList');l.scrollLeft=Math.max(0,on.offsetLeft-l.offsetLeft-10)}}
   document.body.style.setProperty('--fill',st.pl==='feed'?(CONFIG.fillDark||'#111111'):(CONFIG.fillLight||'#efece8'));
   stripKey='';setTimeout(fit,0);
 }
@@ -197,7 +197,7 @@ function go(dir){
 function paintBars(){document.querySelectorAll('.story .bars i').forEach((b,k)=>{b.style.width=k<=st.i?'100%':'0'})}
 
 $('campSel').onchange=e=>{const c=e.target.value;if(a0().camp===c)return;st.ad=Object.keys(ADS).find(k=>ADS[k].camp===c);st.i=0;render()};
-$('adSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.ad=b.dataset.ad;st.i=0;render()};
+$('cList').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.ad=b.dataset.ad;st.i=0;render()};
 $('lgSeg').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;st.lang=b.dataset.lg;buildList();render()};
 $('plSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.pl=b.dataset.pl;st.i=0;render()};
 window.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
@@ -209,9 +209,18 @@ function fit(){
   document.body.classList.toggle('m',mobile);
   let s;
   if(mobile){const top=document.querySelector('aside').offsetHeight;s=vw/340;R.setProperty('--ph',((vh-top)/s).toFixed(1)+'px')}
-  else{R.setProperty('--ph','760px');const mw=document.querySelector('main').clientWidth;s=Math.max(.5,Math.min(1.2,(vh-48)/760,(mw-48)/340))}
+  else{
+    /* fit the screen into the space it actually has, never above 100%, with a margin all round */
+    R.setProperty('--ph','760px');
+    const m=document.querySelector('main'),pad=48;
+    s=Math.max(.35,Math.min(1,(m.clientHeight-pad)/760,(m.clientWidth-pad)/340));
+  }
   $('pwrap').style.setProperty('--s',s.toFixed(3));layoutStrip();
 }
+/* re-fit whenever the space changes: window size, browser zoom, panel growing as fonts load */
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>fit());ro.observe(document.querySelector('main'));ro.observe(document.querySelector('aside'))}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+window.addEventListener('load',fit);
 /* neighbouring cards shown either side of the phone */
 let stripKey='';
 function mediaEl(){return st.pl==='feed'?document.querySelector('.feed .media'):st.pl==='stories'?document.querySelector('.story .frame'):document.querySelector('.reels .snap')}

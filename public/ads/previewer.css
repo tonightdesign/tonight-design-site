@@ -18,23 +18,23 @@ aside>*{flex:none}
 .credit a:hover{color:var(--ink)}
 .brandmark b{font:600 20px/1.1 var(--title);letter-spacing:.02em}
 .brandmark b img{display:block;height:40px;width:auto}
-.adlist{display:block;padding:0 12px 24px}
-.adbtn{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:14px;width:100%;margin:0 0 4px;flex:none;text-align:left;border:0;background:transparent;color:var(--ink);padding:8px 12px;cursor:pointer;font:inherit}
-.adbtn:hover{background:var(--panel)}
-.adbtn .th{flex:none;width:44px;height:78px;background:#000 center/cover no-repeat;outline:1px solid var(--line)}
-.adbtn .tx{display:flex;flex-direction:column;gap:4px;min-width:0}
-.adbtn .nm{font:500 15px/1.25 var(--ui)}
-.adbtn .mt{font:500 10.5px var(--label);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.adbtn[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
-.adbtn[aria-pressed=true] .mt{color:inherit;opacity:.75}
+.clist{display:block;padding:0 12px 24px}
+.cbtn{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:14px;width:100%;margin:0 0 4px;flex:none;text-align:left;border:0;background:transparent;color:var(--ink);padding:8px 12px;cursor:pointer;font:inherit}
+.cbtn:hover{background:var(--panel)}
+.cbtn .th{flex:none;width:44px;height:78px;background:#000 center/cover no-repeat;outline:1px solid var(--line)}
+.cbtn .tx{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cbtn .nm{font:500 15px/1.25 var(--ui)}
+.cbtn .mt{font:500 10.5px var(--label);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.cbtn[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.cbtn[aria-pressed=true] .mt{color:inherit;opacity:.75}
 
 /* right: tabs + screen */
-main{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;min-height:0}
+main{position:relative;min-width:0;min-height:0;height:100vh;height:100dvh;overflow:hidden}
 .tabs{flex:none;display:flex;flex-direction:column;gap:14px;padding:0 24px 18px}
 .grp{display:flex;flex-direction:column;gap:7px}
-.grp.ads{display:block;padding:4px 0 0;border-top:1px solid var(--line)}
-.grp.ads>.lbl{display:block;margin-bottom:7px}
-.grp.ads>.lbl{padding:14px 24px 0}
+.grp.crv{display:block;padding:4px 0 0;border-top:1px solid var(--line)}
+.grp.crv>.lbl{display:block;margin-bottom:7px}
+.grp.crv>.lbl{padding:14px 24px 0}
 .lbl{font:500 10.5px var(--label);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .tg{flex-wrap:wrap}
 .setsel{font:500 14px var(--ui);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:0;padding:9px 34px 9px 12px;min-height:40px;cursor:pointer;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat;max-width:100%}
@@ -49,7 +49,7 @@ main{position:relative;display:flex;flex-direction:column;align-items:center;min
 .strip{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 .strip img,.strip video{position:absolute;opacity:.45;object-fit:cover;display:block;pointer-events:auto;cursor:pointer;transition:left .35s ease,top .15s linear,opacity .2s}
 .strip img:hover,.strip video:hover{opacity:.85}
-.stage{pointer-events:none;position:relative;z-index:2;flex:1;width:100%;display:flex;align-items:center;justify-content:center;padding:24px;min-height:0}
+.stage{pointer-events:none;position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden}
 .pwrap{pointer-events:auto;position:relative;flex:none;width:calc(340px*var(--s,1));height:calc(var(--ph,760px)*var(--s,1))}
 .pwrap .phone{position:absolute;top:0;left:0;width:340px;height:var(--ph,760px);transform:scale(var(--s,1));transform-origin:top left}
 .screen{position:relative;width:100%;height:100%;border-radius:14px;overflow:hidden;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 30px 80px rgba(0,0,0,.35)}
@@ -123,13 +123,13 @@ main{position:relative;display:flex;flex-direction:column;align-items:center;min
 body.m{display:flex;flex-direction:column;background:var(--fill,#000)}
 body.m aside{display:flex;flex-direction:column;height:auto;overflow:visible;flex:none;border:0;background:var(--bg) var(--grain);border-bottom:1px solid var(--line);padding:8px 0 10px;gap:8px}
 body.m .brandmark,body.m .credit,body.m .lbl{display:none}
-body.m .grp.ads{display:block;order:-1;border:0;padding:0}
-body.m .adlist{display:flex;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:0 10px;gap:6px;scrollbar-width:none}
-body.m .adlist::-webkit-scrollbar{display:none}
-body.m .adbtn{display:flex;margin:0;flex:none;width:auto;padding:9px 12px;background:var(--panel);border:1px solid var(--line);min-height:38px}
-body.m .adbtn[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
-body.m .adbtn .th,body.m .adbtn .mt{display:none}
-body.m .adbtn .nm{font-size:13px;white-space:nowrap}
+body.m .grp.crv{display:block;order:-1;border:0;padding:0}
+body.m .clist{display:flex;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:0 10px;gap:6px;scrollbar-width:none}
+body.m .clist::-webkit-scrollbar{display:none}
+body.m .cbtn{display:flex;margin:0;flex:none;width:auto;padding:9px 12px;background:var(--panel);border:1px solid var(--line);min-height:38px}
+body.m .cbtn[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
+body.m .cbtn .th,body.m .cbtn .mt{display:none}
+body.m .cbtn .nm{font-size:13px;white-space:nowrap}
 body.m .tabs{flex-direction:row;gap:12px;padding:0 10px;overflow-x:auto;scrollbar-width:none}
 body.m .tabs::-webkit-scrollbar{display:none}
 body.m .grp{flex:none}
@@ -141,9 +141,9 @@ body.m{--top:0px;--fb:64px;--rt:0px;--tb:56px}
 body.m .story .foot{padding-top:12px}
 body.m .tabbar{padding-top:10px}
 body.m .tg .r{display:none}
-body.m main{flex:1}
+body.m main{flex:1;height:auto}
 body.m .strip{display:none}
-body.m .stage{padding:0;align-items:flex-start}
+body.m .stage{position:relative;inset:auto;height:100%;align-items:flex-start}
 body.m .screen{border-radius:0;box-shadow:none}
 body.m .story .frame{border-radius:0}
-body.m .grp.ads>.lbl{display:none}
+body.m .grp.crv>.lbl{display:none}
