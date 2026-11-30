@@ -14,16 +14,16 @@ function PH(ratio, label) {
 
 const MARKUP = `
 <aside>
-  <div class="brandmark"><b id="bname"></b><span>Ads preview · <a href="https://tonight.design" target="_blank" rel="noopener">tonight.design</a></span></div>
-  <label class="campsw" for="campSel"><span class="sr">Campaign</span><select id="campSel"></select></label>
+  <div class="brandmark"><b id="bname"></b></div>
   <div class="tabs">
     <div class="grp"><span class="lbl">Placement</span><div class="tg" id="plSeg" role="group" aria-label="Placement">
       <button data-pl="feed">Feed <span class="r">4:5</span></button><button data-pl="stories">Stories <span class="r">9:16</span></button><button data-pl="reels">Reels <span class="r">9:16</span></button>
     </div></div>
     <div class="grp"><span class="lbl">Language</span><div class="tg" id="lgSeg" role="group" aria-label="Language"></div></div>
-    <div class="grp"><span class="lbl">View</span><div class="tg"><button id="uiBtn" aria-pressed="true" title="Show or hide the Instagram interface">Instagram UI</button></div></div>
+    <div class="grp"><label class="lbl" for="campSel">Ad set</label><select class="setsel" id="campSel" aria-label="Ad set"></select></div>
   </div>
   <div class="grp ads"><span class="lbl">Ads</span><nav class="adlist" id="adSeg" aria-label="Ads"></nav></div>
+  <div class="credit">Ads preview · <a href="https://tonight.design" target="_blank" rel="noopener">tonight.design</a></div>
 </aside>
 <main>
   <div class="strip" id="strip" aria-hidden="true"></div>
@@ -87,7 +87,7 @@ if(B.logo)$('bname').innerHTML=`<img src="${B.logo}" alt="${esc(B.title||B.name|
 const camps=CONFIG.campaigns||[{id:'main',label:'Campaign'}];
 for(const a of Object.values(ADS))if(!a.camp)a.camp=camps[0].id;
 $('campSel').innerHTML=camps.map(c=>`<option value="${c.id}">${esc(c.label)}</option>`).join('');
-$('campSel').parentElement.style.visibility=camps.length<2?'hidden':'';
+
 function thumbOf(a,l){const set=a.vert||a.feed||{};const fr=set[l]||set[LANGS.find(x=>set[x])]||[];return fr[0]||null}
 function kindOf(a,l){const set=a.vert||a.feed||{};const fr=set[l]||set[LANGS.find(x=>set[x])]||[];if(fr.some(f=>f.video))return 'Video';return fr.length>1?'Carousel · '+fr.length:'Image'}
 function buildList(){
@@ -200,7 +200,6 @@ $('campSel').onchange=e=>{const c=e.target.value;if(a0().camp===c)return;st.ad=O
 $('adSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.ad=b.dataset.ad;st.i=0;render()};
 $('lgSeg').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;st.lang=b.dataset.lg;buildList();render()};
 $('plSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.pl=b.dataset.pl;st.i=0;render()};
-$('uiBtn').onclick=e=>{st.ui=!st.ui;e.currentTarget.setAttribute('aria-pressed',st.ui);screen.classList.toggle('noui',!st.ui)};
 window.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
 function fromHash(){const m=(location.hash||'').match(/^#([\w]+)-(feed|stories|reels)-(\w+)$/);
   if(m&&ADS[m[1]]){st.ad=m[1];st.pl=m[2];if(LANGS.includes(m[3]))st.lang=m[3];st.i=0}}
@@ -209,8 +208,8 @@ function fit(){
   const vw=window.innerWidth,vh=window.innerHeight,mobile=vw<=760;
   document.body.classList.toggle('m',mobile);
   let s;
-  if(mobile){const top=document.querySelector('aside').offsetHeight;s=Math.min(vw/340,(vh-top)/760)}
-  else{const mw=document.querySelector('main').clientWidth;s=Math.max(.5,Math.min(1.2,(vh-48)/760,(mw-48)/340))}
+  if(mobile){const top=document.querySelector('aside').offsetHeight;s=vw/340;R.setProperty('--ph',((vh-top)/s).toFixed(1)+'px')}
+  else{R.setProperty('--ph','760px');const mw=document.querySelector('main').clientWidth;s=Math.max(.5,Math.min(1.2,(vh-48)/760,(mw-48)/340))}
   $('pwrap').style.setProperty('--s',s.toFixed(3));layoutStrip();
 }
 /* neighbouring cards shown either side of the phone */
