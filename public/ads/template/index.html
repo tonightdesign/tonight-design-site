@@ -16,9 +16,14 @@
    Feed frames 1080x1350 (4:5), stories and reels 1080x1920 (9:16).
    status: draft | review | approved | live */
 AdsPreview({
-  brand:{name:'brandhandle', avatar:'', initials:'BR', avatarBg:'#111111', avatarInk:'#ffffff'},
+  brand:{title:'Brand', name:'brandhandle', avatar:'', initials:'BR', avatarBg:'#111111', avatarInk:'#ffffff'},
+  /* Brand layer. Leave out anything to keep the tonight.design base.
+     theme: bg, panel, line, ink, muted, accent, accentInk, bezel, grain (true/false)
+     fonts: css (a Google Fonts URL), faces [{family, src:'/<brand>/ads/fonts/x.woff2', weight}],
+            ui (stack for controls), title (stack for the brand name) */
+  theme:{},
+  fonts:{},
   languages:{en:'EN', es:'ES'},
-  note:'Swipe or use the arrows. Captions and buttons are drafts.',
   campaigns:[{id:'launch', label:'Launch'}],
   ads:{
     a1:{camp:'launch', name:'Ad 1 · Carousel',

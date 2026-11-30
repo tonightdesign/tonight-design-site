@@ -1,39 +1,39 @@
-:root{--bg:#ecebe8;--panel:#f7f7f5;--line:#cfcac2;--ink:#26241f;--muted:#6b665d;--accent:#55594b;--chrome:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+/* tonight.design Ads Preview. Base = tonight.design (night ground, grain, mono labels, cyan for the active choice).
+   A brand page overrides the tokens below through AdsPreview({theme, fonts}). */
+:root{--bg:#1a1a1a;--panel:#202323;--line:#2d3333;--ink:#ffffff;--muted:#b9c1c1;--accent:#03bdd3;--accent-ink:#0b1414;--grain:url("/img/grain.png");
+  --ui:"Droid Sans Mono","Noto Sans Mono","DejaVu Sans Mono",ui-monospace,monospace;--title:var(--ui);--bezel:#0b0b0b}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font-family:var(--chrome);display:flex;flex-direction:column;align-items:center}
-header{position:relative;z-index:30;flex:none;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 12px 10px}
-.seg{display:flex;background:var(--panel);border:1px solid var(--line);padding:3px;gap:3px;flex-wrap:wrap;justify-content:center}
-.seg button{font:600 11px var(--chrome);letter-spacing:.12em;text-transform:uppercase;border:0;background:transparent;color:var(--muted);padding:9px 14px;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
-.seg button:disabled{opacity:.35;cursor:not-allowed}
-.seg.small button{padding:7px 12px;font-size:10px}
-.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
-.ctrl button{font:600 10px var(--chrome);letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:7px 10px;cursor:pointer}
-.ctrl button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.campsw{position:absolute;top:14px;right:16px;z-index:31}
-.campsw select{font:600 10px var(--chrome);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:0;padding:9px 12px;cursor:pointer}
+body{background:var(--bg) var(--grain);color:var(--ink);font-family:var(--ui);display:flex;flex-direction:column;align-items:center;-webkit-font-smoothing:antialiased;overflow:hidden}
+header{position:relative;z-index:30;flex:none;width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:16px;padding:18px 24px 12px}
+.brandmark{display:flex;flex-direction:column;gap:3px;min-width:0}
+.brandmark b{font:600 15px/1.1 var(--title);letter-spacing:.06em;text-transform:uppercase}
+.brandmark span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.brandmark a{color:inherit;text-decoration:none}
+.brandmark a:hover{color:var(--ink)}
+.controls{display:flex;flex-direction:column;align-items:center;gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+.seg{display:flex;border:1px solid var(--line);background:var(--panel);padding:2px;gap:2px;flex-wrap:wrap;justify-content:center}
+.seg button,.ctrl button{font:500 10.5px var(--ui);letter-spacing:.12em;text-transform:uppercase;border:0;background:transparent;color:var(--muted);padding:8px 12px;cursor:pointer;white-space:nowrap}
+.seg button:hover,.ctrl button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.seg button:disabled{opacity:.3;cursor:not-allowed}
+.ctrl button{border:1px solid var(--line);background:var(--panel)}
+.ctrl button[aria-pressed=true]{color:var(--ink);border-color:var(--muted)}
+.campsw{justify-self:end}
+.campsw select{font:500 10.5px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:0;padding:9px 12px;cursor:pointer}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media (max-width:760px){.campsw{position:static;align-self:flex-end}}
+:focus-visible{outline:1px solid var(--accent);outline-offset:2px}
 .strip{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
-.strip img{position:absolute;opacity:.8;object-fit:cover;display:block;pointer-events:auto;cursor:pointer;transition:left .35s ease,top .15s linear}
-.strip img:hover{opacity:.95}
-.stage{pointer-events:none;position:relative;z-index:2;flex:1;display:flex;align-items:center;justify-content:center;padding:6px 12px 10px;min-height:0}
+.strip img,.strip video{position:absolute;opacity:.5;object-fit:cover;display:block;pointer-events:auto;cursor:pointer;transition:left .35s ease,top .15s linear,opacity .2s}
+.strip img:hover,.strip video:hover{opacity:.85}
+.stage{pointer-events:none;position:relative;z-index:2;flex:1;width:100%;display:flex;align-items:center;justify-content:center;padding:4px 12px 24px;min-height:0}
 .pwrap{pointer-events:auto;position:relative;flex:none;width:calc(360px*var(--s,1));height:calc(780px*var(--s,1))}
 .pwrap .phone{position:absolute;top:0;left:0;transform:scale(var(--s,1));transform-origin:top left}
-.phone{width:360px;height:780px;border-radius:46px;background:#0b0b0b;padding:10px}
+.phone{width:360px;height:780px;border-radius:46px;background:var(--bezel);padding:10px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 80px rgba(0,0,0,.45)}
 .screen{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 .status{position:absolute;top:0;left:0;right:0;height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:13px;font-weight:600;z-index:20;pointer-events:none}
 .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:96px;height:26px;background:#000;border-radius:14px;z-index:21}
-.ctlrow{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:14px;padding:0 12px 10px;flex:none}
-.nav{width:40px;height:40px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:18px;cursor:pointer}
-.nav:hover{background:#fff}
-@media (max-width:520px){.nav{display:none}}
-.info{font-size:11px;letter-spacing:.06em;color:var(--muted);text-align:center}
-.info b{font-weight:600;color:var(--ink)}
-.tag{display:inline-block;font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:2px 6px;margin-left:6px;border:1px solid currentColor}
-.tag.live{color:#9a4b2f}.tag.approved{color:#4f6a3c}.tag.review{color:#8a6d1f}.tag.draft{color:#6b665d}
-.note{flex:none;font-size:10.5px;color:var(--muted);letter-spacing:.04em;text-align:center;padding:0 12px 14px;max-width:560px;line-height:1.5}
 /* shared mock bits */
 .ava{width:32px;height:32px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.08);background:var(--ava-bg,#eee) var(--ava-img,none) center/78% no-repeat;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--ava-ink,#222)}
 .who{display:flex;align-items:center;gap:9px}
@@ -43,7 +43,7 @@ header{position:relative;z-index:30;flex:none;width:100%;display:flex;flex-direc
 .snap{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .snap::-webkit-scrollbar{display:none}
 .snap>div{flex:0 0 100%;scroll-snap-align:start;min-width:0}
-.snap img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.snap img,.snap video{display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
 .dots{display:flex;gap:4px;justify-content:center}
 .dots i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.3}
 .dots i.on{opacity:1}
@@ -68,7 +68,7 @@ header{position:relative;z-index:30;flex:none;width:100%;display:flex;flex-direc
 .vert{position:absolute;inset:0;background:#000}
 .story .frame{position:absolute;left:0;right:0;top:34px;height:604px;overflow:hidden;border-radius:8px}
 .story .strack{position:absolute;inset:0;display:flex;transition:transform .35s ease}
-.story .strack img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;display:block}
+.story .strack img,.story .strack video{flex:0 0 100%;width:100%;height:100%;object-fit:cover;display:block}
 .story .bars{position:absolute;top:42px;left:8px;right:8px;display:flex;gap:3px;z-index:5}
 .story .bars span{flex:1;height:2.5px;background:rgba(255,255,255,.35);border-radius:2px;overflow:hidden}
 .story .bars span i{display:block;height:100%;width:0;background:#fff}
@@ -96,5 +96,33 @@ header{position:relative;z-index:30;flex:none;width:100%;display:flex;flex-direc
 .tabbar{position:absolute;left:0;right:0;top:654px;height:106px;display:flex;justify-content:space-around;align-items:flex-start;padding-top:14px;background:#000}
 .tabbar .ico{width:25px;height:25px}
 .noui .ui{display:none!important}
-.credit{flex:none;font:500 10px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:0 0 16px;opacity:.7}
-.credit:hover{opacity:1}
+
+/* Phones: no phone in a phone. One slim control bar, then the Instagram screen fills the rest. */
+body.m{background:var(--fill,#000)}
+body.m header{display:flex;gap:6px;padding:8px 8px 6px;background:var(--bg) var(--grain);overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+body.m header::-webkit-scrollbar{display:none}
+body.m .brandmark{display:none}
+body.m .controls,body.m .row{flex-direction:row;flex-wrap:nowrap;gap:6px}
+body.m .seg{flex-wrap:nowrap}
+body.m .seg button,body.m .ctrl button{padding:7px 9px;font-size:10px}
+body.m .ctrl button{height:100%}
+body.m .campsw{flex:none}
+body.m .campsw select{padding:7px 9px;font-size:10px}
+body.m .strip{display:none}
+body.m .stage{padding:0;align-items:flex-start}
+body.m .pwrap{width:calc(340px*var(--s,1));height:calc(760px*var(--s,1))}
+body.m .phone{width:340px;height:760px;padding:0;border-radius:0;background:none;box-shadow:none}
+body.m .screen{border-radius:0}
+body.m .notch,body.m .status{display:none}
+body.m .feed{padding-top:0}
+body.m .story .frame{border-radius:0}
+body.m .r{display:none}
+body.m #adSeg button{flex:none}
+body.m.one-ad #adSeg,body.m.one-camp .campsw{display:none}
+.brandmark b img{display:block;height:34px;width:auto}
+body.m header{flex-direction:column;align-items:stretch;overflow:visible}
+body.m .controls{flex-direction:column;align-items:stretch;gap:6px;min-width:0}
+body.m #adSeg{overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
+body.m #adSeg::-webkit-scrollbar{display:none}
+body.m .row{justify-content:flex-start}
+body.m .campsw{align-self:flex-start}

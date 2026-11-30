@@ -14,15 +14,18 @@ function PH(ratio, label) {
 
 const MARKUP = `
 <header>
-  <label class="campsw" for="campSel"><span class="sr">Campaign</span><select id="campSel"></select></label>
-  <div class="seg" id="adSeg" role="group" aria-label="Ad"></div>
-  <div class="row">
-    <div class="seg small" id="plSeg" role="group" aria-label="Placement">
-      <button data-pl="feed">Feed 4:5</button><button data-pl="stories">Stories 9:16</button><button data-pl="reels">Reels 9:16</button>
+  <div class="brandmark"><b id="bname"></b><span>Ads preview · <a href="https://tonight.design" target="_blank" rel="noopener">tonight.design</a></span></div>
+  <div class="controls">
+    <div class="seg" id="adSeg" role="group" aria-label="Ad"></div>
+    <div class="row">
+      <div class="seg" id="plSeg" role="group" aria-label="Placement">
+        <button data-pl="feed">Feed<span class="r"> 4:5</span></button><button data-pl="stories">Stories<span class="r"> 9:16</span></button><button data-pl="reels">Reels<span class="r"> 9:16</span></button>
+      </div>
+      <div class="seg" id="lgSeg" role="group" aria-label="Language"></div>
+      <div class="ctrl"><button id="uiBtn" aria-pressed="true" title="Show or hide the Instagram interface">Meta UI</button></div>
     </div>
-    <div class="seg small" id="lgSeg" role="group" aria-label="Language"></div>
-    <div class="ctrl"><button id="uiBtn" aria-pressed="true" title="Show or hide the Instagram interface">Meta UI</button></div>
   </div>
+  <label class="campsw" for="campSel"><span class="sr">Campaign</span><select id="campSel"></select></label>
 </header>
 <div class="strip" id="strip" aria-hidden="true"></div>
 <div class="stage">
@@ -31,10 +34,7 @@ const MARKUP = `
     <div class="status" id="status"><span>9:41</span><span>●●● ▮</span></div>
     <div id="view"></div>
   </div></div></div>
-</div>
-<div class="ctlrow" id="ctlrow"><button class="nav" id="prev" aria-label="Previous card">‹</button><div class="info" id="info"></div><button class="nav" id="next" aria-label="Next card">›</button></div>
-<div class="note" id="note"></div>
-<a class="credit" href="https://tonight.design" target="_blank" rel="noopener">tonight.design</a>`;
+</div>`;
 
 function AdsPreview(CONFIG) {
 document.body.innerHTML = MARKUP;
@@ -65,19 +65,29 @@ const view=$('view'),screen=$('screen');
 /* theme + brand */
 document.title=CONFIG.title||((CONFIG.brand&&CONFIG.brand.name||'')+' · Ads preview');
 const R=document.documentElement.style;
-for(const [k,v] of Object.entries(CONFIG.theme||{}))R.setProperty('--'+k,v);
+/* brand layer: theme tokens (camelCase keys become --kebab vars) and fonts */
+for(const [k,v] of Object.entries(CONFIG.theme||{})){
+  if(k==='grain'){R.setProperty('--grain',v?'url("/img/grain.png")':'none');continue}
+  R.setProperty('--'+k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),v);
+}
+const F=CONFIG.fonts||{};
+{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Sans+Mono:wght@400;500;600&display=swap';document.head.appendChild(l)}
+if(F.css){const l=document.createElement('link');l.rel='stylesheet';l.href=F.css;document.head.appendChild(l)}
+if(F.faces){const st=document.createElement('style');st.textContent=F.faces.map(f=>`@font-face{font-family:"${f.family}";src:url("${f.src}") format("${f.format||'woff2'}");font-weight:${f.weight||400};font-style:${f.style||'normal'};font-display:swap}`).join('');document.head.appendChild(st)}
+if(F.ui)R.setProperty('--ui',F.ui);
+if(F.title)R.setProperty('--title',F.title);
 const B=CONFIG.brand||{};
 R.setProperty('--ava-bg',B.avatarBg||'#f3f1ec');R.setProperty('--ava-ink',B.avatarInk||'#26241f');
 if(B.avatar)R.setProperty('--ava-img',`url("${B.avatar}")`);
 const AVA=(s='')=>`<div class="ava" style="${s}">${B.avatar?'':esc(B.initials||'')}</div>`;
 const BN=()=>esc(B.name||'');
-$('note').textContent=CONFIG.note||'';
+if(B.logo)$('bname').innerHTML=`<img src="${B.logo}" alt="${esc(B.title||B.name||'')}">`;else $('bname').textContent=B.title||B.name||'';
 
 /* build controls from CONFIG */
 const camps=CONFIG.campaigns||[{id:'main',label:'Campaign'}];
 for(const a of Object.values(ADS))if(!a.camp)a.camp=camps[0].id;
 $('campSel').innerHTML=camps.map(c=>`<option value="${c.id}">${esc(c.label)}</option>`).join('');
-$('campSel').parentElement.hidden=camps.length<2;
+$('campSel').parentElement.style.visibility=camps.length<2?'hidden':'';
 $('adSeg').innerHTML=Object.entries(ADS).map(([k,a])=>`<button data-ad="${k}" data-camp="${a.camp}">${esc(a.name)}</button>`).join('');
 $('lgSeg').innerHTML=LANGS.map(l=>`<button data-lg="${l}">${esc(CONFIG.languages[l])}</button>`).join('');
 $('lgSeg').hidden=LANGS.length<2;
@@ -86,17 +96,14 @@ const t=k=>(TX[st.lang]||TX.en)[k];
 const a0=()=>ADS[st.ad];
 const has=(a,l)=>!!((a.feed||{})[l]||(a.vert||{})[l]);
 const pick=o=>o?(o[st.lang]??o[LANGS.find(l=>o[l]!=null)]):null;
-function frames(){const a=a0(),k=st.pl==='feed'?'feed':'vert',set=a[k]||{};return set[st.lang]||set[LANGS.find(l=>set[l])]||[]}
+/* Feed falls back to the vertical creative, cropped to 4:5 in the middle, as Meta does */
+function frames(){const a=a0(),k=st.pl==='feed'&&a.feed?'feed':'vert',set=a[k]||{};return set[st.lang]||set[LANGS.find(l=>set[l])]||[]}
 const cap=()=>esc(pick(a0().cap)||'');
 const ctaL=()=>esc(pick(a0().cta)||t('cta'));
 const dotsHTML=(n,i)=>Array.from({length:n},(_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');
-const imgs=(fr,alt=true)=>fr.map(f=>`<div><img src="${f.src}" alt="${alt?esc(f.label||''):''}" draggable="false"></div>`).join('');
+const media=(f,alt='')=>f.video?`<video src="${f.video}"${f.src?` poster="${f.src}"`:''} muted loop playsinline autoplay preload="metadata" aria-label="${esc(alt)}"></video>`:`<img src="${f.src}" alt="${esc(alt)}" draggable="false">`;
+const imgs=(fr,alt=true)=>fr.map(f=>`<div>${media(f,alt?(f.label||''):'')}</div>`).join('');
 
-function info(){
-  const fr=frames(),f=fr[st.i];if(!f){$('info').textContent='No frames for this placement';return}
-  $('info').innerHTML=`<b>${esc(a0().name)}</b> · ${PL[st.pl]} · card ${st.i+1} of ${fr.length} · ${esc(f.label||'')}<span class="tag ${f.status||'draft'}">${STATUS[f.status]||STATUS.draft}</span>`;
-  setTimeout(fit,0);
-}
 let renderAbort=null,heatTimer=null;
 function render(){
   try{history.replaceState(null,'','#'+st.ad+'-'+st.pl+'-'+st.lang)}catch(e){}
@@ -105,6 +112,8 @@ function render(){
   if(!has(a,st.lang))st.lang=LANGS.find(l=>has(a,l))||st.lang;
   $('campSel').value=a.camp;
   document.querySelectorAll('#adSeg button').forEach(b=>{b.hidden=b.dataset.camp!==a.camp;b.setAttribute('aria-pressed',b.dataset.ad===st.ad)});
+  document.body.classList.toggle('one-ad',Object.values(ADS).filter(x=>x.camp===a.camp).length<2);
+  document.body.classList.toggle('one-camp',camps.length<2);
   document.querySelectorAll('#plSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pl===st.pl));
   document.querySelectorAll('#lgSeg button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.lg===st.lang);b.disabled=!has(a,b.dataset.lg)});
   screen.classList.toggle('noui',!st.ui);
@@ -122,7 +131,7 @@ function render(){
     bindSnap();heatTimer=setTimeout(heat,2500);
   } else if(st.pl==='stories'){
     view.innerHTML=`<div class="vert story">
-      <div class="frame"><div class="strack" id="strack" style="transform:translateX(-${st.i*100}%)">${fr.map(f=>`<img src="${f.src}" alt="">`).join('')}</div></div>
+      <div class="frame"><div class="strack" id="strack" style="transform:translateX(-${st.i*100}%)">${fr.map(f=>media(f)).join('')}</div></div>
       <div class="bars ui">${fr.map(()=>'<span><i></i></span>').join('')}</div>
       <div class="hd ui"><div class="who">${AVA('width:30px;height:30px')}<div><div class="n">${BN()}</div><div class="s">${t('sp')}</div></div></div><div style="display:flex;gap:14px">${ic('more')}${ic('x')}</div></div>
       <div class="tap l" id="tl"></div><div class="tap r" id="tr"></div>
@@ -143,11 +152,13 @@ function render(){
     bindSnap();heatTimer=setTimeout(heat,2500);
   }
   if(st.i)scrollToIdx(st.i,false);
-  stripKey='';info();
+  {const on=document.querySelector('#adSeg button[aria-pressed=true]');if(on&&document.body.classList.contains('m')){const seg=$('adSeg');seg.scrollLeft=on.offsetLeft-seg.offsetLeft-8}}
+  document.body.style.setProperty('--fill',st.pl==='feed'?'#fff':'#000');
+  stripKey='';setTimeout(fit,0);
 }
 /* CTA turns from grey to a tone sampled from the current card, like Meta's live CTA */
 function ctaTone(){
-  try{const el=[...document.querySelectorAll('#snap img')][st.i];if(!el||!el.complete)return null;
+  try{const el=[...document.querySelectorAll('#snap > div > *')][st.i];if(!el||(el.tagName==='IMG'?!el.complete:el.readyState<2))return null;
     const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(el,0,0,16,16);
     const d=x.getImageData(0,0,16,16).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];n++}
     r/=n*255;g/=n*255;b/=n*255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0;const l=(mx+mn)/2;
@@ -168,12 +179,12 @@ function syncIdx(){
   const n=frames().length;
   const c=$('count');if(c)c.textContent=(st.i+1)+'/'+n;
   const d=$('dots');if(d)d.innerHTML=dotsHTML(n,st.i);
-  info();layoutStrip();
+  layoutStrip();
   const ce=$('cta');if(ce&&ce.classList.contains('hot')){const tn=ctaTone();if(tn)ce.style.setProperty('--cta',tn)}
 }
 function go(dir){
   const n=frames().length;if(!n)return;st.i=(st.i+dir+n)%n;
-  if(st.pl==='stories'){$('strack').style.transform=`translateX(-${st.i*100}%)`;paintBars();info();layoutStrip();return}
+  if(st.pl==='stories'){$('strack').style.transform=`translateX(-${st.i*100}%)`;paintBars();layoutStrip();return}
   scrollToIdx(st.i);syncIdx();
 }
 function paintBars(){document.querySelectorAll('.story .bars i').forEach((b,k)=>{b.style.width=k<=st.i?'100%':'0'})}
@@ -183,14 +194,15 @@ $('adSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.ad=b.d
 $('lgSeg').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;st.lang=b.dataset.lg;render()};
 $('plSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.pl=b.dataset.pl;st.i=0;render()};
 $('uiBtn').onclick=e=>{st.ui=!st.ui;e.currentTarget.setAttribute('aria-pressed',st.ui);screen.classList.toggle('noui',!st.ui)};
-$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 window.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
 function fromHash(){const m=(location.hash||'').match(/^#([\w]+)-(feed|stories|reels)-(\w+)$/);
   if(m&&ADS[m[1]]){st.ad=m[1];st.pl=m[2];if(LANGS.includes(m[3]))st.lang=m[3];st.i=0}}
 window.addEventListener('hashchange',()=>{fromHash();render()});
 function fit(){
-  const used=document.querySelector('header').offsetHeight+$('ctlrow').offsetHeight+$('note').offsetHeight+24;
-  const s=Math.max(.45,Math.min(1,(window.innerHeight-used)/780,(window.innerWidth-24)/360));
+  const vw=window.innerWidth,vh=window.innerHeight,mobile=vw<=600;
+  document.body.classList.toggle('m',mobile);
+  const used=document.querySelector('header').offsetHeight;
+  const s=mobile?Math.min(vw/340,(vh-used)/760):Math.max(.45,Math.min(1,(vh-used-28)/780,(vw-24)/360));
   $('pwrap').style.setProperty('--s',s.toFixed(3));layoutStrip();
 }
 /* neighbouring cards shown either side of the phone */
@@ -200,7 +212,7 @@ function layoutStrip(){
   const strip=$('strip'),fr=frames(),el=mediaEl();
   if(!el){strip.innerHTML='';return}
   const key=st.ad+st.pl+st.lang;
-  if(key!==stripKey){strip.innerHTML=fr.map(f=>`<img src="${f.src}" alt="">`).join('');stripKey=key;
+  if(key!==stripKey){strip.innerHTML=fr.map(f=>media(f)).join('');stripKey=key;
     [...strip.children].forEach((im,k)=>im.addEventListener('click',()=>{if(k!==st.i)go(k-st.i)}))}
   const r=el.getBoundingClientRect();
   const s=parseFloat(getComputedStyle($('pwrap')).getPropertyValue('--s'))||1,gap=Math.round(22*s);

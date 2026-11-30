@@ -26,6 +26,9 @@ Phone mockups of a client's Meta ads (Feed 4:5, Stories and Reels 9:16, EN/ES) a
 - One brand = one folder: `public/<brand>/ads/index.html` (the config) plus `img/` for the frames.
 - New brand: copy `public/ads/template/` to `public/<brand>/ads/`, set brand name, avatar and ads, drop frames in `img/` (WebP, 1080x1350 feed, 1080x1920 stories and reels), push.
 - Each frame: `{src:'/<brand>/ads/img/x.webp', label:'Name', status:'review'}`. Status: draft, review, approved, live.
+- Video frame: `{video:'/<brand>/ads/img/x.mp4', src:'/<brand>/ads/img/x-poster.jpg', ...}` (H.264 720x1280, no audio).
+- An ad with only `vert` frames shows them cropped to 4:5 in Feed, as Meta does. Add `feed` frames to use a dedicated 4:5 design.
+- Look: tonight.design base (night ground, grain, mono, cyan). A brand page overrides it with `theme`, `fonts` and `brand.logo`. On phones the phone frame drops away and the Instagram screen fills the display.
 - Link to one ad and placement: `.../ads/#a1-stories-es`.
 
 ## Develop
