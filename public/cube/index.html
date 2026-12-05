@@ -145,7 +145,10 @@ body.section .hud,body.travel .hud{opacity:0;pointer-events:none}
   background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--ru);font-family:var(--mono);font-size:13px}
 .sb,.sx{background:none;border:0;padding:0;color:var(--tx);cursor:pointer;font-family:var(--mono);font-size:13px}
 .sn{color:var(--mu)} .sn::before{content:"/ ";color:var(--ed)}
-.sx{margin-left:auto;display:inline-flex;align-items:center;gap:10px;color:var(--mu)} .sx:hover{color:var(--tx)}
+.sx{margin-left:auto;width:52px;height:52px;margin-right:-8px;display:grid;place-items:center;color:var(--mu);cursor:pointer}
+.sx .sxl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body.nogl .sx{width:auto;height:auto;margin-right:0} body.nogl .sx .sxl{position:static;width:auto;height:auto;clip:auto}
+body.section #gl,body.leaving #gl{z-index:30;pointer-events:none}
 .sec .k{border-radius:0;border-color:var(--ed);color:var(--tx)}
 .sw{max-width:1280px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) calc(env(safe-area-inset-bottom,0px) + 80px)}
 @media (min-width:700px){.sw{padding-left:40px;padding-right:40px}.sh{padding-left:40px;padding-right:40px}}
@@ -251,7 +254,7 @@ body.section .hud,body.travel .hud{opacity:0;pointer-events:none}
 .bk{display:flex;flex-direction:column;gap:14px}
 .bk:fullscreen{background:#111;justify-content:center;padding:16px}
 .bk:fullscreen .bk-spread{width:min(100%,calc((100vh - 90px) * 16 / 9));margin-inline:auto}
-.bk-spread{position:relative;aspect-ratio:16/9;perspective:2600px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;background:#eee}
+.bk-spread{position:relative;aspect-ratio:16/9;perspective:5200px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;background:#eee}
 .bk-half,.bk-leaf{position:absolute;top:0;bottom:0;width:50%}
 .bk-half{background-size:200% 100%;background-repeat:no-repeat} .bk-half.l{left:0} .bk-half.r{right:0}
 .bk-leaf{transform-style:preserve-3d;z-index:2;will-change:transform}
@@ -260,6 +263,8 @@ body.section .hud,body.travel .hud{opacity:0;pointer-events:none}
 @keyframes turnF{to{transform:rotateY(-180deg)}} @keyframes turnB{to{transform:rotateY(180deg)}}
 .bk-face{position:absolute;inset:0;background-size:200% 100%;background-repeat:no-repeat;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .bk-rev{transform:rotateY(180deg)}
+.bk-face::after{content:"";position:absolute;inset:0;pointer-events:none;background:#000;opacity:0;animation:shade .75s ease-in-out forwards}
+@keyframes shade{50%{opacity:.18}to{opacity:0}}
 .bk-spine{position:absolute;top:0;bottom:0;left:calc(50% - 40px);width:80px;z-index:3;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.10) 45%,rgba(0,0,0,.22) 50%,rgba(0,0,0,.10) 55%,rgba(0,0,0,0))}
 .bk-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .bk-c{font-family:var(--mono);font-size:13px;min-width:70px;text-align:center;color:var(--mu)}
@@ -278,9 +283,31 @@ body.section .hud,body.travel .hud{opacity:0;pointer-events:none}
 .fd .tx{margin:0;color:var(--mu);max-width:38ch;padding-bottom:.4em}
 .row.tilt{gap:clamp(24px,4vw,64px);padding:clamp(16px,3vh,32px) clamp(0px,4vw,60px);justify-content:center}
 .row.tilt .fg img{box-shadow:0 34px 60px -26px rgba(0,0,0,.8);transition:transform .6s var(--ease)}
-.row.tilt .fg:nth-child(odd) img{transform:rotate(-1.6deg)} .row.tilt .fg:nth-child(even) img{transform:rotate(1.2deg)}
-.row.tilt .fg:hover img{transform:none}
 .row.tilt.one .fg{max-width:min(100%,calc(70vh * var(--r)))}
+
+/* Whiteout Sessions, as its own page inside Nightlife */
+.wo{padding:clamp(56px,10vh,120px) 0;border-bottom:1px solid var(--ru)}
+.wo-head{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:end}
+.wo h2{font-size:clamp(44px,6.4vw,92px);line-height:1.04;margin-top:10px}
+.wo-line{font-family:var(--mono);font-size:clamp(18px,2vw,22px);letter-spacing:-.02em;margin-top:14px}
+.wo-intro{color:var(--mu);margin-top:14px;max-width:58ch}
+.wo-facts{margin:0;display:grid;gap:10px;border-top:1px solid var(--ru);padding-top:16px}
+.wo-facts div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;font-size:14px;line-height:1.5}
+.wo-facts dt{font-family:var(--mono);font-size:12px;color:var(--mu);padding-top:2px} .wo-facts dd{margin:0}
+.wo-story{list-style:none;margin:clamp(40px,6vh,64px) 0 0;padding:24px 0 0;border-top:1px solid var(--ru);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.wo-story h3,.wo-sec-hd h3{font-family:var(--mono);font-weight:400;margin:0}
+.wo-story h3{font-size:13px;color:var(--ac)} .wo-story p{margin-top:10px;color:var(--mu);font-size:16px;line-height:1.55} .wo-story li:last-child p{color:var(--tx)}
+.wo-sec{margin-top:clamp(56px,9vh,100px);display:grid;gap:24px}
+.wo-sec-hd{display:grid;gap:8px} .wo-sec-hd h3{font-size:clamp(22px,2.2vw,28px);letter-spacing:-.03em} .wo-sec-hd p{color:var(--mu);max-width:60ch;font-size:16px}
+.vols{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.vol{display:flex;flex-direction:column;gap:10px;min-width:0}
+.vol video,.vol-media{display:block;width:100%;height:auto;aspect-ratio:9/16;background:#000;object-fit:cover}
+.vol.empty .vol-media{display:grid;place-items:center;background:transparent;border:1px dashed var(--ed)}
+.vol.empty .vol-media span{font-family:var(--mono);font-size:28px;color:var(--ed)}
+.vol-nm{font-family:var(--mono);font-size:15px} .vol-n{color:var(--ac);margin-right:6px} .vol-nm .dim{color:var(--mu)}
+.vol-tx{font-size:13px;line-height:1.45;color:var(--mu)}
+.wo-four{gap:12px}
+.site.dark{border-color:#2d3333;background:#111} .site.dark .bar{border-color:#2d3333;color:#8b9595} .site.dark .bar i{background:#2d3333}
 
 /* Photography v2: full-bleed panoramas, tight frames, numbers on hover */
 .pano{margin:0;width:100%;background:#000} .pano img{width:100%;height:auto;display:block;cursor:zoom-in}
@@ -314,6 +341,9 @@ body.section .hud,body.travel .hud{opacity:0;pointer-events:none}
   .hp-hd{grid-template-columns:1fr;align-items:start;gap:14px}
   .roles a{grid-template-columns:1fr auto;gap:4px 12px} .roles span,.roles i{grid-column:1} .roles b{grid-column:1} .roles em{grid-row:1/4;grid-column:2;align-self:center}
   .subs{grid-template-columns:1fr}
+  .wo-head,.wo-story{grid-template-columns:1fr}
+  .vols{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wo-four{flex-wrap:wrap} .wo-four .fg{flex:0 0 calc(50% - 6px)}
   .fd-hd{grid-template-columns:1fr;gap:8px} .fd-n{padding-top:0}
   .row.tilt{padding:10px 0}
   .bk-f{margin-left:0}
@@ -381,7 +411,17 @@ const DIM={'ahau-brand':[1080,550],'ahau-christmas':[720,1280],'ahau-dj-sessions
  's01-pano-clouds':[2700,1166],'s01-pano-night':[2700,1166]};
 for(let i=1;i<=12;i++) DIM['s01-'+String(i).padStart(2,'0')]=[1200,1629];
 const S01=a=>a.map(n=>['s01-'+String(n).padStart(2,'0'),'']);
-Object.assign(DIM,{'kinkakaw-menu-front':[1200,1890],'kinkakaw-menu-back':[1200,1890],'kinkakaw-branding':[1800,1125]});
+Object.assign(DIM,{'kinkakaw-menu-front':[1200,1890],'kinkakaw-menu-back':[1200,1890],'kinkakaw-branding':[1600,1436]});
+const WO={name:'Whiteout Sessions', tag:'Self-initiated', line:'A night series, built from my own photography.',
+  intro:'A self-initiated identity for five winter nights of electronic music in Niseko. I shot the photos on the mountain, cut the riders out, built the light forms in 3D and timed every move to the track.',
+  story:[['The brief','A self-set brief: an identity for five winter nights of electronic music in Niseko, made only from my own photography.'],
+    ['What I made','I shot the riders on the mountain, cut them out, built the light forms in 3D and timed every move to the track, then carried it all onto an event site.'],
+    ['What it shows','How one set of photos becomes a full identity, motion and a website, without a single stock image.']],
+  facts:[['Type','Self-initiated concept'],['Place','Hirafu, Niseko'],['Made','Photography, identity, motion and the event site']],
+  vols:[['01','Revolution 909','French house, scored to Revolution 909 by Daft Punk','whiteout-revolution-909-v2'],['02','XTAL','Ambient techno, scored to Xtal by Aphex Twin','whiteout-xtal-v4'],
+    ['03','Voyager','Space disco, scored to Voyager by Daft Punk','whiteout-voyager-v3'],['04'],['05']],
+  photo:[['whiteout-source-grab','The original photo'],['whiteout-revolution-909-v2-poster','In Revolution 909'],['whiteout-source-carve','The original photo'],['whiteout-xtal-v4-poster','In XTAL']]};
+Object.assign(DIM,{'whiteout-source-grab':[720,1280],'whiteout-source-carve':[720,1280]});
 const FACES=[
   {id:'hospitality', name:'Hospitality', items:[
     {role:'Graphic designer', name:'Ahau Collection', short:'Hotels, wellness and restaurants, Tulum', band:'#e8dfcf',
@@ -401,8 +441,7 @@ const FACES=[
     {name:'Mr. Shmokey', line:'Burger restaurant, Tulum', x:'Food photography and branded menus. My first project after university.',
       rows:[[['cover-shmokey-900','']],[['shmokey-burger-1',''],['shmokey-burger-2','']],[['shmokey-storefront-900','Storefront light box and menus'],['shmokey-logo-board-900','Pattern banner']]]}]},
   {id:'nightlife', name:'Nightlife', intro:'Flyers for nights in Tulum, a press kit for a DJ, and a night series of my own.', items:[
-    {name:'Whiteout Sessions', line:'Night series concept', tag:'Self-initiated', x:'Animated story flyers built from my own snowboard photos, and an event site. A concept, not a real event.',
-      rows:[[['cover-whiteout-900','']],[['whiteout-xtal-v4-poster','','whiteout-xtal-v4'],['whiteout-revolution-909-v2-poster','','whiteout-revolution-909-v2'],['whiteout-voyager-v3-poster','','whiteout-voyager-v3']]]},
+    {wo:1},
     {name:'Ahau New Year', line:'Hotel group, Tulum', tag:'Story', x:"Animated story for New Year's Eve.",
       rows:[[['ahau-nye-story-poster','','ahau-nye-story']]]},
     {name:'Carmel', line:'DJ and producer, France', tag:'Press kit', x:'Press kit.',
@@ -439,6 +478,17 @@ const ease3=t=>1-Math.pow(1-t,3), easeIn3=t=>t*t*t, easeIO=t=>t<.5?4*t*t*t:1-Mat
 const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
 
 /* ---------------- etched names ---------------- */
+let NAMES=null, ARROWS=null;
+// the same 3 x 2 atlas, with an engraved return arrow on every face, for the small cube inside a section
+function arrowAtlas(){
+  const C=1024, src=document.createElement('canvas'); src.width=C*3; src.height=C*2; const x=src.getContext('2d');
+  x.fillStyle='#000'; x.fillRect(0,0,C*3,C*2); x.strokeStyle='#fff'; x.lineWidth=64; x.lineCap='round'; x.lineJoin='round';
+  for(let i=0;i<6;i++){ const cx=(i%3)*C+C/2, cy=Math.floor(i/3)*C+C/2;
+    x.beginPath(); x.moveTo(cx+190,cy+210); x.lineTo(cx+190,cy+10); x.quadraticCurveTo(cx+190,cy-90,cx+90,cy-90); x.lineTo(cx-200,cy-90); x.stroke();
+    x.beginPath(); x.moveTo(cx-90,cy-200); x.lineTo(cx-200,cy-90); x.lineTo(cx-90,cy+20); x.stroke(); }
+  const c=document.createElement('canvas'); c.width=C*3; c.height=C*2; const y=c.getContext('2d'); y.filter='blur(6px)'; y.drawImage(src,0,0);
+  const t=new THREE.CanvasTexture(c); t.anisotropy=8; t.colorSpace=THREE.NoColorSpace; return t;
+}
 function nameAtlas(){
   // 3 x 2 atlas, one cell per face, softly blurred so the shader can bevel the letter walls
   const C=1024, src=document.createElement('canvas'); src.width=C*3; src.height=C*2; const x=src.getContext('2d');
@@ -499,11 +549,11 @@ const LITE=touch||matchMedia('(max-width: 820px)').matches;
 let PR=Math.min(LITE?1.5:2,devicePixelRatio||1), slowT=0, slowN=0;
 function initGL(){
   const canvas=$('#gl');
-  renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(PR);
   renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1;
   scene=new THREE.Scene(); scene.background=new THREE.Color(0x060708);
-  scene.environment=studioEnv(); atlasU.value=nameAtlas();
+  scene.environment=studioEnv(); atlasU.value=NAMES=nameAtlas(); ARROWS=arrowAtlas();
   camera=new THREE.PerspectiveCamera(28,1,.05,100);
 
   cube=new THREE.Group(); cube.rotation.order='XYZ'; scene.add(cube);
@@ -569,7 +619,7 @@ void etch(){
 
   resize(); addEventListener('resize',resize);
   bindPointer(canvas);
-  document.fonts && document.fonts.ready.then(()=>{ const o=atlasU.value; atlasU.value=nameAtlas(); o.dispose(); });
+  document.fonts && document.fonts.ready.then(()=>{ const o=NAMES, on=atlasU.value===NAMES; NAMES=nameAtlas(); if(on) atlasU.value=NAMES; o.dispose(); });
   canvas.style.opacity=0; canvas.style.transition='opacity 1.4s cubic-bezier(.22,.8,.2,1)'; requestAnimationFrame(()=>requestAnimationFrame(()=>canvas.style.opacity=1));
   renderer.setAnimationLoop(frame);
 }
@@ -618,7 +668,19 @@ function setPill(i,e){ if(i<0||touch||state!=='cube'){ pill.classList.remove('on
   pill.textContent='Enter'; pill.style.transform=`translate(${e.clientX+16}px,${e.clientY+14}px)`; pill.classList.add('on'); }
 
 /* ---------------- loop ---------------- */
-let last=performance.now();
+let last=performance.now(), miniT0=0, miniHover=0, miniH=0;
+const BG=new THREE.Color(0x060708);
+// where the small cube sits: centred on the return button in the section header, about 36 px wide
+function placeMini(now,k){
+  const b=document.getElementById('hb'); let cx=innerWidth-44, cy=28;
+  if(b){ const r=b.getBoundingClientRect(); cx=r.left+r.width/2; cy=r.top+r.height/2; }
+  const hVis=2*camDist*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)), wVis=hVis*camera.aspect;
+  const pop=reduce?1:1-Math.pow(1-clamp((now-miniT0)/700,0,1),3);
+  miniH+=(miniHover-miniH)*.15;
+  const s0=36*hVis/(innerHeight*2)*(pop*(1+.14*miniH)), e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+  const x0=(cx/innerWidth*2-1)*wVis/2, y0=-(cy/innerHeight*2-1)*hVis/2;
+  cube.position.set(x0*(1-e),y0*(1-e),0); cube.scale.setScalar(s0+(1-s0)*e);
+}
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000); last=now; const t=now/1000;
   if(anim) stepAnim(now);
@@ -629,11 +691,17 @@ function frame(now){
   if(anim) QD.copy(QT); else QD.slerp(QT,1-Math.pow(.0004,dt));
   cube.quaternion.copy(QD);
   if(ground) ground.visible=state==='cube';
-  cube.position.y=reduce?0:Math.sin(t*.55)*.05*(state==='cube'&&!anim?1:0);
   $('#veil').style.opacity=veil;
-  cube.visible=state!=='section';
-  if(state==='section'&&!anim) return; // nothing to draw while a section covers the cube
-  if(LITE) renderer.render(scene,camera); else composer.render();
+  cube.visible=true;
+  const mini=state==='section'||(anim&&anim.kind==='out');
+  if(mini){
+    if(state==='section'&&!reduce) spin(dt*.2,dt*.08);
+    const k=anim?anim.k||0:0; placeMini(now,k);
+    scene.background=null; renderer.setClearColor(0x000000,0); renderer.render(scene,camera);
+  } else {
+    cube.scale.setScalar(1); cube.position.set(0,reduce?0:Math.sin(t*.55)*.05*(state==='cube'&&!anim?1:0),0);
+    scene.background=BG; if(LITE) renderer.render(scene,camera); else composer.render();
+  }
   if(LITE&&PR>1){ slowT+=dt; slowN++; if(slowN>=90){ if(slowT/slowN>1/48){ PR=Math.max(1,PR-.25); resize(); } slowT=0; slowN=0; } }
 }
 
@@ -648,9 +716,9 @@ function leave(){
   if(state!=='section') return;
   if(!renderer){ window.leaveFallback&&window.leaveFallback(); return; }
   state='travel'; closeDetail(true); whoosh(-1);
-  $('#sec').classList.remove('on'); document.body.classList.remove('section'); document.body.classList.add('travel');
+  $('#sec').classList.remove('on'); document.body.classList.remove('section'); document.body.classList.add('travel','leaving');
   setTimeout(()=>{ if(state!=='section') $('#sec').innerHTML=''; },800);
-  anim={kind:'out',t0:performance.now(),dur:reduce?10:1100};
+  anim={kind:'out',t0:performance.now(),dur:reduce?10:1250,k:0};
 }
 function stepAnim(now){
   const el=now-anim.t0;
@@ -659,11 +727,12 @@ function stepAnim(now){
     QT.slerpQuaternions(anim.q0,anim.q1,e);
     const pf=clamp((el-anim.turn*.7)/(anim.dur-anim.turn*.7),0,1);
     camera.position.z=THREE.MathUtils.lerp(anim.z0,1.35,easeIn3(pf)); veil=smooth(.55,1,pf);
-    if(el>=anim.dur){ anim=null; state='section'; veil=1; document.body.classList.remove('travel'); document.body.classList.add('section'); showSection(); }
+    if(el>=anim.dur){ anim=null; state='section'; veil=1; camera.position.z=camDist; atlasU.value=ARROWS||NAMES; miniT0=performance.now(); miniHover=0;
+      document.body.classList.remove('travel'); document.body.classList.add('section'); showSection(); }
   } else {
-    const p=clamp(el/anim.dur,0,1);
-    camera.position.z=THREE.MathUtils.lerp(1.35,camDist,ease3(p)); veil=1-smooth(0,.55,p);
-    if(p>=1){ anim=null; state='cube'; veil=0; document.body.classList.remove('travel'); }
+    const p=clamp(el/anim.dur,0,1); anim.k=p; camera.position.z=camDist;
+    if(p>.45&&atlasU.value!==NAMES) atlasU.value=NAMES;
+    if(p>=1){ anim=null; state='cube'; veil=0; document.body.classList.remove('travel','leaving'); }
   }
   state!=='section' && (cube.visible=true);
 }
@@ -697,7 +766,8 @@ function initBook(el){
     leaf.append(a,b); sp.appendChild(leaf);
     leaf.addEventListener('animationend',()=>{ leaf.remove(); cur=to; busy=false; draw(); },{once:true}); };
   let sx=null;
-  sp.addEventListener('pointerdown',e=>{ sx=e.clientX; });
+  sp.addEventListener('pointerdown',e=>{ sx=e.clientX; try{ sp.setPointerCapture(e.pointerId); }catch(_){} });
+  ['pointercancel','lostpointercapture'].forEach(t=>sp.addEventListener(t,()=>{ setTimeout(()=>{ sx=null; },0); }));
   sp.addEventListener('pointerup',e=>{ if(sx===null) return; const dx=e.clientX-sx; sx=null; if(Math.abs(dx)>40){ go(dx<0?1:-1); return; }
     const r=sp.getBoundingClientRect(); go(e.clientX-r.left>r.width/2?1:-1); });
   sp.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'){ e.preventDefault(); go(1); } if(e.key==='ArrowLeft'){ e.preventDefault(); go(-1); } });
@@ -708,8 +778,21 @@ function initBook(el){
 }
 const MORE=`<div class="more"><p>Start with a free review of your ads, website and social.<br>Back in 24 hours.</p><a class="btn primary" href="https://tonight.design/brief/review" target="_blank" rel="noopener">Get my free review ${AR}</a></div>`;
 function head(F){ return `<header class="sh"><button class="sb" id="shome">tonight.design</button><span class="sn">${esc(F.name.toLowerCase())}</span>
-  <button class="sx" id="hb"><span class="k">Esc</span><span class="sxl">Back to the cube</span></button></header>`; }
+  <button class="sx" id="hb" aria-label="Back to the cube"><span class="sxl">Back</span></button></header>`; }
 const HERO=F=>`<div class="hero"><h1>${F.name}</h1>${F.intro?`<p class="intro">${F.intro}</p>`:''}</div>`;
+const WOR=()=>{ const o=WO; return `<article class="wo">
+  <div class="wo-head rv"><div><span class="lab">${o.tag}</span><h2>${o.name}</h2><p class="wo-line">${o.line}</p><p class="wo-intro">${o.intro}</p></div>
+    <dl class="wo-facts">${o.facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
+  <ol class="wo-story rv">${o.story.map(([k,v])=>`<li><h3>${k}</h3><p>${v}</p></li>`).join('')}</ol>
+  <section class="wo-sec rv"><div class="wo-sec-hd"><h3>The volumes</h3><p>One story per night. The light forms move on the beat of the track each one is scored to.</p></div>
+    <ol class="vols">${o.vols.map(([n,nm,note,v])=>v?`<li class="vol"><video src="/work/${v}.mp4" poster="/work/${v}-poster.webp" width="720" height="1280" muted loop playsinline preload="none" aria-label="${nm}, animated story"></video><span class="vol-nm"><span class="vol-n">Vol ${n}</span> ${nm}</span><span class="vol-tx">${note}</span></li>`
+      :`<li class="vol empty"><div class="vol-media" aria-hidden="true"><span>${n}</span></div><span class="vol-nm"><span class="vol-n">Vol ${n}</span> <span class="dim">Coming soon</span></span></li>`).join('')}</ol></section>
+  <section class="wo-sec rv"><div class="wo-sec-hd"><h3>From the photo</h3><p>Every volume starts with one of my night or powder shots. The rider is cut out so the light can pass behind and in front of him.</p></div>
+    <div class="row wo-four">${o.photo.map(x=>fig(x)).join('')}</div></section>
+  <section class="wo-sec rv"><div class="wo-sec-hd"><h3>The event site</h3><p>The identity carried onto the web: the sphere turns in the header, then the volumes, the lineup and the tickets.</p></div>
+    <figure class="site dark"><div class="bar"><i></i><i></i><i></i><span>tonight.design/whiteout</span></div><div class="scr" tabindex="0" aria-label="Scroll the Whiteout Sessions event page"><img src="/work/whiteout-site-full-v2.webp" width="1200" height="2882" alt="The Whiteout Sessions event page" loading="lazy" decoding="async"></div></figure>
+    <p><a class="btn ghost" href="https://tonight.design/whiteout" target="_blank" rel="noopener">Open the event site ${AR}</a></p></section>
+</article>`; };
 const PJ=it=>`<article class="pj"><div class="pj-hd"><span class="lab">${it.tag}</span><h2>${esc(it.name)}</h2><p class="ln">${it.line}</p><p class="tx">${it.x}</p></div><div class="pj-im">${rows(it)}</div></article>`;
 
 const RENDER={
@@ -724,7 +807,7 @@ const RENDER={
       </div></article>`).join('')}<div class="sw">${MORE}</div>`,
   food:F=>`<div class="sw">${HERO(F)}
     ${F.items.map((it,i)=>`<article class="fd" id="c${i}"><div class="fd-hd rv"><span class="fd-n">${String(i+1).padStart(2,'0')}</span><div><h2>${esc(it.name)}</h2><p class="ln">${it.line}</p></div><p class="tx">${it.x}</p></div><div class="pj-im rv">${rows(it)}</div></article>`).join('')}${MORE}</div>`,
-  nightlife:F=>`<div class="strobe" aria-hidden="true"></div><div class="sw">${HERO(F)}${F.items.map(PJ).join('')}${MORE}</div>`,
+  nightlife:F=>`<div class="strobe" aria-hidden="true"></div><div class="sw">${HERO(F)}${F.items.map(it=>it.wo?WOR():PJ(it)).join('')}${MORE}</div>`,
   photography:F=>{ const num={n:0}; return F.items.map((it,i)=>it.pano
       ? `<figure class="pano"><img src="/work/${it.pano}.webp" width="2700" height="1166" alt="" ${i?'loading="lazy"':''} decoding="async" data-full="/work/${it.pano}.webp"></figure>${i===0?`<div class="sw">${HERO(F)}</div>`:''}`
       : `<section class="ph-blk${it.small?' small':''}"><div class="sw"><h2>${esc(it.name)}</h2><div class="pj-im">${rows(it,num)}</div></div></section>`).join('')+`<div class="sw">${MORE}</div>`; },
@@ -739,6 +822,7 @@ function showSection(){
   const F=current, S=$('#sec');
   S.dataset.s=F.id; S.innerHTML=head(F)+RENDER[F.id](F); S.scrollTop=0;
   $('#hb').onclick=leave; $('#shome').onclick=leave;
+  $('#hb').onpointerenter=e=>{ if(e.pointerType==='mouse') miniHover=1; }; $('#hb').onpointerleave=()=>{ miniHover=0; };
   S.querySelectorAll('.fg img,.pano img').forEach(im=>im.addEventListener('click',()=>openDetail(im)));
   S.querySelectorAll('.roles a').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); const t=S.querySelector(a.getAttribute('href')); t&&S.scrollTo({top:t.offsetTop-56,behavior:reduce?'auto':'smooth'}); }));
   S.querySelectorAll('.bk').forEach(initBook);
@@ -796,7 +880,7 @@ function frontFace(){ let b=0,bz=-2; const v=new THREE.Vector3(); PLACE.forEach(
 setHints('cube');
 try{ initGL(); }
 catch(err){
-  console.error(err); $('#gl').hidden=true; document.querySelectorAll('.hud').forEach(el=>el.hidden=true);
+  console.error(err); document.body.classList.add('nogl'); $('#gl').hidden=true; document.querySelectorAll('.hud').forEach(el=>el.hidden=true);
   const nav=$('#fallback'); nav.hidden=false;
   FACES.forEach((F,i)=>{ const b=document.createElement('button'); b.className='btn'; b.textContent=F.name;
     b.onclick=()=>{ current=F; state='section'; nav.hidden=true; document.body.classList.add('section'); showSection(); }; nav.appendChild(b); });
