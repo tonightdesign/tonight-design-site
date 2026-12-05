@@ -668,6 +668,8 @@ function setPill(i,e){ if(i<0||touch||state!=='cube'){ pill.classList.remove('on
   pill.textContent='Enter'; pill.style.transform=`translate(${e.clientX+16}px,${e.clientY+14}px)`; pill.classList.add('on'); }
 
 /* ---------------- loop ---------------- */
+// spin it hard and the chrome goes liquid, then settles back
+let heat=0;
 let last=performance.now(), miniT0=0, miniHover=0, miniH=0;
 const BG=new THREE.Color(0x060708);
 // where the small cube sits: centred on the return button in the section header, about 30 px wide
@@ -688,6 +690,8 @@ function frame(now){
     spin(vYaw,vPitch); const f=Math.pow(.14,dt); vYaw*=f; vPitch*=f; if(!reduce) level(dt,Math.hypot(vYaw,vPitch));
   }
   liquidU.uT.value=t;
+  { const sp=state==='cube'?Math.hypot(vYaw,vPitch):0, tgt=smooth(.08,.35,sp);
+    heat+=(tgt-heat)*(tgt>heat?1-Math.pow(.3,dt):1-Math.pow(.75,dt)); liquidU.uLiquid.value=.11+smooth(0,.6,heat)*.6; }
   if(anim) QD.copy(QT); else QD.slerp(QT,1-Math.pow(.0004,dt));
   cube.quaternion.copy(QD);
   if(ground) ground.visible=state==='cube';
