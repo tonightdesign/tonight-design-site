@@ -670,14 +670,14 @@ function setPill(i,e){ if(i<0||touch||state!=='cube'){ pill.classList.remove('on
 /* ---------------- loop ---------------- */
 let last=performance.now(), miniT0=0, miniHover=0, miniH=0;
 const BG=new THREE.Color(0x060708);
-// where the small cube sits: centred on the return button in the section header, about 36 px wide
+// where the small cube sits: centred on the return button in the section header, about 30 px wide
 function placeMini(now,k){
   const b=document.getElementById('hb'); let cx=innerWidth-44, cy=28;
   if(b){ const r=b.getBoundingClientRect(); cx=r.left+r.width/2; cy=r.top+r.height/2; }
   const hVis=2*camDist*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)), wVis=hVis*camera.aspect;
   const pop=reduce?1:1-Math.pow(1-clamp((now-miniT0)/700,0,1),3);
   miniH+=(miniHover-miniH)*.15;
-  const s0=36*hVis/(innerHeight*2)*(pop*(1+.14*miniH)), e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+  const s0=30*hVis/(innerHeight*2)*(pop*(1+.14*miniH)), e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
   const x0=(cx/innerWidth*2-1)*wVis/2, y0=-(cy/innerHeight*2-1)*hVis/2;
   cube.position.set(x0*(1-e),y0*(1-e),0); cube.scale.setScalar(s0+(1-s0)*e);
 }
@@ -727,7 +727,7 @@ function stepAnim(now){
     QT.slerpQuaternions(anim.q0,anim.q1,e);
     const pf=clamp((el-anim.turn*.7)/(anim.dur-anim.turn*.7),0,1);
     camera.position.z=THREE.MathUtils.lerp(anim.z0,1.35,easeIn3(pf)); veil=smooth(.55,1,pf);
-    if(el>=anim.dur){ anim=null; state='section'; veil=1; camera.position.z=camDist; atlasU.value=ARROWS||NAMES; miniT0=performance.now(); miniHover=0;
+    if(el>=anim.dur){ anim=null; state='section'; veil=1; camera.position.z=camDist; atlasU.value=NAMES; miniT0=performance.now(); miniHover=0;
       document.body.classList.remove('travel'); document.body.classList.add('section'); showSection(); }
   } else {
     const p=clamp(el/anim.dur,0,1); anim.k=p; camera.position.z=camDist;
