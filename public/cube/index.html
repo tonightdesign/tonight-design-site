@@ -494,10 +494,13 @@ function studioEnv(){
   const pm=new THREE.PMREMGenerator(renderer); const rt=pm.fromScene(s,.01); pm.dispose(); tex.dispose(); return rt.texture;
 }
 
+// phones and small screens: lighter pixel density, no glow pass, and the resolution steps down if frames run slow
+const LITE=touch||matchMedia('(max-width: 820px)').matches;
+let PR=Math.min(LITE?1.5:2,devicePixelRatio||1), slowT=0, slowN=0;
 function initGL(){
   const canvas=$('#gl');
   renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+  renderer.setPixelRatio(PR);
   renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1;
   scene=new THREE.Scene(); scene.background=new THREE.Color(0x060708);
   scene.environment=studioEnv(); atlasU.value=nameAtlas();
@@ -573,7 +576,7 @@ void etch(){
 
 function resize(){
   const w=innerWidth,h=innerHeight,a=w/h;
-  renderer.setSize(w,h,false); composer.setSize(w,h); composer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+  renderer.setPixelRatio(PR); renderer.setSize(w,h,false); composer.setSize(w,h); composer.setPixelRatio(PR);
   camera.aspect=a; camera.updateProjectionMatrix();
   camDist=1.7/(.6*Math.tan(THREE.MathUtils.degToRad(14))*Math.min(1,a*1.45));
   if(state==='cube'&&!anim) camera.position.set(0,0,camDist);
@@ -629,7 +632,9 @@ function frame(now){
   cube.position.y=reduce?0:Math.sin(t*.55)*.05*(state==='cube'&&!anim?1:0);
   $('#veil').style.opacity=veil;
   cube.visible=state!=='section';
-  composer.render();
+  if(state==='section'&&!anim) return; // nothing to draw while a section covers the cube
+  if(LITE) renderer.render(scene,camera); else composer.render();
+  if(LITE&&PR>1){ slowT+=dt; slowN++; if(slowN>=90){ if(slowT/slowN>1/48){ PR=Math.max(1,PR-.25); resize(); } slowT=0; slowN=0; } }
 }
 
 /* ---------------- travel ---------------- */
