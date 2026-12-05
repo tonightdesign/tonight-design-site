@@ -1,6 +1,7 @@
 /**
  * tonight.design Worker
  * - Serves the built site from dist/ (single-page app: unknown paths get index.html)
+ * - / serves the cube home page (public/cube/index.html); the previous home page lives at /studio
  * - www.tonight.design redirects to tonight.design
  * - POST /api/brief emails a brief through Resend
  * - /<brand>/ads/: client ads previews (static, public/<brand>/ads/index.html)
@@ -37,6 +38,13 @@ export default {
     // Ads previews change often: make browsers check for a fresh copy of the page every time
     if (/^\/[a-z0-9-]+\/ads\/(index\.html)?$/i.test(url.pathname) || /^\/ads\/previewer\.(css|js)$/.test(url.pathname)) {
       const res = await env.ASSETS.fetch(request)
+      const out = new Response(res.body, res)
+      out.headers.set('Cache-Control', 'no-cache')
+      return out
+    }
+    // The front door is the chrome cube (public/cube/index.html); every other page is the React app
+    if ((url.pathname === '/' || url.pathname === '/index.html') && (request.method === 'GET' || request.method === 'HEAD')) {
+      const res = await env.ASSETS.fetch(new Request(new URL('/cube/', url), request))
       const out = new Response(res.body, res)
       out.headers.set('Cache-Control', 'no-cache')
       return out
