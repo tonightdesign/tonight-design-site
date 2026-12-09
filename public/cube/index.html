@@ -146,6 +146,7 @@ body.section .hud,body.travel .hud{opacity:0;pointer-events:none}
 .sb,.sx{background:none;border:0;padding:0;color:var(--tx);cursor:pointer;font-family:var(--mono);font-size:13px}
 .sn{color:var(--mu)} .sn::before{content:"/ ";color:var(--ed)}
 .sx{margin-left:auto;width:52px;height:52px;margin-right:-8px;display:grid;place-items:center;color:var(--mu);cursor:pointer}
+.sx{touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab} .sx.grab{cursor:grabbing}
 .sx .sxl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 body.nogl .sx{width:auto;height:auto;margin-right:0} body.nogl .sx .sxl{position:static;width:auto;height:auto;clip:auto}
 body.section #gl,body.leaving #gl{z-index:30;pointer-events:none}
@@ -703,7 +704,7 @@ function setPill(i,e){ if(i<0||touch||state!=='cube'){ pill.classList.remove('on
 /* ---------------- loop ---------------- */
 // spin it hard and the chrome goes liquid, then settles back
 let heat=0;
-let last=performance.now(), miniT0=0, miniHover=0, miniH=0;
+let last=performance.now(), miniT0=0, miniHover=0, miniH=0; let mvY=0, mvP=0, mdrag=null;
 const BG=new THREE.Color(0x060708);
 // where the small cube sits: centred on the return button in the section header, about 30 px wide
 function placeMini(now,k){
@@ -732,7 +733,7 @@ function frame(now){
   cube.visible=true;
   const mini=state==='section'||(anim&&anim.kind==='out');
   if(mini){
-    if(state==='section'&&!reduce) spin(dt*.2,dt*.08);
+    if(state==='section'){ if(mdrag) {} else { if(!reduce) spin(dt*.2,dt*.08); spin(mvY,mvP); const f=Math.pow(.14,dt); mvY*=f; mvP*=f; } }
     const k=anim?anim.k||0:0; placeMini(now,k);
     scene.background=null; renderer.setClearColor(0x000000,0); renderer.render(scene,camera);
   } else {
@@ -928,11 +929,22 @@ function initOrbit(stage){
   requestAnimationFrame(frame);
 }
 
+// the small cube in the section header turns like the big one; a tap (no drag) still goes back
+function bindMini(b){
+  b.addEventListener('pointerdown',e=>{ if(e.button>0) return; mdrag={lx:e.clientX,ly:e.clientY,lt:performance.now(),moved:0}; mvY=mvP=0; try{ b.setPointerCapture(e.pointerId); }catch(_){} b.classList.add('grab'); });
+  b.addEventListener('pointermove',e=>{ if(!mdrag) return; const now=performance.now(), dt=Math.max(8,now-mdrag.lt), dx=e.clientX-mdrag.lx, dy=e.clientY-mdrag.ly;
+    mdrag.lx=e.clientX; mdrag.ly=e.clientY; mdrag.lt=now; mdrag.moved+=Math.hypot(dx,dy);
+    if(mdrag.moved>6){ const k=.0075; spin(dx*k,dy*k); mvY=dx*k/dt*16.7; mvP=dy*k/dt*16.7; } });
+  const up=e=>{ if(!mdrag) return; const d=mdrag; mdrag=null; b.classList.remove('grab'); if(performance.now()-d.lt>90){ mvY=mvP=0; }
+    if(d.moved<=6&&e.type==='pointerup'){ mvY=mvP=0; leave(); } };
+  b.addEventListener('pointerup',up); b.addEventListener('pointercancel',up);
+  b.addEventListener('pointerenter',e=>{ if(e.pointerType==='mouse') miniHover=1; }); b.addEventListener('pointerleave',()=>{ miniHover=0; });
+  b.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); leave(); } });
+}
 function showSection(){
   const F=current, S=$('#sec');
   S.dataset.s=F.id; S.innerHTML=head(F)+RENDER[F.id](F); S.scrollTop=0;
-  $('#hb').onclick=leave; $('#shome').onclick=leave;
-  $('#hb').onpointerenter=e=>{ if(e.pointerType==='mouse') miniHover=1; }; $('#hb').onpointerleave=()=>{ miniHover=0; };
+  $('#shome').onclick=leave; bindMini($('#hb'));
   S.querySelectorAll('.fg img,.pano img').forEach(im=>im.addEventListener('click',()=>openDetail(im)));
   S.querySelectorAll('.roles a').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); const t=S.querySelector(a.getAttribute('href')); t&&S.scrollTo({top:t.offsetTop-56,behavior:reduce?'auto':'smooth'}); }));
   S.querySelectorAll('.bk').forEach(initBook);
