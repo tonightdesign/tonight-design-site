@@ -323,7 +323,7 @@ body.section #gl,body.leaving #gl{z-index:30;pointer-events:none}
 /* Photography: the orbit. One photo in the middle, the rest on a tilted ring. The ring clicks into place like a gear. Same ground as the cube, with grain on the background only. */
 .sec[data-s="photography"]{--bg:#060708;overflow:hidden}
 .orb{position:relative;height:calc(100vh - 57px);height:calc(100dvh - 57px);overflow:hidden;background:#060708;-webkit-user-select:none;user-select:none}
-.orb-g{position:absolute;inset:-12%;pointer-events:none;z-index:0;opacity:.13;background-size:240px 240px;
+.orb-g{position:absolute;inset:-12%;pointer-events:none;z-index:0;will-change:transform;opacity:.13;background-size:240px 240px;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .86  0 0 0 0 .9  0 0 0 0 .96  0 0 0 1.9 -.78'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");animation:orbgr .8s steps(1) infinite}
 @keyframes orbgr{0%{transform:translate(0,0)}17%{transform:translate(-2.5%,1.5%)}34%{transform:translate(2%,-2.5%)}51%{transform:translate(-1.5%,-1%)}68%{transform:translate(2.5%,2.5%)}85%{transform:translate(-2%,2%)}}
 .orb canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:none;cursor:grab;outline:none}
@@ -712,7 +712,7 @@ function setPill(i,e){ if(i<0||touch||state!=='cube'){ pill.classList.remove('on
 /* ---------------- loop ---------------- */
 // spin it hard and the chrome goes liquid, then settles back
 let heat=0;
-let last=performance.now(), miniT0=0, miniHover=0, miniH=0; let mvY=0, mvP=0, mdrag=null;
+let last=performance.now(), miniT0=0, miniHover=0, miniH=0; let mvY=0, mvP=0, mdrag=null, scis=false;
 const BG=new THREE.Color(0x060708);
 // where the small cube sits: centred on the return button in the section header, about 30 px wide
 function placeMini(now,k){
@@ -743,9 +743,17 @@ function frame(now){
   if(mini){
     if(state==='section'){ if(mdrag) {} else { if(!reduce) spin(dt*.2,dt*.08); spin(mvY,mvP); const f=Math.pow(.14,dt); mvY*=f; mvP*=f; } }
     const k=anim?anim.k||0:0; placeMini(now,k);
-    scene.background=null; renderer.setClearColor(0x000000,0); renderer.render(scene,camera);
+    scene.background=null; renderer.setClearColor(0x000000,0);
+    if(state==='section'&&!anim){ // only the small header cube is on screen: redraw just that corner, not the whole screen
+      const hb=$('#hb'), r=hb?hb.getBoundingClientRect():null;
+      if(r&&r.width){ const W=innerWidth, H=innerHeight, m=40, x0=Math.max(0,r.left-m), y0=Math.max(0,r.top-m), x1=Math.min(W,r.right+m), y1=Math.min(H,r.bottom+m);
+        if(!scis){ renderer.setScissorTest(false); renderer.clear(); scis=true; }
+        renderer.setScissorTest(true); renderer.setScissor(x0,H-y1,x1-x0,y1-y0); }
+    } else if(scis){ renderer.setScissorTest(false); scis=false; }
+    renderer.render(scene,camera);
   } else {
     cube.scale.setScalar(1); cube.position.set(0,reduce?0:Math.sin(t*.55)*.05*(state==='cube'&&!anim?1:0),0);
+    if(scis){ renderer.setScissorTest(false); scis=false; }
     scene.background=BG; if(LITE) renderer.render(scene,camera); else composer.render();
   }
   if(LITE&&PR>1){ slowT+=dt; slowN++; if(slowN>=90){ if(slowT/slowN>1/48){ PR=Math.max(1,PR-.25); resize(); } slowT=0; slowN=0; } }
@@ -871,7 +879,7 @@ const albumName=a=>(LANG==='es'&&ES[a.name])||a.name;
 function initOrbit(stage){
   const cvs=stage.querySelector('canvas'), ttl=stage.querySelector('.otx'), S=$('#sec');
   let al=ALBUMS[0], N=al.n, STEP=Math.PI*2/N, AR=al.ar;
-  let R; try{ R=new THREE.WebGLRenderer({canvas:cvs,antialias:true,alpha:true}); }catch(e){ return; }
+  let R; try{ R=new THREE.WebGLRenderer({canvas:cvs,antialias:!LITE,alpha:true,powerPreference:'high-performance'}); }catch(e){ return; }
   R.setPixelRatio(Math.min(LITE?1.5:2,devicePixelRatio||1)); R.setClearColor(0x060708,0);
   const sc=new THREE.Scene(), cam=new THREE.PerspectiveCamera(7,1,5,400);
   // the sun is a big photo in the middle; the ring has a tooth for each photo, and the one at its front slot is the one in the sun
@@ -880,14 +888,13 @@ function initOrbit(stage){
   const tex=(f,cb)=>{ const t=loader.load(f,cb); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t; };
   const nm=i=>String(i+1).padStart(2,'0');
   const sun=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({transparent:true,opacity:0})); sc.add(sun);
-  let ang=0, raw=0, goal=0, target=0, vel=0, v=0, drag=false, moved=0, sx=0, lx=0, lt=0, sIdx=-1, dead=false;
-  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)), tmp=new THREE.Vector3(), KT=3;
+  let dirty=3, lastAng=NaN, calm=0, fullFor=-1, ang=0, raw=0, goal=0, target=0, vel=0, v=0, drag=false, moved=0, sx=0, lx=0, lt=0, sIdx=-1, dead=false;
+  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)), tmp=new THREE.Vector3(), KT=2.6;
   // tooth shape: near a notch the ring barely follows the finger, then it gives and jumps to the next notch
   const shape=rw=>{ const u=rw/STEP, n=Math.round(u), d=u-n, s=d<0?-1:1; return (n+s*Math.pow(Math.abs(2*d),KT)/2)*STEP; };
   const unshape=a=>{ const u=a/STEP, n=Math.round(u), d=u-n, s=d<0?-1:1; return (n+s*Math.pow(Math.abs(2*d),1/KT)/2)*STEP; };
-  const setSun=i=>{ sun.material.map=P[i].mesh.material.map; sun.material.needsUpdate=true;
-    if(!full[i]){ const a0=al; full[i]=tex(`/work/${al.pre}${nm(i)}.webp`,t=>{ if(sIdx===i&&al===a0){ sun.material.map=t; sun.material.needsUpdate=true; } }); }
-    else { sun.material.map=full[i]; sun.material.needsUpdate=true; } };
+  const setSun=i=>{ sun.material.map=full[i]||P[i].mesh.material.map; sun.material.needsUpdate=true; dirty=3; };
+  const loadFull=i=>{ if(full[i]) return; const a0=al; full[i]=tex(`/work/${al.pre}${nm(i)}.webp`,t=>{ t.generateMipmaps=false; t.minFilter=THREE.LinearFilter; dirty=3; if(sIdx===i&&al===a0){ sun.material.map=t; sun.material.needsUpdate=true; } }); full[i].generateMipmaps=false; full[i].minFilter=THREE.LinearFilter; };
   function place(){
     const front=((Math.round(-ang/STEP)%N)+N)%N;
     if(front!==sIdx){ sIdx=front; setSun(front); }
@@ -908,16 +915,16 @@ function initOrbit(stage){
       const need=Math.max((x1-x0)/1.8,(y1-y0)/1.64), cyN=(y0+y1)/2-(stage.dataset.n==='1'?.09:-.03), dist=cam.position.distanceTo(look);
       look.y+=cyN*dist*Math.tan(cam.fov*Math.PI/360)*.8;
       const dr=cam.position.clone().sub(look).normalize(); cam.position.copy(look.clone().add(dr.multiplyScalar(dist*Math.pow(need,.8)))); cam.lookAt(look); cam.updateProjectionMatrix(); }
-    cam.updateMatrixWorld(); sun.quaternion.copy(cam.quaternion);
+    cam.updateMatrixWorld(); sun.quaternion.copy(cam.quaternion); dirty=3;
   }
   // load an album: its photos become the ring, and the ring starts on its chosen photo
   function loadAlbum(a){
     P.forEach(p=>{ sc.remove(p.mesh); if(p.mesh.material.map) p.mesh.material.map.dispose(); p.mesh.material.dispose(); }); P.length=0;
     Object.keys(full).forEach(k=>{ full[k].dispose(); delete full[k]; }); sun.material.map=null; sun.material.opacity=0; sun.material.needsUpdate=true;
     geo.dispose(); al=a; N=a.n; STEP=Math.PI*2/N; AR=a.ar; geo=new THREE.PlaneGeometry(AR,1); sun.geometry=geo;
-    for(let i=0;i<N;i++){ const m=new THREE.MeshBasicMaterial({transparent:true,opacity:0}), p={ready:false}; m.map=tex(`/work/${a.pre}${nm(i)}-512.webp`,()=>{ p.ready=true; });
+    for(let i=0;i<N;i++){ const m=new THREE.MeshBasicMaterial({transparent:true,opacity:0}), p={ready:false}; m.map=tex(`/work/${a.pre}${nm(i)}-512.webp`,()=>{ p.ready=true; dirty=3; });
       p.mesh=new THREE.Mesh(geo,m); sc.add(p.mesh); P.push(p); }
-    ang=raw=goal=target=-a.start*STEP; v=vel=0; sIdx=-1; ttl.textContent=albumName(a);
+    ang=raw=goal=target=-a.start*STEP; v=vel=0; sIdx=-1; fullFor=-1; dirty=3; ttl.textContent=albumName(a);
     list.querySelectorAll('.orb-r').forEach(r=>r.setAttribute('aria-current',String(r.dataset.al===a.id)));
     fit();
   }
@@ -930,7 +937,7 @@ function initOrbit(stage){
   cvs.addEventListener('pointermove',e=>{
     if(!drag){ if(e.pointerType==='mouse') cvs.classList.toggle('hov',pick(e)!==-1); return; }
     const dx=e.clientX-lx, now=performance.now(); moved=Math.max(moved,Math.abs(e.clientX-sx));
-    raw+=dx*.0040; const prev=goal; goal=shape(raw); vel=(goal-prev)/Math.max(8,now-lt)*1000; lx=e.clientX; lt=now; });
+    raw+=dx*.0050; const prev=goal; goal=shape(raw); vel=(goal-prev)/Math.max(8,now-lt)*1000; lx=e.clientX; lt=now; });
   const up=e=>{ if(!drag) return; drag=false; cvs.classList.remove('grab'); if(performance.now()-lt>90) vel=0;
     if(moved<6&&e.type==='pointerup'){ const i=pick(e); if(i===-2) openDetail({dataset:{full:`/work/${al.pre}${nm(sIdx)}.webp`},alt:`${albumName(al)} ${nm(sIdx)}`}); else if(i>=0) goTo(i); else target=Math.round(ang/STEP)*STEP; }
     else target=Math.round((goal+vel*.14)/STEP)*STEP; vel=0; };
@@ -951,8 +958,10 @@ function initOrbit(stage){
   const frame=now=>{ if(dead) return; if(!stage.isConnected||current.id!=='photography'){ dispose(); return; }
     requestAnimationFrame(frame); const dt=Math.min(.05,(now-last)/1000); last=now;
     if(state!=='section'||!S.classList.contains('on')) return;
-    if(!drag){ const K=reduce?400:42, C=2*Math.sqrt(K)*1.15; v+=((target-ang)*K-v*C)*dt; ang+=v*dt; if(Math.abs(target-ang)<.0006&&Math.abs(v)<.01){ ang=target; v=0; } } else { v=0; ang+=(goal-ang)*(1-Math.exp(-dt/.04)); }
-    place(); R.render(sc,cam); };
+    if(!drag){ const K=reduce?400:60, C=2*Math.sqrt(K)*1.1; v+=((target-ang)*K-v*C)*dt; ang+=v*dt; if(Math.abs(target-ang)<.0006&&Math.abs(v)<.01){ ang=target; v=0; } } else { v=0; ang+=(goal-ang)*(1-Math.exp(-dt/.022)); }
+    const moving=drag||ang!==lastAng||ang!==target; lastAng=ang; calm=moving?0:calm+dt;
+    if(!moving&&calm>.3&&sIdx>=0&&fullFor!==sIdx){ fullFor=sIdx; loadFull(sIdx); }
+    if(moving||dirty>0){ place(); R.render(sc,cam); if(!moving) dirty--; } };
   requestAnimationFrame(frame);
 }
 
