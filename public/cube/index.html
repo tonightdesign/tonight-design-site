@@ -355,6 +355,10 @@ body.section #gl,body.leaving #gl{z-index:30;pointer-events:none}
   .s3{justify-items:start}
   .sxl{display:none}
 }
+.lang{position:fixed;z-index:60;right:max(22px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 20px);background:none;border:0;padding:10px;margin:-10px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:rgba(230,234,238,.38);cursor:pointer;transition:color .2s,opacity .5s}
+.lang:hover,.lang:focus-visible{color:rgba(230,234,238,.85)}
+body.section .lang,body.travel .lang,body.leaving .lang{opacity:0;pointer-events:none}
 .fallback p{margin:0 0 10px;color:var(--muted);font-family:var(--mono);font-size:12px;text-align:center}
 
 @media (max-width:720px){
@@ -373,6 +377,7 @@ body.section #gl,body.leaving #gl{z-index:30;pointer-events:none}
 </script>
 
 <canvas id="gl" aria-label="Site map cube. Drag to turn it, choose a side to enter."></canvas>
+<button type="button" class="lang" id="lang"></button>
 <div class="vig"></div>
 
 <div class="top">
@@ -489,12 +494,25 @@ function arrowAtlas(){
   const c=document.createElement('canvas'); c.width=C*3; c.height=C*2; const y=c.getContext('2d'); y.filter='blur(6px)'; y.drawImage(src,0,0);
   const t=new THREE.CanvasTexture(c); t.anisotropy=8; t.colorSpace=THREE.NoColorSpace; return t;
 }
+// language: the site's own td-lang setting, else the browser's; one faint switch on the cube screen shows the other language
+const ES={"Hospitality": "Hospitalidad", "hospitality": "hospitalidad", "Food and drink": "Comida y bebida", "food and drink": "comida y bebida", "Nightlife": "Vida nocturna", "nightlife": "vida nocturna", "Photography": "Fotografía", "photography": "fotografía", "Services": "Servicios", "services": "servicios", "Contact": "Contacto", "contact": "contacto", "Graphic designer": "Diseñador gráfico", "Roles": "Puestos", "Hotels, wellness and restaurants, Tulum": "Hoteles, wellness y restaurantes, Tulum", "Luxury real estate, Tulum": "Bienes raíces de lujo, Tulum", "Ahau, Alaya, Casa Ganesh and Villa Pescadores, with their beach club and restaurants. One design system across all of them.": "Ahau, Alaya, Casa Ganesh y Villa Pescadores, con su beach club y sus restaurantes. Un solo sistema de diseño para todos.", "Also part of Ahau Collection": "También parte de Ahau Collection", "The system": "El sistema", "New Year, animated": "Año Nuevo, animada", "Christmas menu": "Menú de Navidad", "Beach club. Banner, characters and printed menus.": "Beach club. Banner, personajes y menús impresos.", "Plant-based restaurant. Brand and bilingual menu.": "Restaurante plant-based. Marca y menú bilingüe.", "Luxury real estate in Tulum. Website, Meta ads, organic content and the sales brochure, in English and Spanish.": "Bienes raíces de lujo en Tulum. Sitio web, anuncios en Meta, contenido orgánico y el brochure de ventas, en inglés y español.", "The website. Scroll inside the frame.": "El sitio web. Desplácese dentro del marco.", "Sales brochure": "Brochure de ventas", "Full screen": "Pantalla completa", "Previous page": "Página anterior", "Next page": "Página siguiente", "Sales brochure, use the arrow keys to turn pages": "Brochure de ventas, use las flechas para pasar las páginas", "Scroll the lareservatulum.com home page": "Desplácese por la página de inicio de lareservatulum.com", "lareservatulum.com home page": "Página de inicio de lareservatulum.com", "Meta ads, 4:5": "Anuncios en Meta, 4:5", "Organic posts, 1:1": "Posts orgánicos, 1:1", "Menus, characters and food photography for a beach club and two restaurants in Tulum.": "Menús, personajes y fotografía de comida para un beach club y dos restaurantes en Tulum.", "Banner, characters and printed menus.": "Banner, personajes y menús impresos.", "Characters": "Personajes", "Menus": "Menús", "Plant-based restaurant, Tulum": "Restaurante plant-based, Tulum", "Brand and a two-sided menu, Spanish first with English below.": "Marca y un menú de dos caras, primero en español con el inglés debajo.", "Front": "Frente", "Back": "Reverso", "Brand sheet": "Hoja de marca", "Burger restaurant, Tulum": "Hamburguesería, Tulum", "Food photography and branded menus. My first project after university.": "Fotografía de comida y menús de marca. Mi primer proyecto al salir de la universidad.", "Storefront light box and menus": "Caja de luz de la fachada y menús", "Pattern banner": "Banner con patrón", "Flyers for nights in Tulum, a press kit for a DJ, and a night series of my own.": "Flyers para noches en Tulum, un press kit para un DJ y una serie de noches propia.", "Self-initiated": "Proyecto propio", "A night series, built from my own photography.": "Una serie de noches, hecha con mi propia fotografía.", "A self-initiated identity for five winter nights of electronic music in Niseko. I shot the photos on the mountain, cut the riders out, built the light forms in 3D and timed every move to the track.": "Una identidad propia para cinco noches de invierno de música electrónica en Niseko. Tomé las fotos en la montaña, recorté a los riders, armé las formas de luz en 3D y sincronicé cada movimiento con la pista.", "Type": "Tipo", "Place": "Lugar", "Made": "Hice", "Self-initiated concept": "Concepto propio", "Photography, identity, motion and the event site": "Fotografía, identidad, motion y el sitio del evento", "The brief": "El brief", "What I made": "Lo que hice", "What it shows": "Lo que demuestra", "A self-set brief: an identity for five winter nights of electronic music in Niseko, made only from my own photography.": "Un brief propio: una identidad para cinco noches de invierno de música electrónica en Niseko, hecha solo con mi propia fotografía.", "I shot the riders on the mountain, cut them out, built the light forms in 3D and timed every move to the track, then carried it all onto an event site.": "Tomé las fotos de los riders en la montaña, los recorté, armé las formas de luz en 3D y sincronicé cada movimiento con la pista, y luego lo llevé todo a un sitio del evento.", "How one set of photos becomes a full identity, motion and a website, without a single stock image.": "Cómo un grupo de fotos se vuelve identidad, motion y sitio web, sin una sola imagen de stock.", "The volumes": "Los volúmenes", "One story per night. The light forms move on the beat of the track each one is scored to.": "Una story por noche. Las formas de luz se mueven al ritmo de la pista de cada una.", "French house, scored to Revolution 909 by Daft Punk": "French house, con Revolution 909 de Daft Punk", "Ambient techno, scored to Xtal by Aphex Twin": "Ambient techno, con Xtal de Aphex Twin", "Space disco, scored to Voyager by Daft Punk": "Space disco, con Voyager de Daft Punk", "Coming soon": "Próximamente", "From the photo": "Desde la foto", "Every volume starts with one of my night or powder shots. The rider is cut out so the light can pass behind and in front of him.": "Cada volumen parte de una de mis fotos de noche o de nieve polvo. El rider va recortado para que la luz pase por detrás y por delante de él.", "The original photo": "La foto original", "In Revolution 909": "En Revolution 909", "In XTAL": "En XTAL", "The event site": "El sitio del evento", "The identity carried onto the web: the sphere turns in the header, then the volumes, the lineup and the tickets.": "La identidad llevada a la web: la esfera gira en el encabezado, luego los volúmenes, el lineup y los boletos.", "Open the event site": "Abrir el sitio del evento", "Scroll the Whiteout Sessions event page": "Desplácese por la página del evento Whiteout Sessions", "The Whiteout Sessions event page": "La página del evento Whiteout Sessions", "Revolution 909, animated story": "Revolution 909, story animada", "XTAL, animated story": "XTAL, story animada", "Voyager, animated story": "Voyager, story animada", "Animated flyer": "Flyer animado", "Animated story for New Year's Eve.": "Story animada para la noche de Año Nuevo.", "Hotel group, Tulum": "Grupo hotelero, Tulum", "DJ and producer, France": "DJ y productor, Francia", "Powder days and floodlit nights, shot by me.": "Días de nieve polvo y noches bajo reflectores, fotografiados por mí.", "Powder": "Nieve polvo", "Floodlights": "Reflectores", "Free review": "Revisión gratuita", "Back in 24 hours": "Lista en 24 horas", "Free": "Gratis", "I go through your ads, website and social as a new customer would, and show you where they hesitate or leave.": "Reviso sus anuncios, su sitio web y sus redes como lo haría un cliente nuevo, y le muestro dónde dudan o se van.", "Get my free review": "Quiero mi revisión gratuita", "Brand": "Marca", "A new identity or a tidy-up": "Una identidad nueva o una puesta al día", "From $2,500": "Desde $2,500", "Delivered as a design system your team can use.": "Entregada como un sistema de diseño que su equipo puede usar.", "Start a project": "Iniciar un proyecto", "Monthly creative": "Creatividad mensual", "Posts, stories, print and ad creative": "Posts, stories, impresos y creatividades para anuncios", "From $1,000 a month": "Desde $1,000 al mes", "Bilingual, in English and Spanish. Three-month minimum.": "Bilingüe, en inglés y español. Mínimo tres meses.", "Meta ads": "Anuncios en Meta", "Building, launching and testing": "Armado, lanzamiento y pruebas", "Part of monthly work": "Parte del trabajo mensual", "The campaigns I design, with a short monthly report. Ad spend is paid separately, by you.": "Las campañas que diseño, con un reporte mensual breve. La inversión en anuncios la paga usted por separado.", "Websites": "Sitios web", "Websites and landing pages": "Sitios web y landing pages", "Quoted per project": "Cotización por proyecto", "Designed for clarity and trust, so a visitor says yes.": "Diseñados para dar claridad y confianza, para que el visitante diga que sí.", "Tell me about your business.": "Cuénteme de su negocio.", "Or start with the free review: I go through your ads, website and social as a new customer would, and show you where they hesitate or leave. Back in 24 hours.": "O empiece con la revisión gratuita: reviso sus anuncios, su sitio web y sus redes como lo haría un cliente nuevo, y le muestro dónde dudan o se van. Lista en 24 horas.", "Start with a free review of your ads, website and social.": "Empiece con una revisión gratuita de sus anuncios, su sitio web y sus redes.", "Back in 24 hours.": "Lista en 24 horas.", "Back to the cube": "Volver al cubo", "3D view unavailable on this device. Choose a section.": "La vista 3D no está disponible en este dispositivo. Elija una sección.", "Site map cube. Drag to turn it, choose a side to enter.": "Cubo de navegación. Arrástrelo para girarlo y elija una cara para entrar."};
+let LANG=(()=>{ try{ const v=localStorage.getItem('td-lang'); if(v==='es'||v==='en') return v; }catch(e){} return (navigator.languages||[navigator.language||'']).some(l=>/^es\b/i.test(l))?'es':'en'; })();
+const T=x=>LANG==='es'&&ES[x]!=null?ES[x]:x;
+function trDOM(root){ if(LANG!=='es') return; const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n;
+  while(n=w.nextNode()){ const k=n.nodeValue.trim(); if(k&&ES[k]!=null) n.nodeValue=n.nodeValue.replace(k,ES[k]); }
+  root.querySelectorAll('[alt],[aria-label]').forEach(e=>['alt','aria-label'].forEach(a=>{ const v=e.getAttribute(a); if(v&&ES[v.trim()]!=null) e.setAttribute(a,ES[v.trim()]); })); }
+function setLang(l){ LANG=l; try{ localStorage.setItem('td-lang',l); }catch(e){} document.documentElement.lang=l;
+  const b=$('#lang'); if(b){ b.textContent=l==='es'?'EN':'ES'; b.setAttribute('aria-label',l==='es'?'Switch to English':'Cambiar a español'); }
+  $('#gl').setAttribute('aria-label',T('Site map cube. Drag to turn it, choose a side to enter.'));
+  const fp=$('#fallback p'); if(fp) fp.textContent=T('3D view unavailable on this device. Choose a section.');
+  document.querySelectorAll('#fallback .btn').forEach((b,i)=>b.textContent=T(FACES[i].name));
+  if(typeof NAMES!=='undefined'&&NAMES&&renderer){ const o=NAMES, on=atlasU.value===o; NAMES=nameAtlas(); if(on) atlasU.value=NAMES; o.dispose(); } }
 function nameAtlas(){
   // 3 x 2 atlas, one cell per face, softly blurred so the shader can bevel the letter walls
   const C=1024, src=document.createElement('canvas'); src.width=C*3; src.height=C*2; const x=src.getContext('2d');
   x.fillStyle='#000'; x.fillRect(0,0,C*3,C*2);
   const font=s=>`600 ${s}px Inter, "Aktiv Grotesk", system-ui, sans-serif`;
-  FACES.forEach((F,i)=>{ const cx=(i%3)*C+C/2, cy=Math.floor(i/3)*C+C/2+8, txt=F.name.toUpperCase(); let size=112;
+  FACES.forEach((F,i)=>{ const cx=(i%3)*C+C/2, cy=Math.floor(i/3)*C+C/2+8, txt=T(F.name).toUpperCase(); let size=112;
     x.font=font(size); try{ x.letterSpacing='-1px'; }catch(e){}
     const w=x.measureText(txt).width; if(w>780){ size=Math.floor(size*780/w); x.font=font(size); }
     x.fillStyle='#fff'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(txt,cx,cy); });
@@ -621,7 +639,7 @@ void etch(){
   bindPointer(canvas);
   document.fonts && document.fonts.ready.then(()=>{ const o=NAMES, on=atlasU.value===NAMES; NAMES=nameAtlas(); if(on) atlasU.value=NAMES; o.dispose(); });
   canvas.style.opacity=0; canvas.style.transition='opacity 1.4s cubic-bezier(.22,.8,.2,1)'; requestAnimationFrame(()=>requestAnimationFrame(()=>canvas.style.opacity=1));
-  renderer.setAnimationLoop(frame);
+  renderer.setAnimationLoop(frame); setLang(LANG);
 }
 
 function resize(){
@@ -756,7 +774,7 @@ function book(n){ return `<div class="bk" data-n="${n}"><div class="bk-spread" t
   <div class="bk-nav"><button type="button" class="bk-p" aria-label="Previous page">&#8592;</button><span class="bk-c" aria-live="polite">01 / ${n}</span><button type="button" class="bk-x" aria-label="Next page">&#8594;</button>
   <span class="bk-l"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="es" aria-pressed="false">ES</button></span><button type="button" class="bk-f">Full screen</button></div></div>`; }
 function initBook(el){
-  const n=+el.dataset.n, sp=el.querySelector('.bk-spread'), L=el.querySelector('.bk-half.l'), Rh=el.querySelector('.bk-half.r'); let cur=0, lang='en', busy=false;
+  const n=+el.dataset.n, sp=el.querySelector('.bk-spread'), L=el.querySelector('.bk-half.l'), Rh=el.querySelector('.bk-half.r'); let cur=0, lang=LANG, busy=false;
   const pg=i=>`/work/brochure-${lang}-${String(i+1).padStart(2,'0')}.webp`;
   const bg=(e,i,side)=>{ e.style.backgroundImage=`url(${pg(i)})`; e.style.backgroundPosition=side==='l'?'0 0':'100% 0'; };
   const pre=()=>[cur-1,cur+1,cur+2].forEach(i=>{ if(i>=0&&i<n){ const im=new Image(); im.src=pg(i); } });
@@ -834,6 +852,7 @@ function showSection(){
   S.querySelectorAll('video').forEach(v=>vo.observe(v));
   if(!reduce){ const ro=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); ro.unobserve(e.target); } }),{root:S,rootMargin:'0px 0px -8% 0px'});
     S.querySelectorAll('.rv').forEach(x=>ro.observe(x)); } else S.querySelectorAll('.rv').forEach(x=>x.classList.add('in'));
+  trDOM(S); S.querySelectorAll('.bk-l button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.l===LANG));
   S.classList.add('on'); chord();
 }
 
@@ -881,13 +900,15 @@ setInterval(tick,15000); tick();
 
 function frontFace(){ let b=0,bz=-2; const v=new THREE.Vector3(); PLACE.forEach((P,i)=>{ v.set(...P.n).applyQuaternion(cube.quaternion); if(v.z>bz){bz=v.z;b=i;} }); return b; }
 /* ---------------- boot ---------------- */
+$('#lang').onclick=()=>setLang(LANG==='es'?'en':'es');
 setHints('cube');
 try{ initGL(); }
 catch(err){
   console.error(err); document.body.classList.add('nogl'); $('#gl').hidden=true; document.querySelectorAll('.hud').forEach(el=>el.hidden=true);
   const nav=$('#fallback'); nav.hidden=false;
-  FACES.forEach((F,i)=>{ const b=document.createElement('button'); b.className='btn'; b.textContent=F.name;
+  FACES.forEach((F,i)=>{ const b=document.createElement('button'); b.className='btn'; b.textContent=T(F.name);
     b.onclick=()=>{ current=F; state='section'; nav.hidden=true; document.body.classList.add('section'); showSection(); }; nav.appendChild(b); });
+  setLang(LANG);
   window.leaveFallback=()=>{ $('#sec').classList.remove('on'); closeDetail(true); state='cube'; document.body.classList.remove('section'); nav.hidden=false; setHints('cube'); };
 }
 </script>
