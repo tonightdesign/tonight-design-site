@@ -329,10 +329,13 @@ body.section #gl,body.leaving #gl{z-index:30;pointer-events:none}
 .orb canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:none;cursor:grab;outline:none}
 .orb canvas.grab{cursor:grabbing} .orb canvas.hov{cursor:pointer}
 .orb-v{position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(60% 52% at 50% 44%,rgba(150,165,190,.075),transparent 72%),radial-gradient(85% 75% at 50% 48%,transparent 30%,rgba(0,0,0,.6) 70%,rgba(0,0,0,.92) 100%)}
-.orb-n,.orb-h{position:absolute;z-index:3;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--mu);pointer-events:none}
-.orb-n{right:max(16px,env(safe-area-inset-right,0px))} .orb-n b{font-weight:400;color:var(--tx)}
+.orb-h{position:absolute;z-index:3;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--mu);pointer-events:none}
+.orb-t{position:absolute;z-index:3;right:max(10px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px 4px 4px 12px;color:var(--tx);font-family:var(--mono);font-size:13px;letter-spacing:.02em;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.orb-t:focus-visible{outline:1.5px solid var(--tx);outline-offset:2px;border-radius:8px} .orb-t.grab{cursor:grabbing}
+.orb-t .oc{display:block;width:48px;height:48px}
 .orb-h{left:max(16px,env(safe-area-inset-left,0px));transition:opacity .8s} .orb-h.off{opacity:0}
-@media (min-width:700px){.orb-n{right:40px}.orb-h{left:40px}} @media (min-width:1120px){.orb-n{right:64px}.orb-h{left:64px}}
+@media (max-width:699px){.orb-h{bottom:calc(env(safe-area-inset-bottom,0px) + 78px);left:0;right:0;text-align:center}}
+@media (min-width:700px){.orb-t{right:34px}.orb-h{left:40px}} @media (min-width:1120px){.orb-t{right:58px}.orb-h{left:64px}}
 @media (prefers-reduced-motion:reduce){.orb-g{animation:none}}
 
 /* Services: the live site's Night, one rule per line */
@@ -637,6 +640,13 @@ void etch(){
       #include <opaque_fragment>`);
   };
   body=new THREE.Mesh(new RoundedBoxGeometry(2,2,2,14,RAD),chrome); cube.add(body);
+  // the album cube: same chrome as the big one, with no engraved names; the front face carries the album's hero photo
+  { const hook=chrome.onBeforeCompile, blank=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1); blank.needsUpdate=true;
+    const c2=new THREE.MeshPhysicalMaterial({color:0xe3e6e9,metalness:1,roughness:.035,clearcoat:1,clearcoatRoughness:.02,iridescence:.22,iridescenceIOR:1.45,iridescenceThicknessRange:[220,520],envMapIntensity:1.25});
+    c2.onBeforeCompile=sh=>{ hook(sh); sh.uniforms.uAtlas={value:blank}; }; c2.customProgramCacheKey=()=>'album';
+    acube=new THREE.Group(); acube.add(new THREE.Mesh(body.geometry,c2));
+    const f=2-2*RAD-.2; acInlay=new THREE.Mesh(new THREE.PlaneGeometry(f,f),new THREE.MeshBasicMaterial({toneMapped:false,color:0xffffff}));
+    acInlay.position.z=1+OFF; acInlay.visible=false; acube.add(acInlay); acube.visible=false; scene.add(acube); }
 
   // grounding: a soft dark pool with a faint cool halo, under the cube
   const gc=document.createElement('canvas'); gc.width=gc.height=256; const gx=gc.getContext('2d');
@@ -705,6 +715,7 @@ function setPill(i,e){ if(i<0||touch||state!=='cube'){ pill.classList.remove('on
 // spin it hard and the chrome goes liquid, then settles back
 let heat=0;
 let last=performance.now(), miniT0=0, miniHover=0, miniH=0; let mvY=0, mvP=0, mdrag=null;
+const AC={q:new THREE.Quaternion(), vx:0, vy:0, drag:false, idle:0, tex:null, hero:null, on:false}; let acube=null, acInlay=null; const _o=new THREE.Object3D();
 const BG=new THREE.Color(0x060708);
 // where the small cube sits: centred on the return button in the section header, about 30 px wide
 function placeMini(now,k){
@@ -717,6 +728,19 @@ function placeMini(now,k){
   const x0=(cx/innerWidth*2-1)*wVis/2, y0=-(cy/innerHeight*2-1)*hVis/2;
   cube.position.set(x0*(1-e),y0*(1-e),0); cube.scale.setScalar(s0+(1-s0)*e);
 }
+function placeAlbum(now,dt){
+  const el=state==='section'&&!anim?document.getElementById('orbac'):null; AC.on=!!(el&&acube&&$('#sec').classList.contains('on')&&current&&current.id==='photography');
+  acube.visible=AC.on; if(!AC.on) return;
+  const r=el.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+  const hVis=2*camDist*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)), wVis=hVis*camera.aspect;
+  acube.position.set((cx/innerWidth*2-1)*wVis/2,-(cy/innerHeight*2-1)*hVis/2,0);
+  acube.scale.setScalar(r.width*hVis/(innerHeight*2)*.92);
+  if(!AC.drag){ if(AC.vx||AC.vy){ _q.setFromAxisAngle(YA,AC.vx); AC.q.premultiply(_q); _q.setFromAxisAngle(XA,AC.vy); AC.q.premultiply(_q); const f=Math.pow(.14,dt); AC.vx*=f; AC.vy*=f; if(Math.hypot(AC.vx,AC.vy)<.0005) AC.vx=AC.vy=0; AC.idle=0; }
+    else { AC.idle+=dt; if(AC.idle>1.1) AC.q.slerp(_id,1-Math.pow(.02,dt)); } }
+  // face the camera from wherever it sits on screen, then add the viewer's own turn on top
+  _o.position.copy(acube.position); _o.lookAt(camera.position); acube.quaternion.copy(_o.quaternion).multiply(AC.q);
+}
+const _id=new THREE.Quaternion();
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000); last=now; const t=now/1000;
   if(anim) stepAnim(now);
@@ -734,7 +758,7 @@ function frame(now){
   const mini=state==='section'||(anim&&anim.kind==='out');
   if(mini){
     if(state==='section'){ if(mdrag) {} else { if(!reduce) spin(dt*.2,dt*.08); spin(mvY,mvP); const f=Math.pow(.14,dt); mvY*=f; mvP*=f; } }
-    const k=anim?anim.k||0:0; placeMini(now,k);
+    const k=anim?anim.k||0:0; placeMini(now,k); placeAlbum(now,dt);
     scene.background=null; renderer.setClearColor(0x000000,0); renderer.render(scene,camera);
   } else {
     cube.scale.setScalar(1); cube.position.set(0,reduce?0:Math.sin(t*.55)*.05*(state==='cube'&&!anim?1:0),0);
@@ -846,7 +870,7 @@ const RENDER={
   food:F=>`<div class="sw">${HERO(F)}
     ${F.items.map((it,i)=>`<article class="fd" id="c${i}"><div class="fd-hd rv"><span class="fd-n">${String(i+1).padStart(2,'0')}</span><div><h2>${esc(it.name)}</h2><p class="ln">${it.line}</p></div><p class="tx">${it.x}</p></div><div class="pj-im rv">${rows(it)}</div></article>`).join('')}${MORE}</div>`,
   nightlife:F=>`<div class="strobe" aria-hidden="true"></div><div class="sw">${HERO(F)}${F.items.map(it=>it.wo?WOR():PJ(it)).join('')}${MORE}</div>`,
-  photography:F=>`<div class="orb" id="orb"><div class="orb-g"></div><canvas tabindex="0" aria-label="${LANG==='es'?'Órbita de fotos. Deslice el anillo para llevar una foto al centro.':'Photo orbit. Slide the ring to bring a photo to the middle.'}"></canvas><div class="orb-v"></div><div class="orb-h">Slide the ring. Tap a photo.</div><div class="orb-n"></div></div>`,
+  photography:F=>`<div class="orb" id="orb"><div class="orb-g"></div><canvas tabindex="0" aria-label="${LANG==='es'?'Órbita de fotos. Deslice el anillo para llevar una foto al centro.':'Photo orbit. Slide the ring to bring a photo to the middle.'}"></canvas><div class="orb-v"></div><div class="orb-h">Slide the ring. Tap a photo.</div><button class="orb-t" id="orbt" aria-label="Albums"><span class="otx"></span><span class="oc" id="orbac"></span></button></div>`,
   services:F=>`<div class="sw">${HERO(F)}
     <ol class="svc">${F.items.map(it=>`<li><div class="s1"><h2>${esc(it.name)}</h2><p class="ln">${it.line}</p></div><p class="tx">${it.x}</p><div class="s3"><span class="pr">${it.price}</span><a class="btn ${it.price==='Free'?'primary':'ghost'} sm" href="${it.cta[1]}" target="_blank" rel="noopener">${it.cta[0]} ${AR}</a></div></li>`).join('')}</ol></div>`,
   contact:F=>`<div class="sw ct"><h1>Tell me about your business.</h1>
@@ -857,13 +881,13 @@ const RENDER={
 /* ---------------- Photography orbit ---------------- */
 const ORB_SET=n=>n<=9?'Powder':'Floodlights';
 function initOrbit(stage){
-  const cvs=stage.querySelector('canvas'), hint=stage.querySelector('.orb-h'), numEl=stage.querySelector('.orb-n'), S=$('#sec');
+  const cvs=stage.querySelector('canvas'), hint=stage.querySelector('.orb-h'), ttl=stage.querySelector('.otx'), S=$('#sec');
   const N=12, STEP=Math.PI*2/N, AR=1200/1629;
   let R; try{ R=new THREE.WebGLRenderer({canvas:cvs,antialias:true,alpha:true}); }catch(e){ return; }
   R.setPixelRatio(Math.min(LITE?1.5:2,devicePixelRatio||1)); R.setClearColor(0x060708,0);
   const sc=new THREE.Scene(), cam=new THREE.PerspectiveCamera(7,1,5,400);
   // the sun is a big photo in the middle; the ring has a tooth for each photo, and the one at its front slot is the one in the sun
-  const SH=3.4, CH=1.05, EL=.38; let RR=4.5, OY=-1.4;
+  let SH=3.4, CH=1.05; const EL=.38; let RR=4.5, OY=-1.4;
   const geo=new THREE.PlaneGeometry(AR,1), loader=new THREE.TextureLoader(), P=[], full={};
   const tex=(f,cb)=>{ const t=loader.load(f,cb); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t; };
   const nm=i=>String(i+1).padStart(2,'0');
@@ -881,15 +905,16 @@ function initOrbit(stage){
     else { sun.material.map=full[i]; sun.material.needsUpdate=true; } };
   function place(){
     const front=((Math.round(-ang/STEP)%N)+N)%N;
-    if(front!==sIdx){ const first=sIdx<0; sIdx=front; setSun(front); numEl.innerHTML=`<b>${nm(front)}</b> / ${N}`; if(!first) click(); }
+    if(front!==sIdx){ const first=sIdx<0; sIdx=front; setSun(front); { const al=ORB_SET(front+1); if(ttl.dataset.a!==al){ ttl.dataset.a=al; ttl.textContent=(LANG==='es'&&ES[al])||al; } } if(!first) click(); }
     sun.material.opacity=P[front].ready?1:0;
+    { const hm=P[ORB_SET(front+1)==='Powder'?0:9].mesh.material.map; if(hm.image&&AC.hero!==hm) setAlbumHero(hm); }
     for(let i=0;i<N;i++){ const p=P[i], t=wrap(ang+i*STEP), ct=Math.cos(t);
       p.mesh.position.set(RR*Math.sin(t),OY,RR*ct); p.mesh.scale.set(CH,CH,1);
       p.mesh.material.color.setScalar(.4+.6*(ct+1)/2); p.mesh.quaternion.copy(cam.quaternion); p.mesh.material.opacity=p.ready?1:0; }
   }
   function fit(){
     const W=stage.clientWidth||innerWidth, H=stage.clientHeight||innerHeight; if(!W||!H) return;
-    const narrow=W/H<.8; RR=narrow?3.5:4.5; OY=narrow?-1.5:-1.4;
+    const narrow=W/H<.8; if(narrow){ SH=3.8; CH=.72; RR=2.1; OY=(-(SH/2+CH/2+.1)+RR*Math.sin(EL))/Math.cos(EL); } else { SH=3.4; CH=1.05; RR=4.5; OY=-1.4; } sun.scale.set(SH,SH,1);
     R.setSize(W,H,false); cam.aspect=W/H;
     const look=new THREE.Vector3(0,-.3,0); cam.position.set(0,60*Math.sin(EL),60*Math.cos(EL)); cam.lookAt(look); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const pts=[]; const card=(x,y,z,h)=>{ const w=h*AR/2; h/=2; [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(c=>pts.push(new THREE.Vector3(x,y,z).add(new THREE.Vector3(c[0]*w,c[1]*h,0).applyQuaternion(cam.quaternion)))); };
@@ -941,6 +966,19 @@ function bindMini(b){
   b.addEventListener('pointerenter',e=>{ if(e.pointerType==='mouse') miniHover=1; }); b.addEventListener('pointerleave',()=>{ miniHover=0; });
   b.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); leave(); } });
 }
+function setAlbumHero(map){
+  if(!acInlay||!map||AC.hero===map) return; AC.hero=map; if(AC.tex) AC.tex.dispose();
+  const t=map.clone(); t.colorSpace=THREE.SRGBColorSpace; const a=map.image&&map.image.width?map.image.height/map.image.width:1.358, k=Math.min(1,1/a);
+  t.repeat.set(1,k); t.offset.set(0,(1-k)/2); t.needsUpdate=true; AC.tex=t; acInlay.material.map=t; acInlay.material.needsUpdate=true; acInlay.visible=true;
+}
+function bindAlbumCube(b){
+  let d=null;
+  b.addEventListener('pointerdown',e=>{ if(e.button>0) return; d={lx:e.clientX,ly:e.clientY,lt:performance.now(),moved:0}; AC.drag=true; AC.vx=AC.vy=0; try{ b.setPointerCapture(e.pointerId); }catch(_){} b.classList.add('grab'); });
+  b.addEventListener('pointermove',e=>{ if(!d) return; const now=performance.now(), dt=Math.max(8,now-d.lt), dx=e.clientX-d.lx, dy=e.clientY-d.ly; d.lx=e.clientX; d.ly=e.clientY; d.lt=now; d.moved+=Math.hypot(dx,dy);
+    const k=.011; _q.setFromAxisAngle(YA,dx*k); AC.q.premultiply(_q); _q.setFromAxisAngle(XA,dy*k); AC.q.premultiply(_q); AC.vx=dx*k/dt*16.7; AC.vy=dy*k/dt*16.7; });
+  const up=e=>{ if(!d) return; const m=d.moved, lt=d.lt; d=null; AC.drag=false; b.classList.remove('grab'); if(performance.now()-lt>90) AC.vx=AC.vy=0; if(m<6&&e.type==='pointerup'){ AC.vx=AC.vy=0; /* the album picker opens from here */ } };
+  b.addEventListener('pointerup',up); b.addEventListener('pointercancel',up);
+}
 function showSection(){
   const F=current, S=$('#sec');
   S.dataset.s=F.id; S.innerHTML=head(F)+RENDER[F.id](F); S.scrollTop=0;
@@ -952,7 +990,7 @@ function showSection(){
   S.querySelectorAll('video').forEach(v=>vo.observe(v));
   if(!reduce){ const ro=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); ro.unobserve(e.target); } }),{root:S,rootMargin:'0px 0px -8% 0px'});
     S.querySelectorAll('.rv').forEach(x=>ro.observe(x)); } else S.querySelectorAll('.rv').forEach(x=>x.classList.add('in'));
-  if(F.id==='photography'){ const o=S.querySelector('#orb'); o&&initOrbit(o); }
+  if(F.id==='photography'){ const o=S.querySelector('#orb'); if(o){ AC.q.identity(); AC.vx=AC.vy=0; bindAlbumCube(S.querySelector('#orbt')); initOrbit(o); } }
   trDOM(S); S.querySelectorAll('.bk-l button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.l===LANG));
   S.classList.add('on'); chord();
 }
