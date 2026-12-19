@@ -507,22 +507,15 @@ body.section .lang,body.travel .lang,body.leaving .lang{opacity:0;pointer-events
   .hs-icons{padding:40px 20px 0}
   .hs-cta{padding:60px 20px}
 }
-/* Hospitality landing: two chrome orbs side by side, the name under each. Click one to enter */
+/* Hospitality landing: two chrome spheres, rendered in 3D with the cube's chrome and studio light. Click one to enter */
 .hs-orbs{height:calc(100dvh - 57px);min-height:480px;display:flex;align-items:center;justify-content:center;gap:clamp(48px,9vw,150px);background:#060708}
 .hs-o{display:flex;flex-direction:column;align-items:center;gap:30px;padding:12px;margin:0;background:none;border:0;color:var(--tx);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.hs-ball{display:block;width:clamp(150px,22vw,300px);aspect-ratio:1;border-radius:50%;
-  background:
-    radial-gradient(circle at 34% 28%,rgba(255,255,255,.95) 0,rgba(255,255,255,0) 16%),
-    radial-gradient(circle at 62% 74%,rgba(255,255,255,.18) 0,rgba(255,255,255,0) 22%),
-    conic-gradient(from 210deg,#1c1e21,#8a9097 18%,#f3f5f7 30%,#5a6066 44%,#17191c 58%,#9aa1a8 72%,#33373c 86%,#1c1e21);
-  box-shadow:inset -22px -26px 44px rgba(0,0,0,.65),inset 16px 18px 34px rgba(255,255,255,.08),0 46px 80px -34px #000;
-  transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
-.hs-o:hover .hs-ball,.hs-o:focus-visible .hs-ball{transform:scale(1.04);box-shadow:inset -22px -26px 44px rgba(0,0,0,.65),inset 16px 18px 34px rgba(255,255,255,.12),0 56px 90px -34px #000}
+.hs-ball{position:relative;display:block;width:clamp(150px,22vw,300px);aspect-ratio:1}
+.hs-cv{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .hs-o:focus-visible{outline:1px solid var(--mu);outline-offset:10px}
 .hs-nm{font-family:var(--mono);font-size:clamp(13px,1.3vw,16px);letter-spacing:.06em;color:var(--mu);transition:color .3s}
 .hs-o:hover .hs-nm,.hs-o:focus-visible .hs-nm{color:var(--tx)}
 @media (max-width:760px){.hs-orbs{gap:28px}.hs-ball{width:min(38vw,160px)}.hs-o{gap:22px}}
-@media (prefers-reduced-motion:reduce){.hs-ball{transition:none}}
 </style>
 
 <script type="importmap">
@@ -696,7 +689,7 @@ const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
 
 function b64ToBuf(uri){ const b=atob(uri.slice(uri.indexOf(',')+1)); const u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u.buffer; }
 
-function studioEnv(){
+function studioEnv(R=renderer){
   // the studio photo, pushed to more contrast, plus two long strip lights for crisp streaks
   const s=new THREE.Scene();
   const data=new EXRLoader().parse(b64ToBuf(studioEXR));
@@ -712,7 +705,7 @@ function studioEnv(){
   const strip=(w,h,pos,i)=>{ const m=new THREE.MeshBasicMaterial({side:THREE.DoubleSide}); m.color.setScalar(i); const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m); p.position.set(...pos); p.lookAt(0,0,0); s.add(p); };
   strip(.5,16,[-9,0,6],5); strip(18,.4,[0,9,-4],4); strip(.25,12,[8,-1,-6],6);
   strip(16,10,[0,12,3],1.3); strip(7,14,[-12,1,-3],.9); strip(6,12,[11,2,4],1.1); strip(10,6,[2,1,13],.55); strip(9,9,[-3,-2,-13],.7);
-  const pm=new THREE.PMREMGenerator(renderer); const rt=pm.fromScene(s,.01); pm.dispose(); tex.dispose(); return rt.texture;
+  const pm=new THREE.PMREMGenerator(R); const rt=pm.fromScene(s,.01); pm.dispose(); tex.dispose(); return rt.texture;
 }
 
 // phones and small screens: lighter pixel density, no glow pass, and the resolution steps down if frames run slow
@@ -1011,7 +1004,37 @@ const HS={
     ${hsRail([['la-reserva-day-en-1.webp','Organic post'],['la-reserva-day-en-2.webp','Organic post'],['la-reserva-day-en-3.webp','Organic post'],['la-reserva-day-en-4.webp','Organic post'],['day-05-ben.png','Organic post']],'sq')}
     ${hsCta}`
 };
-function hsShow(id){ const S=$('#sec'), F=current; hsCur=id;
+/* Hospitality orbs: each side is a chrome sphere lit by the cube's studio. Hover brings it forward and moves the light across it */
+let orbStop=null;
+function orbsInit(root){
+  const cells=[...root.querySelectorAll('.hs-ball')]; if(!cells.length) return;
+  const geo=new THREE.SphereGeometry(1,96,64), made=[], ro=new ResizeObserver(()=>made.forEach(o=>o.fit()));
+  let raf=0, dead=false;
+  cells.forEach((cell,i)=>{
+    const cv=document.createElement('canvas'); cv.className='hs-cv'; cell.appendChild(cv);
+    let R; try{ R=new THREE.WebGLRenderer({canvas:cv,antialias:!LITE,alpha:true,powerPreference:'high-performance'}); }catch(e){ cv.remove(); return; }
+    R.setPixelRatio(PR); R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1;
+    const sc=new THREE.Scene(); sc.environment=studioEnv(R);
+    const cam=new THREE.PerspectiveCamera(28,1,.05,100);
+    const chrome=new THREE.MeshPhysicalMaterial({color:0xe3e6e9,metalness:1,roughness:.035,clearcoat:1,clearcoatRoughness:.02,iridescence:.22,iridescenceIOR:1.45,iridescenceThicknessRange:[220,520],envMapIntensity:1.25});
+    const m=new THREE.Mesh(geo,chrome); sc.add(m);
+    const o={cell,R,sc,cam,m,hov:0,hovT:0,ph:i*2.1,fit(){ const W=cell.clientWidth||1,H=cell.clientHeight||1; R.setSize(W,H,false); cam.aspect=W/H; cam.updateProjectionMatrix(); }};
+    const btn=cell.closest('.hs-o');
+    btn.addEventListener('pointerenter',()=>{ o.hovT=1; }); btn.addEventListener('pointerleave',()=>{ o.hovT=0; });
+    btn.addEventListener('focus',()=>{ o.hovT=1; }); btn.addEventListener('blur',()=>{ o.hovT=0; });
+    ro.observe(cell); o.fit(); made.push(o);
+  });
+  if(!made.length) return;
+  const draw=t=>made.forEach(o=>{ o.hov+=(o.hovT-o.hov)*.12; o.m.scale.setScalar(1+.05*o.hov);
+    o.cam.position.set(Math.sin(t*.3+o.ph)*.9, Math.sin(t*.2+o.ph)*.4, 5.2); o.cam.lookAt(0,0,0); o.R.render(o.sc,o.cam); });
+  const stop=()=>{ dead=true; cancelAnimationFrame(raf); ro.disconnect(); made.forEach(o=>o.R.dispose()); geo.dispose(); if(orbStop===stop) orbStop=null; };
+  orbStop=stop;
+  const t0=performance.now();
+  if(reduce){ draw(0); return; }
+  const loop=now=>{ if(dead) return; if(!made[0].cell.isConnected){ stop(); return; } draw((now-t0)/1000); raf=requestAnimationFrame(loop); };
+  raf=requestAnimationFrame(loop);
+}
+function hsShow(id){ const S=$('#sec'), F=current; hsCur=id; if(orbStop) orbStop();
   const H=id==='hub'?F:{name:id==='ahau'?'Ahau Collection':'La Reserva'};
   S.innerHTML=head(H)+HS[id](); S.scrollTop=0; bindSection(S); }
 
@@ -1231,7 +1254,7 @@ function initHosp(root){
 
 /* everything a page inside #sec needs: header buttons, lightbox, hospitality pages, reveal, video, language */
 function bindSection(S){
-  $('#shome').onclick=leave; bindMini($('#hb'));
+  $('#shome').onclick=leave; bindMini($('#hb')); orbsInit(S);
   S.querySelectorAll('.fg img,.pano img,.hs-im').forEach(im=>im.addEventListener('click',()=>openDetail(im)));
   S.querySelectorAll('.roles a').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); const t=S.querySelector(a.getAttribute('href')); t&&S.scrollTo({top:t.offsetTop-56,behavior:reduce?'auto':'smooth'}); }));
   S.querySelectorAll('[data-hs]').forEach(b=>b.addEventListener('click',()=>hsShow(b.dataset.hs)));
