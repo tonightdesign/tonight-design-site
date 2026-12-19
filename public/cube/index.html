@@ -979,8 +979,8 @@ const hsBack=`<div class="hs-back-row"><button type="button" class="hs-back" dat
 const hsCta=`<section class="hs-cta"><div><h3>Start with a free review.</h3><p>I go through your ads, website and social as a new customer would. Back in 24 hours.</p></div><a class="hs-btn" href="https://tonight.design/brief/review" target="_blank" rel="noopener">Get my free review</a></section>`;
 const HS={
   hub:()=>`<div class="hs-orbs">
-    <button type="button" class="hs-o" data-hs="ahau" aria-label="Ahau Collection"><span class="hs-ball" aria-hidden="true"></span></button>
-    <button type="button" class="hs-o" data-hs="lr" aria-label="La Reserva"><span class="hs-ball" aria-hidden="true"></span></button>
+    <button type="button" class="hs-o" data-hs="ahau" aria-label="Ahau Collection"><span class="hs-ball" aria-hidden="true"></span><span class="hs-nm">Ahau Collection</span></button>
+    <button type="button" class="hs-o" data-hs="lr" aria-label="La Reserva"><span class="hs-ball" aria-hidden="true"></span><span class="hs-nm">La Reserva</span></button>
   </div>`,
   ahau:()=>`${hsBack}
     <section class="hs-blk hs-hero"><span class="hs-lab">Brand</span>${hsImg('ahau-brand.webp','The Ahau Collection hotels and logo system','hs-brand')}</section>
@@ -1065,7 +1065,7 @@ function orbsInit(root){
     btn.addEventListener('pointerup',up); btn.addEventListener('pointercancel',up);
     // a drag must not open the page; a tap does
     // a tap pulls the orb in (grows, distorts), then opens its page; a drag only turns it
-    btn.addEventListener('click',e=>{ e.preventDefault(); e.stopImmediatePropagation(); if(o.moved>6||o.absorbing) return; o.absorbing=true; o.absorb=.0001; setTimeout(()=>hsShow(btn.dataset.hs), reduce?0:1100); },false);
+    btn.addEventListener('click',e=>{ e.preventDefault(); e.stopImmediatePropagation(); if(o.moved>6||o.absorbing) return; o.absorbing=true; o.absorb=.0001; hsEnter(btn,btn.dataset.hs); },false);
     ro.observe(cell); o.fit(); made.push(o);
   });
   if(!made.length) return;
@@ -1086,6 +1086,22 @@ function orbsInit(root){
   raf=requestAnimationFrame(loop);
 }
 
+// tap-to-enter: the other orb fades, the chosen orb grows toward the centre until it covers the screen, then the page fades in
+function hsEnter(btn,id){
+  if(reduce){ hsShow(id); return; }
+  const ball=btn.querySelector('.hs-ball'), r=ball.getBoundingClientRect(), W=innerWidth, H=innerHeight;
+  const dx=W/2-(r.left+r.width/2), dy=H/2-(r.top+r.height/2), k=Math.hypot(W,H)/r.width*1.06;
+  const other=[...document.querySelectorAll('.hs-o')].find(b=>b!==btn);
+  if(other) other.animate([{opacity:1},{opacity:0}],{duration:650,easing:'ease-out',fill:'forwards'});
+  const nm=btn.querySelector('.hs-nm'); if(nm) nm.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'});
+  btn.style.position='relative'; btn.style.zIndex=5;
+  btn.animate([{transform:'translate(0px,0px) scale(1)'},{transform:`translate(${dx}px,${dy}px) scale(${k})`}],{duration:1150,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'});
+  const veil=document.createElement('div');
+  veil.style.cssText='position:fixed;inset:0;background:#060708;opacity:0;z-index:50;pointer-events:none;transition:opacity .45s ease';
+  document.body.appendChild(veil);
+  setTimeout(()=>{ veil.style.opacity=1; },800);
+  setTimeout(()=>{ hsShow(id); requestAnimationFrame(()=>{ veil.style.opacity=0; setTimeout(()=>veil.remove(),500); }); },1250);
+}
 function hsShow(id){ const S=$('#sec'), F=current; hsCur=id; if(orbStop) orbStop();
   const H=id==='hub'?F:{name:id==='ahau'?'Ahau Collection':'La Reserva'};
   S.innerHTML=head(H)+HS[id](); S.scrollTop=0; bindSection(S); }
