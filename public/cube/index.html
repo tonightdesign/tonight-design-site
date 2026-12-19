@@ -514,6 +514,8 @@ body.section .lang,body.travel .lang,body.leaving .lang{opacity:0;pointer-events
   .hs-rail video{height:min(68vh,560px)}
   .hs-rail.mf img,.hs-rail.mf video{height:auto;max-width:82vw;max-height:68vh}
 }
+.sec[data-hs="ahau"] .hs-h{font-size:clamp(32px,3.6vw,46px)}
+@media (max-width:760px){.sec[data-hs="ahau"] .hs-h{font-size:clamp(24px,7vw,32px)}}
 /* Hospitality landing: two chrome spheres, rendered in 3D with the cube's chrome and studio light. Click one to enter */
 .hs-orbs{height:calc(100dvh - 57px);min-height:480px;display:flex;align-items:center;justify-content:center;gap:clamp(48px,9vw,150px);background:#060708}
 .hs-o{display:flex;flex-direction:column;align-items:center;gap:30px;padding:12px;margin:0;background:none;border:0;color:var(--tx);font:inherit;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -1133,7 +1135,7 @@ function hsEnter(btn,id,o){
 }
 function hsShow(id){ const S=$('#sec'), F=current; hsCur=id; if(orbStop) orbStop();
   const H=id==='hub'?F:{name:id==='ahau'?'Ahau Collection':'La Reserva'};
-  S.innerHTML=head(H)+HS[id](); S.scrollTop=0; bindSection(S); }
+  S.innerHTML=head(H)+HS[id](); S.dataset.hs=id; S.scrollTop=0; bindSection(S); }
 
 const RENDER={
   hospitality:()=>HS.hub(),
