@@ -496,6 +496,8 @@ body.section .lang,body.travel .lang,body.leaving .lang{opacity:0;pointer-events
 .hs-cta p{max-width:46ch;margin:14px 0 0;font-size:17px;line-height:1.5;color:var(--mu)}
 .hs-btn{display:inline-block;padding:14px 22px;border:1px solid var(--tx);font-family:var(--mono);font-size:14px;color:var(--tx);text-decoration:none;white-space:nowrap}
 .hs-btn:hover{background:var(--tx);color:#060708}
+.hs-subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:clamp(44px,6vw,80px) clamp(24px,4vw,64px);align-items:center;justify-items:center;margin-top:56px}
+.hs-subs img{display:block;width:100%;max-width:300px;height:auto}
 @media (max-width:760px){
   .hs-split{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
   .hs-split::after{display:none}
@@ -989,7 +991,7 @@ const HS={
     <button type="button" class="hs-o" data-hs="lr"><span class="hs-ball" aria-hidden="true"></span><span class="hs-nm">La Reserva</span></button>
   </div>`,
   ahau:()=>`${hsBack}
-    <section class="hs-blk hs-hero"><span class="hs-lab">Brand</span>${hsImg('ahau-brand.webp','The Ahau Collection hotels and logo system','hs-brand')}</section>
+    <section class="hs-blk hs-hero"><span class="hs-lab">Brand</span>${hsImg('ahau-brand.webp','The Ahau Collection hotels and logo system','hs-brand')}</section><section class="hs-blk"><span class="hs-lab">Brand</span><h2 class="hs-h">Also part of Ahau Collection</h2><div class="hs-subs"><img src="/work/subbrand-cinema-pescadores.png" alt="Cinema Pescadores" loading="lazy"><img src="/work/subbrand-dinner-under-the-stars.png" alt="Dinner under the stars" loading="lazy"><img src="/work/subbrand-mexican-mercadito.png" alt="Mexican Mercadito" loading="lazy"><img src="/work/subbrand-mare.png" alt="Máre" loading="lazy"><img src="/work/subbrand-ceremonia.png" alt="Ceremonia" loading="lazy"></div></section>
     <section class="hs-blk"><h2 class="hs-h">Christmas dinner at Kapok</h2><p class="hs-p">The Kapok Christmas dinner, as the menu, post and story.</p><a class="hs-link" href="https://menu.ahaucollection.com/" target="_blank" rel="noopener">Kapok digital menu</a></section>
     ${hsRail([['x-flyer.jpg','Kapok Christmas dinner'],['x-menu-post.jpg','Kapok Christmas menu'],['x-post.jpg','Kapok Christmas post']])}
     <section class="hs-blk"><h2 class="hs-h">Tulum's Winter Season</h2><p class="hs-p">Flyers for the parties in Tulum, one set per event.</p></section>
