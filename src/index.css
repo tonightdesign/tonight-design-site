@@ -1,3 +1,4 @@
+@import './whiteout-shared.css';
 /* Layout: the guest's brain. One night ground with film grain; the brain is the map of the page, four marked areas each pointing to the service that answers it. Below it, the three brands in their own colours, then a black footer that asks one question. Mono for titles and labels, grotesk for reading, square corners. Deliberately single-theme (Night). */
 :root{
   --ground:#1a1a1a; --ground-2:#1f2222; --card:#202323; --ink:#ffffff; --muted:#b9c1c1; --dim:#8b9595;
@@ -321,15 +322,6 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:rg
 .vol.empty .vol-nm>span[translate]{color:var(--dim)}
 .vol-tx{font-size:13px;line-height:1.45;color:var(--muted)}
 .wp-live{margin:0}
-
-/* Whiteout Sessions: fonts and the spinning sphere, shared by the home banner and the event site */
-@font-face{font-family:"WO Grotesk";src:url("/fonts/space-grotesk.woff2") format("woff2");font-weight:300 700;font-display:swap}
-@font-face{font-family:"WO Mono";src:url("/fonts/space-mono.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"WO Mono";src:url("/fonts/space-mono-bold.woff2") format("woff2");font-weight:700;font-display:swap}
-.wo-orb{position:relative;aspect-ratio:1}
-.wo-orb canvas,.wo-rider{position:absolute}
-.wo-orb canvas{inset:0;width:100%;height:100%}
-.wo-rider{left:50.7%;top:36.8%;width:39.8%;height:50.2%;user-select:none;-webkit-user-drag:none}
 
 /* Home banner for Whiteout Sessions: the spinning sphere on black, the same size as the other covers */
 .wb{position:relative;container-type:inline-size;display:block;width:100%;aspect-ratio:2160/1100;background:#050505 url("/img/grain.png");overflow:hidden;transition:opacity .2s}
