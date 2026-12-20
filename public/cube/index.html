@@ -288,6 +288,9 @@ body.section #gl,body.leaving #gl{z-index:30;pointer-events:none}
 .row.tilt.one .fg{max-width:min(100%,calc(70vh * var(--r)))}
 
 /* Whiteout Sessions, as its own page inside Nightlife */
+.wo-embed{margin:0 -1px}
+.wo-frame{display:block;width:100%;height:calc(100dvh - 57px);min-height:520px;border:0;background:#000}
+.wo-open{margin:0;padding:16px clamp(20px,4vw,60px)}
 .wo{padding:clamp(56px,10vh,120px) 0;border-bottom:1px solid var(--ru)}
 .wo-head{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:end}
 .wo h2{font-size:clamp(44px,6.4vw,92px);line-height:1.04;margin-top:10px}
@@ -976,19 +979,7 @@ const MORE=`<div class="more"><p>Start with a free review of your ads, website a
 function head(F){ return `<header class="sh"><button class="sb" id="shome">tonight.design</button><span class="sn">${esc(F.name.toLowerCase())}</span>
   <button class="sx" id="hb" aria-label="Back to the cube"><span class="sxl">Back</span></button></header>`; }
 const HERO=F=>`<div class="hero"><h1>${F.name}</h1>${F.intro?`<p class="intro">${F.intro}</p>`:''}</div>`;
-const WOR=()=>{ const o=WO; return `<article class="wo">
-  <div class="wo-head rv"><div><span class="lab">${o.tag}</span><h2>${o.name}</h2><p class="wo-line">${o.line}</p><p class="wo-intro">${o.intro}</p></div>
-    <dl class="wo-facts">${o.facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
-  <ol class="wo-story rv">${o.story.map(([k,v])=>`<li><h3>${k}</h3><p>${v}</p></li>`).join('')}</ol>
-  <section class="wo-sec rv"><div class="wo-sec-hd"><h3>The volumes</h3><p>One story per night. The light forms move on the beat of the track each one is scored to.</p></div>
-    <ol class="vols">${o.vols.map(([n,nm,note,v])=>v?`<li class="vol"><video src="/work/${v}.mp4" poster="/work/${v}-poster.webp" width="720" height="1280" muted loop playsinline preload="none" aria-label="${nm}, animated story"></video><span class="vol-nm"><span class="vol-n">Vol ${n}</span> ${nm}</span><span class="vol-tx">${note}</span></li>`
-      :`<li class="vol empty"><div class="vol-media" aria-hidden="true"><span>${n}</span></div><span class="vol-nm"><span class="vol-n">Vol ${n}</span> <span class="dim">Coming soon</span></span></li>`).join('')}</ol></section>
-  <section class="wo-sec rv"><div class="wo-sec-hd"><h3>From the photo</h3><p>Every volume starts with one of my night or powder shots. The rider is cut out so the light can pass behind and in front of him.</p></div>
-    <div class="row wo-four">${o.photo.map(x=>fig(x)).join('')}</div></section>
-  <section class="wo-sec rv"><div class="wo-sec-hd"><h3>The event site</h3><p>The identity carried onto the web: the sphere turns in the header, then the volumes, the lineup and the tickets.</p></div>
-    <figure class="site dark"><div class="bar"><i></i><i></i><i></i><span>tonight.design/whiteout</span></div><div class="scr" tabindex="0" aria-label="Scroll the Whiteout Sessions event page"><img src="/work/whiteout-site-full-v2.webp" width="1200" height="2882" alt="The Whiteout Sessions event page" loading="lazy" decoding="async"></div></figure>
-    <p><a class="btn ghost" href="https://tonight.design/whiteout" target="_blank" rel="noopener">Open the event site ${AR}</a></p></section>
-</article>`; };
+const WOR=()=>`<div class="wo-embed"><iframe class="wo-frame" src="/whiteout" title="Whiteout Sessions event site" loading="lazy" allow="fullscreen"></iframe><p class="wo-open"><a class="btn ghost" href="https://tonight.design/whiteout" target="_blank" rel="noopener">Open the event site ${AR}</a></p></div>`;
 const PJ=it=>`<article class="pj"><div class="pj-hd"><span class="lab">${it.tag}</span><h2>${esc(it.name)}</h2><p class="ln">${it.line}</p><p class="tx">${it.x}</p></div><div class="pj-im">${rows(it)}</div></article>`;
 
 /* Hospitality: a landing with Ahau Collection on the left and La Reserva on the right. Each opens its own page inside this section. */
