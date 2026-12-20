@@ -26,10 +26,11 @@ const TICKETS = [
   { name: { en: 'Season', es: 'Temporada' }, text: { en: 'All five volumes, January to March.', es: 'Los cinco volúmenes, de enero a marzo.' } },
 ]
 
-export default function Whiteout() {
+export default function Whiteout({ embedded = false } = {}) {
   const t = useT()
 
   useEffect(() => {
+    if (embedded) return undefined
     window.scrollTo(0, 0)
     const before = document.title
     document.title = 'Whiteout Sessions · a concept by tonight.design'

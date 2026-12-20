@@ -1,0 +1,32 @@
+import { createRoot } from 'react-dom/client'
+import { MemoryRouter } from 'react-router-dom'
+import { LangProvider } from './lang.jsx'
+import Whiteout from './pages/Whiteout.jsx'
+import whiteoutCss from './whiteout.css?inline'
+
+/*
+  Mounts the Whiteout Sessions page inside any element with class "wo-host" on the cube page.
+  The page renders in a shadow root, so its styles and the cube's styles do not touch each other.
+*/
+function mountWhiteout(host) {
+  if (!host || host.dataset.woMounted) return
+  host.dataset.woMounted = '1'
+  const root = host.attachShadow({ mode: 'open' })
+  const style = document.createElement('style')
+  style.textContent = ':host{display:block;--sans:system-ui,-apple-system,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}\n'
+    + '.skip{position:absolute;left:-999px;top:8px;z-index:100;background:#fff;color:#000;padding:8px 12px;font-family:var(--mono);font-size:13px}.skip:focus{left:16px}\n'
+    + '.lang button{background:none;border:0;color:#9a9a9a;font-family:var(--mono);font-size:13px;padding:6px 8px;cursor:pointer;min-height:42px;min-width:36px}\n'
+    + '.lang button[aria-pressed="true"]{color:#fff;text-decoration:underline;text-underline-offset:6px}\n'
+    + whiteoutCss
+  const mount = document.createElement('div')
+  root.append(style, mount)
+  createRoot(mount).render(
+    <LangProvider>
+      <MemoryRouter>
+        <Whiteout embedded />
+      </MemoryRouter>
+    </LangProvider>
+  )
+}
+
+window.mountWhiteout = mountWhiteout
