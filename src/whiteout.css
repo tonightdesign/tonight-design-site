@@ -22,7 +22,7 @@
 .wo-hero{display:flex;flex-direction:column;padding:8px var(--wo-pad) 56px}
 .wo-hero .wo-orb{width:min(100%,72svh,760px);margin:0 auto}
 /* Fits the line to the full width: 9.25 is the title's width in ems at this tracking */
-.wo-hero h1{margin:8px 0 0 -.012em;font-family:"WO Grotesk",var(--sans);font-weight:700;font-size:calc((100vw - 2 * var(--wo-pad)) / 9.25);line-height:.86;letter-spacing:-.03em;white-space:nowrap}
+.wo-hero h1{margin:8px 0 0 -.012em;font-family:"WO Grotesk",var(--sans);font-weight:700;font-size:calc((min(100vw,100cqw) - 2 * var(--wo-pad)) / 9.25);line-height:.86;letter-spacing:-.03em;white-space:nowrap}
 .wo-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 20px;margin-top:22px;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
 .wo-meta p{margin:0}
 @media (min-width:900px){.wo-meta{grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:center}}
