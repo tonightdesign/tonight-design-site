@@ -13,7 +13,7 @@ function mountWhiteout(host) {
   host.dataset.woMounted = '1'
   const root = host.attachShadow({ mode: 'open' })
   const style = document.createElement('style')
-  style.textContent = ':host{display:block;--sans:system-ui,-apple-system,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}\n'
+  style.textContent = ':host{display:block;container-type:inline-size;--sans:system-ui,-apple-system,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}\n'
     + '.skip{position:absolute;left:-999px;top:8px;z-index:100;background:#fff;color:#000;padding:8px 12px;font-family:var(--mono);font-size:13px}.skip:focus{left:16px}\n'
     + '.lang button{background:none;border:0;color:#9a9a9a;font-family:var(--mono);font-size:13px;padding:6px 8px;cursor:pointer;min-height:42px;min-width:36px}\n'
     + '.lang button[aria-pressed="true"]{color:#fff;text-decoration:underline;text-underline-offset:6px}\n'
