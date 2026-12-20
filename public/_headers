@@ -9,3 +9,6 @@
 
 /ads/*
   Cache-Control: no-cache
+
+/wo/*
+  Cache-Control: no-cache

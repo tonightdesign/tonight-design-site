@@ -1367,7 +1367,7 @@ function initHosp(root){
 /* everything a page inside #sec needs: header buttons, lightbox, hospitality pages, reveal, video, language */
 function loadWO(cb){
   if(window.mountWhiteout) return cb();
-  if(!window.__woLoading){ window.__woLoading=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.type='module'; sc.src='/wo/whiteout-embed.js'; sc.onload=res; sc.onerror=rej; document.head.appendChild(sc); }); }
+  if(!window.__woLoading){ window.__woLoading=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.type='module'; sc.src='/wo/whiteout-embed.js?v=3'; sc.onload=res; sc.onerror=rej; document.head.appendChild(sc); }); }
   window.__woLoading.then(()=>window.mountWhiteout&&cb()).catch(()=>{});
 }
 function bindSection(S){
