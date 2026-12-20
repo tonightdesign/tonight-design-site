@@ -531,7 +531,7 @@ body.section .lang,body.travel .lang,body.leaving .lang{opacity:0;pointer-events
 .hs-ball{position:relative;display:block;width:clamp(150px,22vw,300px);aspect-ratio:1}
 .hs-logos,.hs-brands{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:clamp(30px,4.2vw,68px) clamp(40px,6vw,104px);padding:clamp(48px,8vw,120px) 16px}
 .hs-brands{padding:clamp(40px,6vw,88px) 16px 0}
-.hs-logos img,.hs-brands img{height:calc(var(--k,1) * clamp(54px,6.6vw,106px));width:auto;max-width:none;display:block;opacity:.94}
+.hs-logos img,.hs-brands img{height:calc(var(--k,1) * clamp(54px,6.6vw,106px));width:auto;max-width:none;display:block;opacity:.94;transform:translateY(calc(var(--dy,0) * 100%))}
 @media (max-width:760px){
   .hs-logos,.hs-brands{display:grid;grid-template-columns:1fr 1fr;justify-items:center;align-items:center;gap:36px 16px;padding:48px 22px;align-items:end}
   .hs-brands{padding:36px 22px 0}
@@ -618,12 +618,8 @@ const FACES=[
       rows:[['tilt',['kinkakaw-menu-front','Front'],['kinkakaw-menu-back','Back']],[['kinkakaw-branding','Brand sheet']]]},
     {name:'Mr. Shmokey', line:'Burger restaurant, Tulum', x:'Food photography and branded menus. My first project after university.',
       rows:[[['cover-shmokey-900','']],[['shmokey-burger-1',''],['shmokey-burger-2','']],[['shmokey-storefront-900','Storefront light box and menus'],['shmokey-logo-board-900','Pattern banner']]]}]},
-  {id:'nightlife', name:'Nightlife', intro:'Flyers for nights in Tulum, a press kit for a DJ, and a night series of my own.', items:[
-    {wo:1},
-    {name:'Ahau New Year', line:'Hotel group, Tulum', tag:'Story', x:"Animated story for New Year's Eve.",
-      rows:[[['ahau-nye-story-poster','','ahau-nye-story']]]},
-    {name:'Carmel', line:'DJ and producer, France', tag:'Press kit', x:'Press kit.',
-      rows:[[['carmel-11','']]]}]},
+  {id:'nightlife', name:'Nightlife', intro:'Whiteout Sessions, a night series of my own.', items:[
+    {wo:1}]},
   {id:'photography', name:'Photography', intro:'Powder days and floodlit nights, shot by me.', items:[
     {pano:'s01-pano-clouds'},
     {name:'Powder', rows:[S01([1,2,3]),S01([4,5,6]),S01([7,8,9])]},
@@ -1010,7 +1006,7 @@ const HS={
     <button type="button" class="hs-o" data-hs="lr" aria-label="La Reserva"><span class="hs-ball" aria-hidden="true"></span><span class="hs-nm">La Reserva</span></button>
   </div>`,
   ahau:()=>`${hsBack}
-    <section class="hs-blk"><h2 class="hs-h">Ahau Collection</h2><p class="hs-p">The Ahau Collection brings together four hotels and venues in Tulum, each with its own identity under one name.</p></section><section class="hs-blk hs-hero"><div class="hs-logos"><img src="/work/ahau-logo-white-trim.png" style="--k:1.0" alt="Ahau" loading="lazy"><img src="/work/alaya-white-trim.png" style="--k:1.01" alt="Alaya" loading="lazy"><img src="/work/villa-pescadores-white-trim.png" style="--k:0.62" alt="Villa Pescadores" loading="lazy"><img src="/work/casa-ganesh-white-trim.png" style="--k:0.78" alt="Casa Ganesh" loading="lazy"></div></section><section class="hs-blk"><h2 class="hs-h">Sub-brands</h2><p class="hs-p">The sub-brands of Ahau Collection, from cinema and dining to the Máre beach club.</p></section><div class="hs-brands"><img src="/work/subbrand-white-cinema-pescadores-trim.png" style="--k:0.66" alt="Cinema Pescadores" loading="lazy"><img src="/work/subbrand-white-dinner-under-the-stars-trim.png" style="--k:1.02" alt="Dinner Under the Stars" loading="lazy"><img src="/work/subbrand-white-mexican-mercadito-trim.png" style="--k:0.69" alt="Mexican Mercadito" loading="lazy"><img src="/work/subbrand-white-mare-trim.png" style="--k:0.81" alt="Máre" loading="lazy"></div><section class="hs-blk"><h2 class="hs-h">Ceremonia</h2><p class="hs-p">Institutional branding for events, restaurants and retreats.</p></section><div class="hs-brands"><img src="/work/subbrand-white-ceremonia-trim.png" style="--k:0.56" alt="Ceremonia" loading="lazy"></div>
+    <section class="hs-blk"><h2 class="hs-h">Ahau Collection</h2><p class="hs-p">The Ahau Collection brings together four hotels and venues in Tulum, each with its own identity under one name.</p></section><section class="hs-blk hs-hero"><div class="hs-logos"><img src="/work/ahau-logo-white-trim.png" style="--k:1.0" alt="Ahau" loading="lazy"><img src="/work/alaya-white-trim.png" style="--k:1.01;--dy:0.3565" alt="Alaya" loading="lazy"><img src="/work/villa-pescadores-white-trim.png" style="--k:0.62" alt="Villa Pescadores" loading="lazy"><img src="/work/casa-ganesh-white-trim.png" style="--k:0.78" alt="Casa Ganesh" loading="lazy"></div></section><section class="hs-blk"><h2 class="hs-h">Sub-brands</h2><p class="hs-p">The sub-brands of Ahau Collection, from cinema and dining to the Máre beach club.</p></section><div class="hs-brands"><img src="/work/subbrand-white-cinema-pescadores-trim.png" style="--k:0.66" alt="Cinema Pescadores" loading="lazy"><img src="/work/subbrand-white-dinner-under-the-stars-trim.png" style="--k:1.02" alt="Dinner Under the Stars" loading="lazy"><img src="/work/subbrand-white-mexican-mercadito-trim.png" style="--k:0.69" alt="Mexican Mercadito" loading="lazy"><img src="/work/subbrand-white-mare-trim.png" style="--k:0.81" alt="Máre" loading="lazy"><img src="/work/subbrand-white-ceremonia-trim.png" style="--k:0.56" alt="Ceremonia" loading="lazy"></div>
     <section class="hs-blk"><h2 class="hs-h">Christmas dinner at Kapok</h2><p class="hs-p">The Kapok Christmas dinner, as the menu, post and story.</p><a class="hs-link" href="https://menu.ahaucollection.com/" target="_blank" rel="noopener">Kapok digital menu</a></section>
     ${hsRail([['x-flyer.jpg','Kapok Christmas dinner'],['x-menu-post.jpg','Kapok Christmas menu'],['x-post.jpg','Kapok Christmas post']])}
     <section class="hs-blk"><h2 class="hs-h">Tulum's Winter Season</h2><p class="hs-p">Flyers for the parties in Tulum, one set per event.</p></section>
