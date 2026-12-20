@@ -840,8 +840,8 @@ function bindPointer(c){
     if(drag){
       const now=performance.now(), dt=Math.max(8,now-drag.lt), dx=e.clientX-drag.lx, dy=e.clientY-drag.ly;
       drag.lx=e.clientX; drag.ly=e.clientY; drag.lt=now; drag.moved+=Math.hypot(dx,dy);
-      const k=.0075; spin(dx*k,dy*k);
-      vYaw=dx*k/dt*16.7; vPitch=dy*k/dt*16.7;
+      const k=.0048; spin(dx*k,dy*k);
+      vYaw=Math.max(-.25,Math.min(.25,dx*k/dt*16.7)); vPitch=Math.max(-.25,Math.min(.25,dy*k/dt*16.7));
     } else if(!touch){ const i=pick(e); hoverI=i; c.classList.toggle('hov',i>=0); setPill(i,e); }
   });
   c.addEventListener('pointerup',()=>{
@@ -1272,7 +1272,7 @@ function bindMini(b){
   b.addEventListener('pointerdown',e=>{ if(e.button>0) return; mdrag={lx:e.clientX,ly:e.clientY,lt:performance.now(),moved:0}; mvY=mvP=0; try{ b.setPointerCapture(e.pointerId); }catch(_){} b.classList.add('grab'); });
   b.addEventListener('pointermove',e=>{ if(!mdrag) return; const now=performance.now(), dt=Math.max(8,now-mdrag.lt), dx=e.clientX-mdrag.lx, dy=e.clientY-mdrag.ly;
     mdrag.lx=e.clientX; mdrag.ly=e.clientY; mdrag.lt=now; mdrag.moved+=Math.hypot(dx,dy);
-    if(mdrag.moved>6){ const k=.0075; spin(dx*k,dy*k); mvY=dx*k/dt*16.7; mvP=dy*k/dt*16.7; } });
+    if(mdrag.moved>6){ const k=.0048; spin(dx*k,dy*k); mvY=dx*k/dt*16.7; mvP=dy*k/dt*16.7; } });
   const up=e=>{ if(!mdrag) return; const d=mdrag; mdrag=null; b.classList.remove('grab'); if(performance.now()-d.lt>90){ mvY=mvP=0; }
     if(d.moved<=6&&e.type==='pointerup'){ mvY=mvP=0; leave(); } };
   b.addEventListener('pointerup',up); b.addEventListener('pointercancel',up);
