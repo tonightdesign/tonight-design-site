@@ -510,7 +510,8 @@ body.section .lang,body.travel .lang,body.leaving .lang{opacity:0;pointer-events
   .hs-spread{grid-template-columns:1fr}
   .hs-icons{padding:40px 20px 0}
   .hs-cta{padding:60px 20px}
-  .hs-h{font-size:clamp(30px,9vw,40px);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .hs-p{text-wrap:balance}
+.hs-h{font-size:clamp(30px,9vw,40px);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .hs-sub-h{font-size:clamp(19px,5.6vw,23px)}
   .hs-rail video{height:min(68vh,560px)}
   .hs-rail.mf img,.hs-rail.mf video{height:auto;max-width:82vw;max-height:65vh}
@@ -522,11 +523,11 @@ body.section .lang,body.travel .lang,body.leaving .lang{opacity:0;pointer-events
 .hs-o{display:flex;flex-direction:column;align-items:center;gap:30px;padding:12px;margin:0;background:none;border:0;color:var(--tx);font:inherit;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .hs-o.grab{cursor:grabbing}
 .hs-ball{position:relative;display:block;width:clamp(150px,22vw,300px);aspect-ratio:1}
-.hs-logos,.hs-brands{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(30px,4.2vw,68px) clamp(40px,6vw,104px);padding:clamp(48px,8vw,120px) 16px}
+.hs-logos,.hs-brands{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:clamp(30px,4.2vw,68px) clamp(40px,6vw,104px);padding:clamp(48px,8vw,120px) 16px}
 .hs-brands{padding:clamp(40px,6vw,88px) 16px 0}
 .hs-logos img,.hs-brands img{height:calc(var(--k,1) * clamp(54px,6.6vw,106px));width:auto;max-width:none;display:block;opacity:.94}
 @media (max-width:760px){
-  .hs-logos,.hs-brands{display:grid;grid-template-columns:1fr 1fr;justify-items:center;align-items:center;gap:36px 16px;padding:48px 22px}
+  .hs-logos,.hs-brands{display:grid;grid-template-columns:1fr 1fr;justify-items:center;align-items:center;gap:36px 16px;padding:48px 22px;align-items:end}
   .hs-brands{padding:36px 22px 0}
   .hs-logos img,.hs-brands img{height:calc(var(--k,1) * clamp(38px,11vw,60px));max-width:100%}
   .hs-brands>img:last-child:nth-child(odd){grid-column:1/-1}
@@ -1002,7 +1003,7 @@ const HS={
     <button type="button" class="hs-o" data-hs="lr" aria-label="La Reserva"><span class="hs-ball" aria-hidden="true"></span><span class="hs-nm">La Reserva</span></button>
   </div>`,
   ahau:()=>`${hsBack}
-    <section class="hs-blk hs-hero"><div class="hs-logos"><img src="/work/ahau-logo-white-trim.png" style="--k:1.0" alt="Ahau" loading="lazy"><img src="/work/alaya-white-trim.png" style="--k:1.01" alt="Alaya" loading="lazy"><img src="/work/villa-pescadores-white-trim.png" style="--k:0.62" alt="Villa Pescadores" loading="lazy"><img src="/work/casa-ganesh-white-trim.png" style="--k:0.78" alt="Casa Ganesh" loading="lazy"></div></section><section class="hs-blk"><h2 class="hs-h">Logos</h2><div class="hs-brands"><img src="/work/subbrand-white-cinema-pescadores-trim.png" style="--k:0.66" alt="Cinema Pescadores" loading="lazy"><img src="/work/subbrand-white-dinner-under-the-stars-trim.png" style="--k:1.02" alt="Dinner Under the Stars" loading="lazy"><img src="/work/subbrand-white-mexican-mercadito-trim.png" style="--k:0.69" alt="Mexican Mercadito" loading="lazy"><img src="/work/subbrand-white-mare-trim.png" style="--k:0.81" alt="Máre" loading="lazy"><img src="/work/subbrand-white-ceremonia-trim.png" style="--k:0.56" alt="Ceremonia" loading="lazy"></div></section>
+    <section class="hs-blk"><h2 class="hs-h">Ahau Collection</h2><p class="hs-p">The Ahau Collection brings together four hotels and venues in Tulum, each with its own identity under one name.</p></section><section class="hs-blk hs-hero"><div class="hs-logos"><img src="/work/ahau-logo-white-trim.png" style="--k:1.0" alt="Ahau" loading="lazy"><img src="/work/alaya-white-trim.png" style="--k:1.01" alt="Alaya" loading="lazy"><img src="/work/villa-pescadores-white-trim.png" style="--k:0.62" alt="Villa Pescadores" loading="lazy"><img src="/work/casa-ganesh-white-trim.png" style="--k:0.78" alt="Casa Ganesh" loading="lazy"></div></section><section class="hs-blk"><h2 class="hs-h">Sub-brands</h2><p class="hs-p">The sub-brands of Ahau Collection, from cinema and dining to the Máre beach club.</p></section><div class="hs-brands"><img src="/work/subbrand-white-cinema-pescadores-trim.png" style="--k:0.66" alt="Cinema Pescadores" loading="lazy"><img src="/work/subbrand-white-dinner-under-the-stars-trim.png" style="--k:1.02" alt="Dinner Under the Stars" loading="lazy"><img src="/work/subbrand-white-mexican-mercadito-trim.png" style="--k:0.69" alt="Mexican Mercadito" loading="lazy"><img src="/work/subbrand-white-mare-trim.png" style="--k:0.81" alt="Máre" loading="lazy"></div><section class="hs-blk"><h2 class="hs-h">Ceremonia</h2><p class="hs-p">Institutional branding for events, restaurants and retreats.</p></section><div class="hs-brands"><img src="/work/subbrand-white-ceremonia-trim.png" style="--k:0.56" alt="Ceremonia" loading="lazy"></div>
     <section class="hs-blk"><h2 class="hs-h">Christmas dinner at Kapok</h2><p class="hs-p">The Kapok Christmas dinner, as the menu, post and story.</p><a class="hs-link" href="https://menu.ahaucollection.com/" target="_blank" rel="noopener">Kapok digital menu</a></section>
     ${hsRail([['x-flyer.jpg','Kapok Christmas dinner'],['x-menu-post.jpg','Kapok Christmas menu'],['x-post.jpg','Kapok Christmas post']])}
     <section class="hs-blk"><h2 class="hs-h">Tulum's Winter Season</h2><p class="hs-p">Flyers for the parties in Tulum, one set per event.</p></section>
