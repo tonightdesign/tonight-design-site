@@ -11,7 +11,7 @@ import '../whiteout.css'
   Whiteout Sessions, the event site. A concept: the banner at the top and the footer say so,
   and the tickets are shown but not sold. Acts, venue and dates are part of the concept.
 */
-const DATES = ['09.01.27', '23.01.27', '06.02.27', '20.02.27', '06.03.27']
+const DATES = ['09.01.27', '23.01.27', '06.02.27']
 
 const SETS = [
   { time: '22:00', act: 'Kori Tapes' },
@@ -23,7 +23,7 @@ const SETS = [
 const TICKETS = [
   { name: { en: 'First chair', es: 'Primera silla' }, text: { en: 'The first hundred tickets for each night.', es: 'Los primeros cien boletos de cada noche.' } },
   { name: { en: 'Night', es: 'Noche' }, text: { en: 'One night, doors at 22:00.', es: 'Una noche, puertas a las 22:00.' } },
-  { name: { en: 'Season', es: 'Temporada' }, text: { en: 'All five volumes, January to March.', es: 'Los cinco volúmenes, de enero a marzo.' } },
+  { name: { en: 'Season', es: 'Temporada' }, text: { en: 'All three volumes, January and February.', es: 'Los tres volúmenes, enero y febrero.' } },
 ]
 
 export default function Whiteout({ embedded = false } = {}) {
@@ -60,9 +60,9 @@ export default function Whiteout({ embedded = false } = {}) {
           <WhiteoutOrb label={t({ en: 'A snowboarder riding the inside wall of a spinning sphere of light dots', es: 'Un snowboarder sobre la pared interior de una esfera de puntos de luz que gira' })} />
           <h1 id="wo-h" translate="no">WHITEOUT SESSIONS</h1>
           <div className="wo-meta">
-            <p><T en="Five nights of electronic music" es="Cinco noches de música electrónica" /></p>
+            <p><T en="Three nights of electronic music" es="Tres noches de música electrónica" /></p>
             <p>Hirafu, Niseko</p>
-            <p><T en="January to March 2027" es="Enero a marzo 2027" /></p>
+            <p><T en="January and February 2027" es="Enero y febrero 2027" /></p>
             <a className="wo-btn" href="#tickets"><T en="Tickets" es="Boletos" /> <span aria-hidden="true">→</span></a>
           </div>
         </section>

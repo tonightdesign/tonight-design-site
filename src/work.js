@@ -191,7 +191,7 @@ const ALL = [
 
 /*
   Whiteout Sessions: a self-initiated night series, from Julian's own snowboard photography.
-  `volumes` is five story slots. 04 and 05 are empty on purpose. Fill them as the volumes get built.
+  `volumes` holds the three nights, one story each.
 */
 ALL.push({
   id: 'whiteout-sessions',
@@ -202,11 +202,11 @@ ALL.push({
   line: { en: 'A night series, built from my own photography.', es: 'Una serie de noches, hecha con mi propia fotografía.' },
   cover: { src: '/work/cover-whiteout.webp', alt: { en: 'Two black and white stories: a snowboarder carving through a ring of light dots, and a rider inside a spinning sphere of dots', es: 'Dos stories en blanco y negro: un snowboarder que pasa entre un anillo de puntos de luz, y otro dentro de una esfera de puntos que gira' } },
   intro: {
-    en: 'A self-initiated identity for five winter nights of electronic music in Niseko. I shot the photos on the mountain, cut the riders out, built the light forms in 3D and timed every move to the track.',
-    es: 'Una identidad propia para cinco noches de invierno de música electrónica en Niseko. Tomé las fotos en la montaña, recorté a los riders, armé las formas de luz en 3D y sincronicé cada movimiento con la pista.',
+    en: 'A self-initiated identity for three winter nights of electronic music in Niseko. I shot the photos on the mountain, cut the riders out, built the light forms in 3D and timed every move to the track.',
+    es: 'Una identidad propia para tres noches de invierno de música electrónica en Niseko. Tomé las fotos en la montaña, recorté a los riders, armé las formas de luz en 3D y sincronicé cada movimiento con la pista.',
   },
     story: [
-      { k: { en: 'The brief', es: 'El brief' }, v: { en: 'A self-set brief: an identity for five winter nights of electronic music in Niseko, made only from my own photography.', es: 'Un brief propio: una identidad para cinco noches de invierno de música electrónica en Niseko, hecha solo con mi propia fotografía.' } },
+      { k: { en: 'The brief', es: 'El brief' }, v: { en: 'A self-set brief: an identity for three winter nights of electronic music in Niseko, made only from my own photography.', es: 'Un brief propio: una identidad para tres noches de invierno de música electrónica en Niseko, hecha solo con mi propia fotografía.' } },
       { k: { en: 'What I made', es: 'Lo que hice' }, v: { en: 'I shot the riders on the mountain, cut them out, built the light forms in 3D and timed every move to the track, then carried it all onto an event site.', es: 'Tomé las fotos de los riders en la montaña, los recorté, armé las formas de luz en 3D y sincronicé cada movimiento con la pista, y luego lo llevé todo a un sitio del evento.' } },
       { k: { en: 'What it shows', es: 'Lo que demuestra' }, v: { en: 'How one set of photos becomes a full identity, motion and a website, without a single stock image.', es: 'Cómo un grupo de fotos se vuelve identidad, motion y sitio web, sin una sola imagen de stock.' } },
     ],
@@ -223,8 +223,6 @@ ALL.push({
         { n: '01', name: 'Revolution 909', note: { en: 'French house, scored to Revolution 909 by Daft Punk', es: 'French house, con Revolution 909 de Daft Punk' }, video: '/work/whiteout-revolution-909-v2.mp4', poster: '/work/whiteout-revolution-909-v2-poster.webp', alt: { en: 'Animated story: a snowboarder riding the inside wall of a spinning sphere of light', es: 'Story animada: un snowboarder sobre la pared interior de una esfera de luz que gira' } },
         { n: '02', name: 'XTAL', note: { en: 'Ambient techno, scored to Xtal by Aphex Twin', es: 'Ambient techno, con Xtal de Aphex Twin' }, video: '/work/whiteout-xtal-v4.mp4', poster: '/work/whiteout-xtal-v4-poster.webp', alt: { en: 'Animated story: a snowboarder carving at night while rings of light dots drift around him', es: 'Story animada: un snowboarder de noche mientras unos anillos de puntos de luz giran a su alrededor' } },
         { n: '03', name: 'Voyager', note: { en: 'Space disco, scored to Voyager by Daft Punk', es: 'Space disco, con Voyager de Daft Punk' }, video: '/work/whiteout-voyager-v3.mp4', poster: '/work/whiteout-voyager-v3-poster.webp', alt: { en: 'Animated story: a skier in mid-air inside three crossing rings of light dots that speed up when the track drops', es: 'Story animada: un esquiador en el aire dentro de tres anillos de puntos de luz que se cruzan y aceleran cuando entra la pista' } },
-        { n: '04', name: { en: 'Coming soon', es: 'Próximamente' } },
-        { n: '05', name: { en: 'Coming soon', es: 'Próximamente' } },
       ],
     },
     {
@@ -250,7 +248,7 @@ ALL.push({
 // Order on the page
 export const WORK = ['ahau-collection', 'la-reserva', 'mare', 'mr-shmokey', 'whiteout-sessions'].map((id) => ALL.find((w) => w.id === id))
 
-// The five nights, shared by the project page and the event site
+// The three nights, shared by the project page and the event site
 export const VOLUMES = ALL.find((w) => w.id === 'whiteout-sessions').sections[0].volumes
 
 export const ALSO = [
