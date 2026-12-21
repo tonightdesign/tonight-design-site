@@ -805,15 +805,18 @@ void etch(){
   bloomP=new UnrealBloomPass(new THREE.Vector2(1,1),.22,.45,2.4); composer.addPass(bloomP);
   composer.addPass(new OutputPass());
 
-  resize(); addEventListener('resize',resize);
+  resize(); addEventListener('resize',resize); addEventListener('orientationchange',()=>setTimeout(resize,250)); addEventListener('pageshow',resize);
+  if(window.visualViewport) visualViewport.addEventListener('resize',resize);
+  if(window.ResizeObserver) new ResizeObserver(()=>{ const r=canvas.getBoundingClientRect(); if(Math.round(r.width)!==WW||Math.round(r.height)!==HH) resize(); }).observe(canvas);
   bindPointer(canvas);
   document.fonts && document.fonts.ready.then(()=>{ const o=NAMES, on=atlasU.value===NAMES; NAMES=nameAtlas(); if(on) atlasU.value=NAMES; o.dispose(); });
   canvas.style.opacity=0; canvas.style.transition='opacity 1.4s cubic-bezier(.22,.8,.2,1)'; requestAnimationFrame(()=>requestAnimationFrame(()=>canvas.style.opacity=1));
   renderer.setAnimationLoop(frame); setLang(LANG);
 }
 
+let WW=0,HH=0;
 function resize(){
-  const w=innerWidth,h=innerHeight,a=w/h;
+  const bx=renderer.domElement.getBoundingClientRect(), w=Math.round(bx.width)||innerWidth, h=Math.round(bx.height)||innerHeight, a=w/h; WW=w; HH=h;
   renderer.setPixelRatio(PR); renderer.setSize(w,h,false); composer.setSize(w,h); composer.setPixelRatio(PR); if(bloomP) bloomP.setSize(Math.round(w*PR*.5),Math.round(h*PR*.5));
   camera.aspect=a; camera.updateProjectionMatrix();
   camDist=1.7/(.6*Math.tan(THREE.MathUtils.degToRad(14))*Math.min(1,a*1.45));
