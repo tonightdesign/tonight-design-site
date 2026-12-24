@@ -1035,8 +1035,8 @@ const hsBack=`<div class="hs-back-row"><button type="button" class="hs-back" dat
 const hsCta=`<section class="hs-cta"><div><h3>Start with a free review.</h3><p>I go through your ads, website and social as a new customer would. Back in 24 hours.</p></div><a class="hs-btn" href="https://tonight.design/brief/review" target="_blank" rel="noopener">Get my free review</a></section>`;
 const HS={
   hub:()=>`<div class="hs-orbs">
-    <button type="button" class="hs-o" data-hs="ahau" aria-label="Ahau Collection"><span class="hs-ball" aria-hidden="true"></span><span class="hs-nm">Ahau Collection</span></button>
-    <button type="button" class="hs-o" data-hs="lr" aria-label="La Reserva"><span class="hs-ball" aria-hidden="true"></span><span class="hs-nm">La Reserva</span></button>
+    <button type="button" class="hs-o" data-hs="ahau" aria-label="Ahau Collection"><span class="hs-ball" aria-hidden="true"></span></button>
+    <button type="button" class="hs-o" data-hs="lr" aria-label="La Reserva"><span class="hs-ball" aria-hidden="true"></span></button>
   </div>`,
   ahau:()=>`${hsBack}
     <section class="hs-blk"><h2 class="hs-h">Ahau Collection</h2><p class="hs-p">The Ahau Collection brings together four hotels and venues in Tulum, each with its own identity under one name.</p></section><section class="hs-blk hs-hero"><div class="hs-logos"><img src="/work/ahau-logo-white-trim.png" style="--k:1.0" alt="Ahau" loading="lazy"><img src="/work/alaya-white-trim.png" style="--k:1.01;--dy:0.3565" alt="Alaya" loading="lazy"><img src="/work/villa-pescadores-white-trim.png" style="--k:0.62" alt="Villa Pescadores" loading="lazy"><img src="/work/casa-ganesh-white-trim.png" style="--k:0.78" alt="Casa Ganesh" loading="lazy"></div></section><section class="hs-blk"><h2 class="hs-h">Sub-brands</h2><p class="hs-p">The sub-brands of Ahau Collection, from cinema and dining to the Máre beach club.</p></section><div class="hs-brands"><img src="/work/subbrand-white-cinema-pescadores-trim.png" style="--k:0.66" alt="Cinema Pescadores" loading="lazy"><img src="/work/subbrand-white-dinner-under-the-stars-trim.png" style="--k:1.02" alt="Dinner Under the Stars" loading="lazy"><img src="/work/subbrand-white-mexican-mercadito-trim.png" style="--k:0.69" alt="Mexican Mercadito" loading="lazy"><img src="/work/subbrand-white-mare-trim.png" style="--k:0.81" alt="Máre" loading="lazy"><img src="/work/subbrand-white-ceremonia-trim.png" style="--k:0.56" alt="Ceremonia" loading="lazy"></div>
@@ -1063,7 +1063,7 @@ const HS={
 };
 /* Food and drink: the same landing and pages as Hospitality, one cube per venue */
 const fdBack=hsBack.replace('Hospitality','Food and drink');
-const fdCube=(id,n)=>`<button type="button" class="hs-o" data-hs="${id}" aria-label="${n}"><span class="hs-ball" aria-hidden="true"></span><span class="hs-nm">${n}</span></button>`;
+const fdCube=(id,n)=>`<button type="button" class="hs-o" data-hs="${id}" aria-label="${n}"><span class="hs-ball" aria-hidden="true"></span></button>`;
 const fdTop=(n,p)=>`${fdBack}<section class="hs-blk"><h2 class="hs-h${/\. /.test(n)?' dot':''}">${n}</h2><p class="hs-p">${p}</p></section>`;
 const fdSub=h=>`<section class="hs-blk"><h3 class="hs-sub-h">${h}</h3></section>`;
 const fdFull=(f,alt)=>`<div class="hs-full fd-full">${hsImg(f,alt)}</div>`;
@@ -1130,7 +1130,7 @@ function orbsInit(root){
     btn.addEventListener('pointerup',up); btn.addEventListener('pointercancel',up);
     // a drag must not open the page; a tap does
     // a tap pulls the orb in (grows, distorts), then opens its page; a drag only turns it
-    btn.addEventListener('click',e=>{ e.preventDefault(); e.stopImmediatePropagation(); if(o.moved>6||o.absorbing) return; o.absorbing=true; o.absorb=.0001; o.pop={t0:performance.now(),phase:'shrink',id:btn.dataset.hs}; hsEnter(btn,btn.dataset.hs,o); },false);
+    btn.addEventListener('click',e=>{ e.preventDefault(); e.stopImmediatePropagation(); if(o.moved>6||o.absorbing) return; o.absorbing=true; o.absorb=.0001; o.pop={t0:performance.now(),id:btn.dataset.hs}; hsEnter(btn,btn.dataset.hs,o); },false);
     ro.observe(cell); o.fit(); made.push(o);
   });
   if(!made.length) return;
@@ -1140,7 +1140,6 @@ function orbsInit(root){
     o.hov+=(o.hovT-o.hov)*.12; if(!o.absorb) o.holder.scale.setScalar(.7*(1+.05*o.hov));
     o.qd.slerp(o.q,reduce?1:1-Math.pow(.0004,dt)); o.holder.quaternion.copy(o.qd);
     o.uT.value=t; o.uLiquid.value=.11+Math.min(.5,Math.hypot(o.vy,o.vp)*2)+.12*o.hov;
-    if(o.absorb>0){ o.absorb=Math.min(1,o.absorb+dt*.9); o.uLiquid.value+=1.4*o.absorb; }
     if(o.pop) popStep(o,performance.now());
     o.R.render(o.sc,o.cam); });
   const stop=()=>{ dead=true; cancelAnimationFrame(raf); ro.disconnect(); made.forEach(o=>{ o.R.dispose(); o.R.forceContextLoss(); }); geo.dispose(); if(orbStop===stop) orbStop=null; };
@@ -1151,38 +1150,17 @@ function orbsInit(root){
   raf=requestAnimationFrame(loop);
 }
 
-// tap: the other orb fades; the chosen orb shrinks in place while its surface tightens, then pops with two rings and the page opens
-function shrinkEase(g){ return g*g*g; }
-function popBurst(btn,P){
-  [0,110].forEach((delay,i)=>{
-    const ring=document.createElement('div');
-    ring.style.cssText=`position:fixed;left:${P.cx-P.d/2}px;top:${P.cy-P.d/2}px;width:${P.d}px;height:${P.d}px;border-radius:50%;border:${i?1:1.5}px solid rgba(226,232,238,${i?.35:.7});pointer-events:none;z-index:50`;
-    document.body.appendChild(ring);
-    ring.animate([{transform:'scale(.2)',opacity:1},{transform:`scale(${i?2.6:2.1})`,opacity:0}],{duration:700,delay,easing:'cubic-bezier(.2,.7,.3,1)',fill:'both'});
-    setTimeout(()=>ring.remove(),900+delay);
-  });
-}
+// tap: the other cubes fade, the chosen one shrinks away and its page fades in as it goes
+const SHRINK=460;
 function popStep(o,now){
-  const P=o.pop; if(!P) return;
-  if(P.phase==='shrink'){
-    const g=Math.min(1,(now-P.t0)/1100), e=shrinkEase(g);
-    o.btn.style.transform='scale('+(1-.92*e)+')';
-    if(g>=1){ P.phase='pop'; P.popAt=now; o.btn.style.visibility='hidden'; popBurst(o.btn,P); }
-  } else if(P.phase==='pop'){
-    if(!P.veil && now-P.popAt>450){ P.veil=document.createElement('div'); P.veil.style.cssText='position:fixed;inset:0;background:#060708;opacity:0;z-index:50;pointer-events:none;transition:opacity .35s ease';
-      document.body.appendChild(P.veil); requestAnimationFrame(()=>{ P.veil.style.opacity=1; }); }
-    if(now-P.popAt>900){ P.phase='done'; o.pop=null; o.absorbing=false; o.absorb=0;
-      hsShow(P.id);
-      if(P.veil){ const v=P.veil; requestAnimationFrame(()=>{ v.style.opacity=0; setTimeout(()=>v.remove(),400); }); }
-    }
-  }
+  const P=o.pop; if(!P) return; const g=Math.min(1,(now-P.t0)/SHRINK);
+  o.btn.style.transform='scale('+(1-g*g*g)+')'; o.btn.style.opacity=1-smooth(.7,1,g);
+  if(g>=1){ o.pop=null; hsShow(P.id); const S=$('#sec');
+    [...S.children].forEach(e=>{ if(!e.classList.contains('sh')) e.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.7,.2,1)'}); }); }
 }
 function hsEnter(btn,id,o){
   if(reduce){ hsShow(id); return; }
-  const ball=btn.querySelector('.hs-ball'), r=ball.getBoundingClientRect();
-  o.pop.cx=r.left+r.width/2; o.pop.cy=r.top+r.height/2; o.pop.d=r.width;
-  for(const other of document.querySelectorAll('.hs-o')) if(other!==btn) other.animate([{opacity:1},{opacity:0}],{duration:500,easing:'ease-out',fill:'forwards'});
-  const nm=btn.querySelector('.hs-nm'); if(nm) nm.animate([{opacity:1},{opacity:0}],{duration:250,fill:'forwards'});
+  for(const other of document.querySelectorAll('.hs-o')) if(other!==btn) other.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out',fill:'forwards'});
   btn.style.position='relative'; btn.style.zIndex=5; btn.style.transformOrigin='50% 50%';
 }
 function hsShow(id){ const S=$('#sec'), F=current; hsCur=id; if(orbStop) orbStop();
