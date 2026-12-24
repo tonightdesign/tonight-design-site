@@ -1011,7 +1011,7 @@ const MORE=`<div class="more"><p>Start with a free review of your ads, website a
 function head(F){ return `<header class="sh"><button class="sb" id="shome">tonight.design</button><span class="sn">${esc(F.name.toLowerCase())}</span>
   <button class="sx" id="hb" aria-label="Back to the cube"><span class="sxl">Back</span></button></header>`; }
 const HERO=F=>`<div class="hero"><h1>${F.name}</h1>${F.intro?`<p class="intro">${F.intro}</p>`:''}</div>`;
-const WOR=()=>`<div class="wo-embed"><div class="wo-site"><div class="wo-host"></div><p class="wo-open"><a href="#" class="btn ghost" onclick="this.closest('.wo-embed').classList.add('show-how');return false">See how it was done ${AR}</a></p></div>${WOHOW()}</div>`;
+const WOR=()=>`<div class="wo-embed"><div class="wo-site"><div class="wo-host"></div></div>${WOHOW()}</div>`;
 const WOHOW=()=>{ const o=WO; return `<article class="wo wo-how"><p class="wo-open"><a href="#" class="btn ghost" onclick="this.closest('.wo-embed').classList.remove('show-how');return false">Back to the event site</a></p>
   <div class="wo-head rv"><div><span class="lab">${o.tag}</span><h2>${o.name}</h2><p class="wo-line">${o.line}</p><p class="wo-intro">${o.intro}</p></div>
     <dl class="wo-facts">${o.facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
@@ -1463,7 +1463,7 @@ function initHosp(root){
 /* everything a page inside #sec needs: header buttons, lightbox, hospitality pages, reveal, video, language */
 function loadWO(cb){
   if(window.mountWhiteout) return cb();
-  if(!window.__woLoading){ window.__woLoading=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.type='module'; sc.src='/wo/whiteout-embed.js?v=3'; sc.onload=res; sc.onerror=rej; document.head.appendChild(sc); }); }
+  if(!window.__woLoading){ window.__woLoading=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.type='module'; sc.src='/wo/whiteout-embed.js?v=4'; sc.onload=res; sc.onerror=rej; document.head.appendChild(sc); }); }
   window.__woLoading.then(()=>window.mountWhiteout&&cb()).catch(()=>{});
 }
 function bindSection(S){

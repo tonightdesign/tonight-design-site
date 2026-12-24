@@ -23,9 +23,11 @@
 .wo-hero .wo-orb{width:min(100%,72svh,760px);margin:0 auto}
 /* Fits the line to the full width: 9.25 is the title's width in ems at this tracking */
 .wo-hero h1{margin:8px 0 0 -.012em;font-family:"WO Grotesk",var(--sans);font-weight:700;font-size:calc((min(100vw,100cqw) - 2 * var(--wo-pad)) / 9.25);line-height:.86;letter-spacing:-.03em;white-space:nowrap}
-.wo-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 20px;margin-top:22px;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.wo-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 20px;margin-top:22px;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.wo-meta p:nth-child(2){text-align:center}
+.wo-meta p:nth-child(3){text-align:right}
+@media (max-width:640px){.wo-meta{grid-template-columns:minmax(0,1fr)}.wo-meta p:nth-child(n){text-align:left}}
 .wo-meta p{margin:0}
-@media (min-width:900px){.wo-meta{grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:center}}
 .wo-btn{justify-self:start;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 22px;background:var(--wo-ink);color:#050505 !important;text-decoration:none;font-weight:700;letter-spacing:.06em;grid-column:1 / -1;margin-top:10px}
 .wo-btn:hover{background:#d8d8d8}
 @media (min-width:900px){.wo-btn{grid-column:auto;margin-top:0;justify-self:end}}
@@ -43,7 +45,7 @@
 .wo-vol-media{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;background:#000}
 .wo-vol.empty .wo-vol-media{display:grid;place-items:center;background:transparent;border:1px dashed #3a3a3a}
 .wo-vol.empty .wo-vol-media span{font-family:"WO Grotesk",var(--sans);font-weight:700;font-size:44px;color:#3a3a3a}
-.wo-vol-tx{display:flex;flex-direction:column;gap:3px}
+.wo-vol-tx{display:flex;flex-direction:column;gap:8px;padding-top:6px}
 .wo-vol-tx .wo-mono{font-size:12px;letter-spacing:.06em;color:var(--wo-dim)}
 .wo-vol-nm{font-weight:700;font-size:22px;letter-spacing:-.02em;line-height:1.15}
 .wo-vol.empty .wo-vol-nm{color:#5a5a5a}
@@ -51,11 +53,9 @@
 
 .wo-sets{list-style:none;margin:0;padding:0;border-top:1px solid var(--wo-line)}
 .wo-sets li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--wo-line)}
-@media (min-width:900px){.wo-sets li{grid-template-columns:360px minmax(0,1fr)}}
 .wo-sets .wo-mono{font-size:14px;color:var(--wo-dim)}
 .wo-act{font-weight:700;font-size:clamp(24px,4vw,40px);line-height:1.1;letter-spacing:-.03em}
 .wo-venue{margin:0;color:var(--wo-dim);max-width:56ch}
-@media (min-width:900px){.wo-venue{margin-left:376px}}
 
 .wo-tix{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 @media (min-width:760px){.wo-tix{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -77,3 +77,21 @@
 .wo-view-x{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;min-height:44px;padding:10px 16px;background:rgba(0,0,0,.6);color:#fff;border:1px solid #3a3a3a;font-family:"WO Mono",var(--mono);font-size:13px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 @keyframes wo-in{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.wo-view{animation:none}}
+
+/* Next night: one line heading, the acts down the left, the poster on the right */
+.wo-h2{margin:0;font-family:"WO Grotesk",var(--sans);font-weight:700;font-size:clamp(34px,6vw,64px);line-height:.95;letter-spacing:-.04em;text-transform:uppercase;white-space:nowrap}
+.wo-next{display:grid;gap:28px;align-items:start}
+@media (min-width:900px){.wo-next{grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:48px}}
+.wo-next-vol{font-size:13px;letter-spacing:.06em;color:var(--wo-dim)}
+.wo-next-tx{display:flex;flex-direction:column;gap:18px}
+.wo-sets li{grid-template-columns:72px auto minmax(0,1fr);column-gap:20px}
+.wo-act-note{font-family:"WO Mono",var(--mono);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--wo-dim);align-self:center}
+.wo-venue{white-space:normal}
+@media (min-width:900px){.wo-venue{white-space:nowrap}}
+.wo-next-poster{max-width:300px}
+/* Tickets each wear their poster */
+.wo-tix li{position:relative;overflow:hidden;min-height:300px;justify-content:flex-end;background:#000 var(--tix-bg) center/cover no-repeat}
+.wo-tix li::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,5,.15) 0%,rgba(5,5,5,.55) 45%,rgba(5,5,5,.94) 100%)}
+.wo-tix li>*{position:relative}
+.wo-tix-vol{font-size:12px;letter-spacing:.06em;color:#cfcfcf;margin-bottom:auto}
+.wo-tix .wo-dim{color:#c4c4c4}

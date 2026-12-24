@@ -16,10 +16,11 @@ const DATES = ['09.01.27', '23.01.27', '06.02.27']
 const SETS = [
   { time: '22:00', act: 'Kori Tapes' },
   { time: '00:00', act: 'Hoshi System' },
-  { time: '02:00', act: 'Last Lift' },
-  { time: '04:00', act: { en: 'Closing set, til sunrise', es: 'Set de cierre, hasta el amanecer' } },
+  { time: '02:00', act: 'Last Lift', note: { en: 'til sunrise', es: 'hasta el amanecer' } },
 ]
+const NEXT = 1   // the next night is Vol 02, XTAL
 
+// each ticket wears one of the posters: first chair Revolution 909, night XTAL, season Voyager
 const TICKETS = [
   { name: { en: 'First chair', es: 'Primera silla' }, text: { en: 'The first hundred tickets for each night.', es: 'Los primeros cien boletos de cada noche.' } },
   { name: { en: 'Night', es: 'Noche' }, text: { en: 'One night, doors at 22:00.', es: 'Una noche, puertas a las 22:00.' } },
@@ -44,7 +45,7 @@ function Viewer({ vol, label, onClose }) {
   )
 }
 
-export default function Whiteout({ embedded = false } = {}) {
+export default function Whiteout({ embedded = false, onAbout } = {}) {
   const t = useT()
   const [open, setOpen] = useState(null)
 
@@ -56,12 +57,17 @@ export default function Whiteout({ embedded = false } = {}) {
     return () => { document.title = before }
   }, [])
 
+  // inside the cube there is no router to leave by, so "about" opens the cube's project view instead
+  const about = (label) => onAbout
+    ? <a href="#about" onClick={(e) => { e.preventDefault(); onAbout() }}>{label} →</a>
+    : <Link to="/work/whiteout-sessions">{label} →</Link>
+
   return (
     <div className="wo">
       <a className="skip" href="#wo-main"><T en="Skip to content" es="Ir al contenido" /></a>
       <p className="wo-note">
         <span><T en="A concept by tonight.design. Not a real event." es="Un concepto de tonight.design. No es un evento real." /></span>
-        <Link to="/work/whiteout-sessions"><T en="About the project" es="Sobre el proyecto" /> →</Link>
+        {about(<T en="About this project" es="Sobre este proyecto" />)}
       </p>
 
       {!embedded && (
@@ -109,16 +115,21 @@ export default function Whiteout({ embedded = false } = {}) {
         </section>
 
         <section className="wo-sec" id="lineup" aria-labelledby="wo-line">
-          <div className="wo-sec-hd">
-            <h2 id="wo-line"><T en="Next night" es="Próxima noche" /></h2>
-            <p><T en="Vol 02, XTAL. Saturday 23 January, Lift 3 Hall." es="Vol 02, XTAL. Sábado 23 de enero, Lift 3 Hall." /></p>
+          <h2 id="wo-line" className="wo-h2"><T en="Next night" es="Próxima noche" /></h2>
+          <div className="wo-next">
+            <div className="wo-next-tx">
+              <span className="wo-mono wo-next-vol">VOL {VOLUMES[NEXT].n} · {DATES[NEXT]} · <span translate="no">{t(VOLUMES[NEXT].name)}</span></span>
+              <ol className="wo-sets">
+                {SETS.map((s) => (
+                  <li key={s.time}><span className="wo-mono">{s.time}</span><span className="wo-act" translate="no">{s.act}</span>{s.note && <span className="wo-act-note">{t(s.note)}</span>}</li>
+                ))}
+              </ol>
+              <p className="wo-venue"><T en="Lift 3 Hall sits at the base of the Hirafu lifts. Doors open when the night skiing closes." es="Lift 3 Hall está al pie de los telesillas de Hirafu. Las puertas abren cuando cierra el esquí nocturno." /></p>
+            </div>
+            <button type="button" className="wo-vol-open wo-next-poster" onClick={() => setOpen(VOLUMES[NEXT])} aria-label={t({ en: `Watch ${t(VOLUMES[NEXT].name)} full screen`, es: `Ver ${t(VOLUMES[NEXT].name)} en pantalla completa` })}>
+              <LazyVideo className="wo-vol-media" src={VOLUMES[NEXT].video} poster={VOLUMES[NEXT].poster} width="720" height="1280" label={t(VOLUMES[NEXT].alt)} />
+            </button>
           </div>
-          <ol className="wo-sets">
-            {SETS.map((s) => (
-              <li key={s.time}><span className="wo-mono">{s.time}</span><span className="wo-act" translate={typeof s.act === 'string' ? 'no' : undefined}>{t(s.act)}</span></li>
-            ))}
-          </ol>
-          <p className="wo-venue"><T en="Lift 3 Hall sits at the base of the Hirafu lifts. Doors open when the night skiing closes." es="Lift 3 Hall está al pie de los telesillas de Hirafu. Las puertas abren cuando cierra el esquí nocturno." /></p>
         </section>
 
         <section className="wo-sec" id="tickets" aria-labelledby="wo-tix">
@@ -127,8 +138,9 @@ export default function Whiteout({ embedded = false } = {}) {
             <p><T en="This is a concept, so nothing is on sale." es="Es un concepto, así que nada está a la venta." /></p>
           </div>
           <ul className="wo-tix">
-            {TICKETS.map((x) => (
-              <li key={x.name.en}>
+            {TICKETS.map((x, i) => (
+              <li key={x.name.en} style={{ '--tix-bg': `url(${VOLUMES[i].poster})` }}>
+                <span className="wo-mono wo-tix-vol" translate="no">VOL {VOLUMES[i].n} · {t(VOLUMES[i].name)}</span>
                 <span className="wo-tix-nm">{t(x.name)}</span>
                 <span className="wo-dim">{t(x.text)}</span>
                 <span className="wo-tag"><T en="Not on sale" es="No a la venta" /></span>
@@ -141,8 +153,7 @@ export default function Whiteout({ embedded = false } = {}) {
       <footer className="wo-ft">
         <p><T en="Whiteout Sessions is a self-initiated concept. Photography, identity, motion and this site by tonight.design." es="Whiteout Sessions es un concepto propio. Fotografía, identidad, motion y este sitio por tonight.design." /></p>
         <div className="wo-ft-links">
-          <Link to="/work/whiteout-sessions"><T en="The project" es="El proyecto" /> →</Link>
-          <Link to="/" translate="no">tonight.design →</Link>
+          {about(<T en="About this project" es="Sobre este proyecto" />)}
         </div>
       </footer>
       {open && <Viewer vol={open} label={t(open.name)} onClose={() => setOpen(null)} />}

@@ -33,7 +33,11 @@ function mountWhiteout(host) {
   createRoot(mount).render(
     <LangProvider>
       <MemoryRouter>
-        <Whiteout embedded />
+        <Whiteout embedded onAbout={() => {
+          // the cube's own project view sits next to the event site in .wo-embed
+          host.closest('.wo-embed')?.classList.add('show-how')
+          host.closest('.sec')?.scrollTo({ top: 0 })
+        }} />
       </MemoryRouter>
     </LangProvider>
   )
