@@ -599,7 +599,7 @@ const DIM={'ahau-brand':[1080,550],'ahau-christmas':[720,1280],'ahau-dj-sessions
  's01-pano-clouds':[2700,1166],'s01-pano-night':[2700,1166]};
 for(let i=1;i<=12;i++) DIM['s01-'+String(i).padStart(2,'0')]=[1200,1629];
 const S01=a=>a.map(n=>['s01-'+String(n).padStart(2,'0'),'']);
-Object.assign(DIM,{'kinkakaw-menu-front':[1200,1890],'kinkakaw-menu-back':[1200,1890],'kinkakaw-branding':[1600,1436]});
+Object.assign(DIM,{'kinkakaw-menu-front-v2':[1200,1890],'kinkakaw-menu-back-v2':[1200,1890],'kinkakaw-branding':[1600,1436]});
 const WO={name:'Whiteout Sessions', tag:'Self-initiated', line:'A night series, built from my own photography.',
   intro:'A self-initiated identity for three winter nights of electronic music in Niseko. I shot the photos on the mountain, cut the riders out, built the light forms in 3D and timed every move to the track.',
   story:[['The brief','A self-set brief: an identity for three winter nights of electronic music in Niseko, made only from my own photography.'],
@@ -616,7 +616,7 @@ const FACES=[
       line:'Ahau, Alaya, Casa Ganesh and Villa Pescadores, with their beach club and restaurants. One design system across all of them.',
       rows:[[['ahau-brand','The system']],[['ahau-dj-sessions','DJ Sessions'],['ahau-nye-story-poster','New Year, animated','ahau-nye-story'],['ahau-christmas','Christmas menu']]],
       subs:[{name:'Máre',line:'Beach club. Banner, characters and printed menus.',rows:[[['mare-banner-900','']],[['mare-posts-900','']],[['mare-menus-900','']]]},
-            {name:"K'in Kakaw",line:'Plant-based restaurant. Brand and bilingual menu.',rows:[[['kinkakaw-branding','']],[['kinkakaw-menu-front',''],['kinkakaw-menu-back','']]]}]},
+            {name:"K'in Kakaw",line:'Plant-based restaurant. Brand and bilingual menu.',rows:[[['kinkakaw-branding','']],[['kinkakaw-menu-front-v2',''],['kinkakaw-menu-back-v2','']]]}]},
     {role:'Graphic designer', name:'La Reserva', short:'Luxury real estate, Tulum',
       line:'Luxury real estate in Tulum. Website, Meta ads, organic content and the sales brochure.',
       site:['la-reserva-site-full','lareservatulum.com'], book:15,
@@ -1054,7 +1054,7 @@ const FD={
     ${fdSub('Stories')}${hsRail([1,2,3,4,5].map(i=>[`mare-story-${i}.webp`,'Máre story']))}
     ${fdSub('Menus')}${fdFull('mare-menus.webp','Máre menu')}${hsCta}`,
   kakaw:()=>`${fdTop("K'in Kakaw",'Plant-based restaurant, Tulum. Brand and bilingual menu.')}
-    ${fdSub('Menu')}${hsRail([['kinkakaw-menu-front.webp',"K'in Kakaw menu, front"],['kinkakaw-menu-back.webp',"K'in Kakaw menu, back"]],'mf')}
+    ${fdSub('Menu')}${hsRail([['kinkakaw-menu-front-v2.webp',"K'in Kakaw menu, front"],['kinkakaw-menu-back-v2.webp',"K'in Kakaw menu, back"]],'mf')}
     ${fdSub('Brand sheet')}${fdFull('kinkakaw-branding.webp','Brand sheet')}${hsCta}`,
   yuu:()=>`${fdTop('YUU','Temaki and hi-fi bar, Tulum. Photography and Meta ads.')}
     ${fdSub('Photography')}${hsRail([4,2,3,1,5].map(i=>[`yuu/yuu-0${i}.webp`,'YUU, soft opening']),'mf')}
@@ -1307,7 +1307,7 @@ const HP=[
   {id:'mare',name:'Máre',short:'Máre',line:'Beach club. Banner, characters and printed menus.',
     sets:[{id:'w',label:'Work',mode:'depth',cards:[hpC('mare-banner-900','Banner',900,458,{full:'mare-banner'}),hpC('mare-posts-900','Characters',900,309,{full:'mare-posts'}),hpC('mare-menus-900','Menus',900,550,{full:'mare-menus'})]}]},
   {id:'kk',name:"K'in Kakaw",short:"K'in Kakaw",line:'Plant-based restaurant. Brand and bilingual menu.',
-    sets:[{id:'w',label:'Work',mode:'fan',cards:[hpC('kinkakaw-branding','Brand sheet',1600,1436),hpC('kinkakaw-menu-front','Front',1200,1890),hpC('kinkakaw-menu-back','Back',1200,1890)]}]},
+    sets:[{id:'w',label:'Work',mode:'fan',cards:[hpC('kinkakaw-branding','Brand sheet',1600,1436),hpC('kinkakaw-menu-front-v2','Front',1200,1890),hpC('kinkakaw-menu-back-v2','Back',1200,1890)]}]},
   {id:'lr',name:'La Reserva',short:'La Reserva',line:'Luxury real estate in Tulum. Website, Meta ads, organic content and the sales brochure.',
     sets:[{id:'ads',label:'Meta ads',mode:'fan',cards:()=>hpN(`la-reserva-ad-${LANG==='es'?'es':'en'}`,5,'Meta ads, 4:5',864,1080)},
           {id:'org',label:'Organic',mode:'fan',cards:()=>hpN(`la-reserva-day-${LANG==='es'?'es':'en'}`,5,'Organic posts, 1:1',960,960)},
