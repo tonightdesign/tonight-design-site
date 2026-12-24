@@ -287,8 +287,8 @@ body.section #gl,body.leaving #gl{z-index:30;pointer-events:none}
 .row.tilt .fg img{box-shadow:0 34px 60px -26px rgba(0,0,0,.8);transition:transform .6s var(--ease)}
 .row.tilt.one .fg{max-width:min(100%,calc(70vh * var(--r)))}
 
-/* Whiteout Sessions, as its own page inside Nightlife */
-.wo-embed{margin:0 -1px}
+/* Whiteout Sessions: the whole Nightlife page, edge to edge */
+.wo-embed{margin:0}
 .wo-host{display:block;min-height:100dvh}
 .wo-open{margin:0;padding:16px clamp(20px,4vw,60px)}
 .wo-embed .wo-how{display:none}
@@ -1173,7 +1173,7 @@ function hsShow(id){ const S=$('#sec'), F=current; hsCur=id; if(orbStop) orbStop
 const RENDER={
   hospitality:()=>HS.hub(),
   food:()=>FD.hub(),
-  nightlife:F=>`<div class="strobe" aria-hidden="true"></div><div class="sw">${HERO(F)}${F.items.map(it=>it.wo?WOR():PJ(it)).join('')}${MORE}</div>`,
+  nightlife:F=>`${F.items.map(it=>it.wo?WOR():`<div class="sw">${PJ(it)}</div>`).join('')}<div class="sw">${MORE}</div>`,   // the event site is the whole page, edge to edge
   photography:F=>`<div class="orb" id="orb"><div class="orb-g"></div><canvas tabindex="0" aria-label="${LANG==='es'?'Órbita de fotos. Deslice el anillo para llevar una foto al centro.':'Photo orbit. Slide the ring to bring a photo to the middle.'}"></canvas><div class="orb-v"></div><div class="sr" id="orbs" role="status" aria-live="polite"></div><div class="orb-a" id="orba"><div class="orb-l"><div class="orb-li" id="orbl" role="group" aria-label="${LANG==='es'?'Álbumes':'Albums'}"></div></div><button class="orb-t" id="orbt" aria-expanded="false" aria-controls="orbl" aria-label="${LANG==='es'?'Álbumes':'Albums'}"><span class="otx"></span><svg class="oar" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 6.5L5 3L8.5 6.5"/></svg></button></div></div>`,
   services:F=>`<div class="sw">${HERO(F)}
     <ol class="svc">${F.items.map(it=>`<li${it.nw?' data-nw':''}><div class="s1"><h2>${esc(it.name)}</h2><p class="ln">${it.line}</p></div><p class="tx">${it.x}</p><div class="s3"><span class="pr">${it.price}</span><a class="btn ${it.price==='Free'?'primary':'ghost'} sm" href="${it.cta[1]}" target="_blank" rel="noopener">${it.cta[0]} ${AR}</a></div></li>`).join('')}</ol></div>`,

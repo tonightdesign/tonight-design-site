@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { T, useT } from '../lang.jsx'
 import { LangSwitch } from '../components/Chrome.jsx'
@@ -26,8 +26,27 @@ const TICKETS = [
   { name: { en: 'Season', es: 'Temporada' }, text: { en: 'All three volumes, January and February.', es: 'Los tres volúmenes, enero y febrero.' } },
 ]
 
+/* Tap a volume to watch it full screen: black backdrop, the story as tall as the screen. Esc, the button or a tap closes it. */
+function Viewer({ vol, label, onClose }) {
+  const btn = useRef(null)
+  useEffect(() => {
+    btn.current?.focus()
+    // capture first so Esc closes the viewer and does not also leave the cube section
+    const k = (e) => { if (e.key === 'Escape') { e.stopImmediatePropagation(); onClose() } }
+    window.addEventListener('keydown', k, true)
+    return () => window.removeEventListener('keydown', k, true)
+  }, [onClose])
+  return (
+    <div className="wo-view" role="dialog" aria-modal="true" aria-label={label} onClick={onClose}>
+      <video src={vol.video} poster={vol.poster} autoPlay loop muted playsInline />
+      <button ref={btn} className="wo-view-x" type="button" onClick={onClose}><T en="Close" es="Cerrar" /></button>
+    </div>
+  )
+}
+
 export default function Whiteout({ embedded = false } = {}) {
   const t = useT()
+  const [open, setOpen] = useState(null)
 
   useEffect(() => {
     if (embedded) return undefined
@@ -76,7 +95,7 @@ export default function Whiteout({ embedded = false } = {}) {
             {VOLUMES.map((v, i) => (
               <li key={v.n} className={v.video ? 'wo-vol' : 'wo-vol empty'}>
                 {v.video
-                  ? <LazyVideo className="wo-vol-media" src={v.video} poster={v.poster} width="720" height="1280" label={t(v.alt)} />
+                  ? <button type="button" className="wo-vol-open" onClick={() => setOpen(v)} aria-label={t({ en: `Watch ${t(v.name)} full screen`, es: `Ver ${t(v.name)} en pantalla completa` })}><LazyVideo className="wo-vol-media" src={v.video} poster={v.poster} width="720" height="1280" label={t(v.alt)} /></button>
                   : <div className="wo-vol-media" aria-hidden="true"><span>{v.n}</span></div>}
                 <div className="wo-vol-tx">
                   <span className="wo-mono">VOL {v.n} · {DATES[i]}</span>
@@ -125,6 +144,7 @@ export default function Whiteout({ embedded = false } = {}) {
           <Link to="/" translate="no">tonight.design →</Link>
         </div>
       </footer>
+      {open && <Viewer vol={open} label={t(open.name)} onClose={() => setOpen(null)} />}
     </div>
   )
 }
