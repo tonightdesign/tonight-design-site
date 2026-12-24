@@ -289,8 +289,12 @@ body.section #gl,body.leaving #gl{z-index:30;pointer-events:none}
 
 /* Whiteout Sessions: the whole Nightlife page, edge to edge */
 .wo-embed{margin:0}
+/* everything under the event site lines up with its left edge (the event site pads 20px, 48px from 900px) */
+.sec[data-s="nightlife"] .sw{max-width:none;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:20px}
+@media (min-width:900px){.sec[data-s="nightlife"] .sw{padding-left:48px;padding-right:48px}}
 .wo-host{display:block;min-height:100dvh}
-.wo-open{margin:0;padding:16px clamp(20px,4vw,60px)}
+.wo-open{margin:0;padding:16px max(20px,env(safe-area-inset-left,0px))}
+@media (min-width:900px){.wo-open{padding:16px 48px}}
 .wo-embed .wo-how{display:none}
 .wo-embed.show-how .wo-how{display:block}
 .wo-embed.show-how .wo-site{display:none}

@@ -64,15 +64,17 @@ export default function Whiteout({ embedded = false } = {}) {
         <Link to="/work/whiteout-sessions"><T en="About the project" es="Sobre el proyecto" /> →</Link>
       </p>
 
-      <header className="wo-hd">
-        <a className="wo-brand" href="#top" translate="no">WHITEOUT SESSIONS</a>
-        <nav aria-label={t({ en: 'Sections', es: 'Secciones' })}>
-          <a href="#volumes"><T en="Volumes" es="Volúmenes" /></a>
-          <a href="#lineup"><T en="Lineup" es="Lineup" /></a>
-          <a href="#tickets"><T en="Tickets" es="Boletos" /></a>
-        </nav>
-        <LangSwitch />
-      </header>
+      {!embedded && (
+        <header className="wo-hd">
+          <a className="wo-brand" href="#top" translate="no">WHITEOUT SESSIONS</a>
+          <nav aria-label={t({ en: 'Sections', es: 'Secciones' })}>
+            <a href="#volumes"><T en="Volumes" es="Volúmenes" /></a>
+            <a href="#lineup"><T en="Lineup" es="Lineup" /></a>
+            <a href="#tickets"><T en="Tickets" es="Boletos" /></a>
+          </nav>
+          <LangSwitch />
+        </header>
+      )}
 
       <main id="wo-main">
         <section className="wo-hero" id="top" aria-labelledby="wo-h">
@@ -82,7 +84,6 @@ export default function Whiteout({ embedded = false } = {}) {
             <p><T en="Three nights of electronic music" es="Tres noches de música electrónica" /></p>
             <p>Hirafu, Niseko</p>
             <p><T en="January and February 2027" es="Enero y febrero 2027" /></p>
-            <a className="wo-btn" href="#tickets"><T en="Tickets" es="Boletos" /> <span aria-hidden="true">→</span></a>
           </div>
         </section>
 

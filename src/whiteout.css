@@ -34,7 +34,8 @@
 .wo-sec-hd{display:grid;gap:8px}
 @media (min-width:900px){.wo-sec-hd{grid-template-columns:320px minmax(0,1fr);gap:40px;align-items:baseline}}
 .wo-sec-hd h2{margin:0;font-family:"WO Grotesk",var(--sans);font-weight:700;font-size:clamp(34px,6vw,64px);line-height:.95;letter-spacing:-.04em;text-transform:uppercase}
-.wo-sec-hd p{margin:0;color:var(--wo-dim);max-width:52ch}
+.wo-sec-hd p{margin:0;color:var(--wo-dim)}
+@media (min-width:900px){.wo-sec-hd p{white-space:nowrap}}
 
 .wo-vols{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 10px;max-width:1100px}
 @media (min-width:760px){.wo-vols{gap:32px 18px}}
