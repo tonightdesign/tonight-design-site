@@ -40,7 +40,7 @@ export function noWidow(str) {
   if (w.length < 3) return str
   const n = w.length
   const tail = w[n - 2].length + w[n - 1].length + 1
-  if (tail <= 18) w.splice(n - 2, 2, w[n - 2] + NB + w[n - 1])
+  if (tail <= 24) w.splice(n - 2, 2, w[n - 2] + NB + w[n - 1])
   const m = w.length
   if (m >= 6 && tail <= 12 && w[m - 2].length + w[m - 1].length <= 22) w.splice(m - 2, 2, w[m - 2] + NB + w[m - 1])
   return w.join(' ')
