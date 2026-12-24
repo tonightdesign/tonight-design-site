@@ -549,13 +549,9 @@ body.section .lang,body.travel .lang,body.leaving .lang{opacity:0;pointer-events
 .fd-full{padding-top:24px}
 .sec[data-s="food"] .hs-rail{align-items:flex-start}
 .fd-a{gap:clamp(20px,3.4vw,64px)} .fd-a .hs-ball{width:clamp(130px,18.5vw,290px)}
-.fd-b{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;gap:clamp(8px,2vh,28px) clamp(80px,13vw,220px)} .fd-b .hs-ball{width:min(30vh,260px)} .fd-b .hs-o{gap:14px}
-.fd-c{align-items:flex-end;align-content:center;padding-bottom:calc(50vh - 57px - min(17vw,30vh));box-sizing:border-box;gap:clamp(20px,3vw,56px)} .fd-c .hs-ball{width:clamp(110px,13vw,200px)} .fd-c .hs-o:first-child .hs-ball{width:min(34vw,60vh)}
 @media (max-width:760px){
-  .fd-a,.fd-b{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;gap:clamp(20px,5vh,52px) 20px}
-  .fd-a .hs-ball,.fd-b .hs-ball{width:min(40vw,22vh)} .fd-a .hs-o,.fd-b .hs-o{gap:12px;padding:8px}
-  .fd-c{display:grid;grid-template-columns:repeat(3,1fr);align-content:center;justify-items:center;padding:0 12px;gap:clamp(28px,6vh,56px) 0}
-  .fd-c .hs-o{gap:12px;padding:6px} .fd-c .hs-ball{width:min(28vw,150px)} .fd-c .hs-o:first-child{grid-column:1/-1} .fd-c .hs-o:first-child .hs-ball{width:min(66vw,36vh)}
+  .fd-a{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;gap:clamp(20px,5vh,52px) 20px}
+  .fd-a .hs-ball{width:min(40vw,22vh)} .fd-a .hs-o{gap:12px;padding:8px}
 }
 </style>
 
@@ -1048,7 +1044,7 @@ const fdSub=h=>`<section class="hs-blk"><h3 class="hs-sub-h">${h}</h3></section>
 const fdFull=(f,alt)=>`<div class="hs-full fd-full">${hsImg(f,alt)}</div>`;
 const FD_NAMES={shmokey:'Mr. Shmokey',mare:'Máre',kakaw:"K'in Kakaw",yuu:'YUU'};
 const FD={
-  hub:()=>`<div class="hs-orbs fd-${new URLSearchParams(location.search).get('fd')||'a'}">${Object.entries(FD_NAMES).map(([id,n])=>fdCube(id,n)).join('')}</div>`,
+  hub:()=>`<div class="hs-orbs fd-a">${Object.entries(FD_NAMES).map(([id,n])=>fdCube(id,n)).join('')}</div>`,
   shmokey:()=>`${fdTop('Mr. Shmokey','Burger restaurant, Tulum. Food photography and branded menus.')}
     ${fdSub('Food photography')}${hsRail([['shmokey-burger-1.webp','Cheeseburger'],['shmokey-burger-2.webp','Cheeseburger with onions']],'sq mf')}
     ${fdSub('Menus')}${fdFull('shmokey-storefront.webp','Storefront light box and menus')}
