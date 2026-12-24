@@ -307,6 +307,13 @@ body.section #gl,body.leaving #gl{z-index:30;pointer-events:none}
 .wo-embed.show-how .wo-how{display:block}
 .wo-embed.show-how .wo-site{display:none}
 .wo{padding:clamp(56px,10vh,120px) 0;border-bottom:1px solid var(--ru)}
+/* the project view gets the same side margins as the event site, and more air between its parts */
+.wo-how{padding:clamp(24px,5vh,48px) max(20px,env(safe-area-inset-left,0px)) clamp(72px,12vh,140px)}
+@media (min-width:900px){.wo-how{padding-left:48px;padding-right:48px}}
+.wo-how .wo-open{padding:0 0 clamp(32px,6vh,64px)}
+.wo-how .wo-head{max-width:1400px}
+.wo-how .wo-story{margin-top:clamp(64px,10vh,112px);padding-top:32px}
+.wo-how .wo-sec{margin-top:clamp(80px,12vh,140px)}
 .wo-head{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:end}
 .wo h2{font-size:clamp(44px,6.4vw,92px);line-height:1.04;margin-top:10px}
 .wo-line{font-family:var(--mono);font-size:clamp(18px,2vw,22px);letter-spacing:-.02em;margin-top:14px}
@@ -326,7 +333,7 @@ body.section #gl,body.leaving #gl{z-index:30;pointer-events:none}
 .vol.empty .vol-media span{font-family:var(--mono);font-size:28px;color:var(--ed)}
 .vol-nm{font-family:var(--mono);font-size:15px} .vol-n{color:var(--ac);margin-right:6px} .vol-nm .dim{color:var(--mu)}
 .vol-tx{font-size:13px;line-height:1.45;color:var(--mu)}
-.wo-four{gap:12px}
+.wo-four{gap:12px;max-width:900px}
 .site.dark{border-color:#2d3333;background:#111} .site.dark .bar{border-color:#2d3333;color:#8b9595} .site.dark .bar i{background:#2d3333}
 
 /* Photography v2: full-bleed panoramas, tight frames, numbers on hover */
@@ -707,10 +714,14 @@ function nameAtlas(){
   const C=1024, src=document.createElement('canvas'); src.width=C*3; src.height=C*2; const x=src.getContext('2d');
   x.fillStyle='#000'; x.fillRect(0,0,C*3,C*2);
   const font=s=>`600 ${s}px Inter, "Aktiv Grotesk", system-ui, sans-serif`;
-  FACES.forEach((F,i)=>{ const cx=(i%3)*C+C/2, cy=Math.floor(i/3)*C+C/2+8, txt=T(F.name).toUpperCase(); let size=112;
+  FACES.forEach((F,i)=>{ const cx=(i%3)*C+C/2, cy=Math.floor(i/3)*C+C/2+8, txt=T(F.name).toUpperCase();
+    // Whiteout Sessions sits on two lines, bigger, so it reads at a glance; the rest stay on one line
+    const lines=F.id==='nightlife'&&txt.includes(' ')?txt.split(' '):[txt];
+    let size=lines.length>1?150:112;
     x.font=font(size); try{ x.letterSpacing='-1px'; }catch(e){}
-    const w=x.measureText(txt).width; if(w>780){ size=Math.floor(size*780/w); x.font=font(size); }
-    x.fillStyle='#fff'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(txt,cx,cy); });
+    const w=Math.max(...lines.map(l=>x.measureText(l).width)); if(w>780){ size=Math.floor(size*780/w); x.font=font(size); }
+    x.fillStyle='#fff'; x.textAlign='center'; x.textBaseline='middle';
+    const lh=size*1.02; lines.forEach((l,k)=>x.fillText(l,cx,cy+(k-(lines.length-1)/2)*lh)); });
   const c=document.createElement('canvas'); c.width=C*3; c.height=C*2; const y=c.getContext('2d');
   y.filter='blur(6px)'; y.drawImage(src,0,0);
   const t=new THREE.CanvasTexture(c); t.anisotropy=8; t.colorSpace=THREE.NoColorSpace; return t;
@@ -1021,10 +1032,7 @@ const WOHOW=()=>{ const o=WO; return `<article class="wo wo-how"><p class="wo-op
       :`<li class="vol empty"><div class="vol-media" aria-hidden="true"><span>${n}</span></div><span class="vol-nm"><span class="vol-n">Vol ${n}</span> <span class="dim">Coming soon</span></span></li>`).join('')}</ol></section>
   <section class="wo-sec rv"><div class="wo-sec-hd"><h3>From the photo</h3><p>Every volume starts with one of my night or powder shots. The rider is cut out so the light can pass behind and in front of him.</p></div>
     <div class="row wo-four">${o.photo.map(x=>fig(x)).join('')}</div></section>
-  <section class="wo-sec rv"><div class="wo-sec-hd"><h3>The event site</h3><p>The identity carried onto the web: the sphere turns in the header, then the volumes, the lineup and the tickets.</p></div>
-    <figure class="site dark"><div class="bar"><i></i><i></i><i></i><span>tonight.design/whiteout</span></div><div class="scr" tabindex="0" aria-label="Scroll the Whiteout Sessions event page"><img src="/work/whiteout-site-full-v2.webp" width="1200" height="2882" alt="The Whiteout Sessions event page" loading="lazy" decoding="async"></div></figure>
-    <p><a class="btn ghost" href="https://tonight.design/whiteout" target="_blank" rel="noopener">Open the event site ${AR}</a></p></section>
-</article>`; };;
+  </article>`; };;
 const PJ=it=>`<article class="pj"><div class="pj-hd"><span class="lab">${it.tag}</span><h2>${esc(it.name)}</h2><p class="ln">${it.line}</p><p class="tx">${it.x}</p></div><div class="pj-im">${rows(it)}</div></article>`;
 
 /* Hospitality: a landing with Ahau Collection on the left and La Reserva on the right. Each opens its own page inside this section. */
