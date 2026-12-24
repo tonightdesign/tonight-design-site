@@ -311,10 +311,14 @@ body.section #gl,body.leaving #gl{z-index:30;pointer-events:none}
 .wo-how{padding:clamp(24px,5vh,48px) max(20px,env(safe-area-inset-left,0px)) clamp(72px,12vh,140px)}
 @media (min-width:900px){.wo-how{padding-left:48px;padding-right:48px}}
 .wo-how .wo-open{padding:0 0 clamp(32px,6vh,64px)}
-.wo-how .wo-head{max-width:1400px;grid-template-columns:minmax(0,1fr) minmax(220px,340px);align-items:start}
-.wo-how .wo-facts{margin-top:clamp(28px,4vh,44px);max-width:520px}
-.wo-head-v{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;background:#000}
-@media (max-width:760px){.wo-how .wo-head{grid-template-columns:1fr}.wo-head-v{max-width:300px}}
+/* title, line and intro each get room; the facts sit to the right, level with the intro */
+.wo-how .wo-head{grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:clamp(32px,6vw,120px);align-items:end}
+.wo-how h2{font-size:clamp(44px,5.6vw,84px);line-height:1;margin-top:18px}
+.wo-how .wo-line{margin-top:clamp(22px,3vh,32px)}
+.wo-how .wo-intro{margin-top:16px;line-height:1.65;max-width:56ch}
+.wo-how .wo-facts{gap:14px;padding-top:20px}
+.wo-how .wo-facts div{grid-template-columns:84px minmax(0,1fr)}
+@media (max-width:760px){.wo-how .wo-head{grid-template-columns:1fr}.wo-how .wo-facts{margin-top:8px}}
 .wo-how .wo-story{margin-top:clamp(64px,10vh,112px);padding-top:32px}
 .wo-how .wo-sec{margin-top:clamp(80px,12vh,140px)}
 .wo-head{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:end}
@@ -1027,9 +1031,8 @@ function head(F){ return `<header class="sh"><button class="sb" id="shome">tonig
 const HERO=F=>`<div class="hero"><h1>${F.name}</h1>${F.intro?`<p class="intro">${F.intro}</p>`:''}</div>`;
 const WOR=()=>`<div class="wo-embed"><div class="wo-site"><div class="wo-host"></div></div>${WOHOW()}</div>`;
 const WOHOW=()=>{ const o=WO; return `<article class="wo wo-how"><p class="wo-open"><a href="#" class="btn ghost" onclick="this.closest('.wo-embed').classList.remove('show-how');return false">Back to the event site</a></p>
-  <div class="wo-head rv"><div><span class="lab">${o.tag}</span><h2>${o.name}</h2><p class="wo-line">${o.line}</p><p class="wo-intro">${o.intro}</p>
+  <div class="wo-head rv"><div><span class="lab">${o.tag}</span><h2>${o.name}</h2><p class="wo-line">${o.line}</p><p class="wo-intro">${o.intro}</p></div>
     <dl class="wo-facts">${o.facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
-    <video class="wo-head-v" src="/work/whiteout-revolution-909-v2.mp4" poster="/work/whiteout-revolution-909-v2-poster.webp" width="720" height="1280" muted loop playsinline autoplay preload="metadata" aria-label="Revolution 909, animated story"></video></div>
   <ol class="wo-story rv">${o.story.map(([k,v])=>`<li><h3>${k}</h3><p>${v}</p></li>`).join('')}</ol>
   <section class="wo-sec rv"><div class="wo-sec-hd"><h3>The volumes</h3><p>One story per night. The light forms move on the beat of the track each one is scored to.</p></div>
     <ol class="vols">${o.vols.map(([n,nm,note,v])=>v?`<li class="vol"><video src="/work/${v}.mp4" poster="/work/${v}-poster.webp" width="720" height="1280" muted loop playsinline preload="none" aria-label="${nm}, animated story"></video><span class="vol-nm"><span class="vol-n">Vol ${n}</span> ${nm}</span><span class="vol-tx">${note}</span></li>`
