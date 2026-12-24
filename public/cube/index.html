@@ -1088,38 +1088,113 @@ const FD={
     ${fdSub('Meta ads, the doodles')}${hsRail([y('ad-cocktail-story','Cocktail ad'),y('ad-food-story','Sushi ad'),y('ad-dj-story','Vinyl ad'),y('ad-space-story','Table booking ad')],'mf')}
     ${fdSub('Meta ads, music by night')}${hsRail([[`../yuu/ads/img/${l==='es'?'o1-week-es':'v-ad4-en'}.webp`,'Weekly music ad'],y('w1-week','Weekly music ad')],'mf')}${hsCta}`; }
 };
-/* Hospitality orbs: the cube's chrome, round. Same material, engraving and free rotation as the home cube: drag any way, it coasts, then the nearest name rolls upright; hover lifts, click enters */
+/* Hospitality orbs: the cube's chrome, round. Same light and free rotation as the home cube, a material of its own: drag any way, it coasts, then the nearest name rolls upright; hover lifts, click enters */
 let orbStop=null;
-// the venue's name on all six faces, same 3 x 2 atlas layout as the home cube; long names take two lines
-function nameCubeAtlas(name){
-  const C=512, src=document.createElement('canvas'); src.width=C*3; src.height=C*2; const x=src.getContext('2d'); x.fillStyle='#000'; x.fillRect(0,0,C*3,C*2);
-  const w=name.toUpperCase().split(' '); let L=[w.join(' ')];
-  if(L[0].length>11){ let best=1e9; for(let i=1;i<w.length;i++){ const p=[w.slice(0,i).join(' '),w.slice(i).join(' ')], m=Math.max(p[0].length,p[1].length); if(m<best){ best=m; L=p; } } }
-  const font=s=>`600 ${s}px Inter, "Aktiv Grotesk", system-ui, sans-serif`; let size=84; x.font=font(size);
-  const wd=Math.max(...L.map(s=>x.measureText(s).width)); if(wd>420) size=Math.floor(size*420/wd); x.font=font(size);
-  x.fillStyle='#fff'; x.textAlign='center'; x.textBaseline='middle';
-  for(let i=0;i<6;i++){ const cx=(i%3)*C+C/2, cy=Math.floor(i/3)*C+C/2+size*.05; L.forEach((s,j)=>x.fillText(s,cx,cy+(j-(L.length-1)/2)*size*1.12)); }
-  const c=document.createElement('canvas'); c.width=C*3; c.height=C*2; const y=c.getContext('2d'); y.filter='blur(2.5px)'; y.drawImage(src,0,0);
-  const tx=new THREE.CanvasTexture(c); tx.anisotropy=8; tx.colorSpace=THREE.NoColorSpace; return tx;
+// every business has its own material, with its real logo carved in: heat marked steel, sea, hammered bronze, vinyl, mother of pearl, obsidian
+// c colour, r roughness, cc clearcoat, liq ripple at rest, mo how much it ripples in motion. Logos: /work/cube-<id>.webp (R depth, G wide blur, B where anything is carved)
+const FIN={ shmokey:{id:1,c:0x4a4442,r:.24,cc:.3,liq:.06,mo:.5}, mare:{id:2,c:0xffffff,r:.02,cc:1,liq:.13,mo:1}, kakaw:{id:3,c:0x7d4826,r:.25,cc:.15,liq:.03,mo:.3},
+  yuu:{id:4,c:0x3a3a3d,r:.17,cc:.4,liq:0,mo:0}, ahau:{id:8,c:0xf1ebe4,r:.12,cc:1,liq:.09,mo:.8}, lr:{id:6,c:0x17110e,r:.05,cc:1,liq:.02,mo:.35} };
+function finMat(F,uT,uLiquid,uM){
+  const m=new THREE.MeshPhysicalMaterial({color:F.c,metalness:1,roughness:F.r,clearcoat:F.cc,clearcoatRoughness:.05,envMapIntensity:1.25});
+  m.customProgramCacheKey=()=>'fin'+F.id;
+  m.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,{uT,uLiquid,uM,uD:{value:.04},uCut:{value:new THREE.Vector3(.93,.9,.83)},uAx:{value:AX},uAy:{value:AY},uFN:{value:FN}});
+  sh.vertexShader='varying vec3 vObj; varying vec3 vON; varying vec3 vVO; varying vec3 vL;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vObj=position; vON=normal; vVO=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz-position; vL=transpose(mat3(modelMatrix))*vec3(-.34,.62,.72);');
+  sh.fragmentShader=`#define FIN ${F.id}
+#define STEPS ${LITE?22:36}
+varying vec3 vObj; varying vec3 vON; varying vec3 vVO; varying vec3 vL; uniform vec3 uCut; uniform float uT; uniform float uLiquid; uniform float uD; uniform mat3 normalMatrix; uniform sampler2D uM; uniform vec3 uAx[6]; uniform vec3 uAy[6]; uniform vec3 uFN[6];
+float eF=0., eW=0., eAO=1., eLit=0., eIn=0.; vec2 eS=vec2(0.); vec3 eAx=vec3(1,0,0), eAy=vec3(0,1,0), eN=vec3(0,0,1); vec2 fuv; float fe;
+float h1(vec3 p){ return fract(sin(dot(p,vec3(12.98,78.23,37.72)))*43758.55); }
+float vn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z); }
+void etch(){
+  int k=0; float b=-2.; for(int i=0;i<6;i++){ float d=dot(normalize(vON),uFN[i]); if(d>b){ b=d; k=i; } }
+  eAx=uAx[k]; eAy=uAy[k]; eN=uFN[k]; fuv=vec2(dot(vObj,eAx),dot(vObj,eAy)); fe=max(abs(fuv.x),abs(fuv.y));
+  vec2 uv=fuv/1.8+.5; vec2 gx=dFdx(uv), gy=dFdy(uv);
+  if(b<.97||fe>.88||textureGrad(uM,uv,gx,gy).b<.01) return; // nothing carved near here: skip the work
+  // carved relief: walk the eye ray down into the cut until it meets a wall or the floor
+  vec3 V=normalize(vVO); vec2 dir=-vec2(dot(V,eAx),dot(V,eAy))/max(dot(V,eN),.25)/1.8;
+  float z=0., pz=0.; vec2 p=uv; float hh=0.;
+  for(int i=0;i<=STEPS;i++){ z=uD*float(i)/float(STEPS); p=uv+dir*z; hh=textureGrad(uM,p,gx,gy).r*uD; if(z>=hh) break; pz=z; }
+  for(int i=0;i<7;i++){ float mz=.5*(pz+z); hh=textureGrad(uM,uv+dir*mz,gx,gy).r*uD; if(mz>=hh) z=mz; else pz=mz; }
+  p=uv+dir*z; float t=3./1024.; vec4 s=textureGrad(uM,p,gx,gy);
+  eS=vec2(textureGrad(uM,p+vec2(t,0),gx,gy).r-textureGrad(uM,p-vec2(t,0),gx,gy).r,textureGrad(uM,p+vec2(0,t),gx,gy).r-textureGrad(uM,p-vec2(0,t),gx,gy).r)*uD/(2.*t*1.8);
+  eF=z/uD; eIn=smoothstep(.05,.36,eF); eAO=mix(.62,1.,smoothstep(.35,.95,s.g));
+  // shadow: from the point in the cut, look toward the light past the rim
+  vec3 L=normalize(vL); vec3 Lt=vec3(dot(L,eAx),dot(L,eAy),dot(L,eN)); float lit=smoothstep(0.,.25,Lt.z); vec2 ld=Lt.xy/max(Lt.z,.22)/1.8;
+  for(int i=1;i<=14;i++){ float up=z*float(i)/14.; float hz=textureGrad(uM,p+ld*up,gx,gy).r*uD; lit=min(lit,1.-smoothstep(0.,uD*.22,(z-up)-hz)); }
+  vec3 Nt=normalize(vec3(eS,1.)); eLit=max(dot(Nt,Lt),0.)*lit;
 }
+vec3 fN=vec3(0.), fB=vec3(0.); float fR=0.;
+void finish(inout vec3 col){
+#if FIN==1
+  float n=vn(vObj*1.5+4.)*.75+vn(vObj*3.4)*.25; vec2 af=abs(fuv); float ce=length(pow(af,vec2(5.))); ce=pow(ce,.2); float q=smoothstep(.6,1.12,ce+(n-.5)*.42);
+  vec3 straw=vec3(.5,.27,.1), plum=vec3(.26,.1,.13), blue=vec3(.13,.18,.3);
+  vec3 h=mix(col,straw,smoothstep(.0,.42,q)); h=mix(h,plum,smoothstep(.36,.68,q)); h=mix(h,blue,smoothstep(.62,1.,q)); col=mix(col,h,.9); fR=(n-.5)*.12;
+#elif FIN==3
+  vec3 P=vObj*4.1, ip=floor(P); float wt=0.; vec3 acc=vec3(0.); for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){ vec3 g=ip+vec3(x,y,z); vec3 c=g+.5+.4*(vec3(h1(g),h1(g+7.),h1(g+13.))*2.-1.)-P; float w=exp(-7.*dot(c,c)); acc+=c*w; wt+=w; }
+  fN=-acc/wt*mix(.08,.26,smoothstep(.12,.6,abs(fuv.y))); col*=.88+.24*vn(vObj*2.); fR=.04*(vn(vObj*7.)-.5);
+#elif FIN==4
+  float r=length(fuv); float w=smoothstep(.0,.02,r-.1)*(1.-smoothstep(.9,.97,fe)); float band=smoothstep(.46,.5,abs(fract(r*5.5)-.5)); 
+  vec2 rd=fuv/max(r,1e-3); float gf=${LITE?'26.':'38.'}; float a=fwidth(r)*gf; fN=(eAx*rd.x+eAy*rd.y)*sin(r*gf*6.2832)*.2*w*(1.-band)*(1.-smoothstep(.4,1.,a)); fR=w*.1*(1.-band);
+#elif FIN==5
+  fR=.05*(vn(vObj*vec3(3.))-.5);
+#elif FIN==2
+  col=mix(vec3(.05,.2,.36),vec3(.42,.72,.78),smoothstep(-1.05,1.05,vObj.y+.25*sin(vObj.x*2.3+vObj.z*1.7))); fB=mix(vec3(.0,.008,.026),vec3(.001,.03,.046),smoothstep(-1.,1.1,vObj.y+.2*sin(vObj.x*2.)+.12*sin(vObj.y*7.+2.*sin(vObj.x*2.1))));
+#elif FIN==6
+  // mahogany obsidian: black glass, brown flow inside it, broad shell shaped fracture ripples
+  vec3 w=vObj*1.25+1.1*vec3(vn(vObj*1.3+3.),vn(vObj*1.3+9.),vn(vObj*1.3+15.)); float n=vn(w*vec3(1.1,3.2,1.1)+2.)*.65+vn(w*vec3(2.6,8.,2.6))*.35;
+  float br=smoothstep(.45,.72,n); col=mix(vec3(.045,.036,.032),vec3(.26,.12,.07),br); fB=vec3(.026,.0085,.0035)*br+vec3(.002); vec3 c0=vec3(1.5,1.7,1.4); float rr=length(vObj-c0); fN=normalize(vObj-c0)*sin(rr*8.+1.2*vn(vObj*2.))*.03;
+#elif FIN==8
+  float n=vn(vObj*1.6+vn(vObj*2.2)*1.5)*6.2832*1.6+dot(normalize(vVO),normalize(vON))*5.; col*=mix(vec3(1.),.72+.38*cos(n+vec3(0.,2.1,4.2)),.42);
+#endif
+}
+`+sh.fragmentShader
+   .replace('#include <color_fragment>','#include <color_fragment>\n etch(); finish(diffuseColor.rgb);')
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=clamp(mix(roughnessFactor+fR,.34,eF*.8),.02,1.);')
+   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+    { vec3 q=vObj*1.35; float mm=1.;
+#if FIN==2
+      q=vObj*vec3(1.5,3.1,1.5);
+#endif
+      vec3 g=vec3(sin(q.y*2.1+q.z*1.6+uT*.21)+.6*sin(q.z*3.7-q.x*1.1-uT*.17),sin(q.z*2.3+q.x*1.4-uT*.19)+.6*sin(q.x*3.3+q.y*1.2+uT*.15),sin(q.x*1.8+q.y*2.5+uT*.23)+.6*sin(q.y*3.9-q.z*1.3-uT*.13));
+#if FIN==2
+      g+=.45*vec3(sin(q.y*6.3+2.*sin(q.x*2.1)),sin(q.x*3.1+q.y*7.7+1.7*sin(q.z*2.3)),sin(q.y*5.9+1.8*sin(q.x*1.7)));
+#endif
+      vec3 gv=normalize(normalMatrix*g+1e-5); normal=normalize(normal+uLiquid*(1.-eF*.8)*(length(g)*.6)*(gv-dot(gv,normal)*normal));
+      vec3 gn=normalize(normalMatrix*vON); vec3 sp=sign(vObj)*pow(max(abs(vObj),vec3(1e-4)),vec3(9.)); vec3 sn=normalize(normalMatrix*sp);
+      normal=normalize(sn+(normal-gn)); normal=normalize(normal+normalMatrix*fN*(1.-eF*.7));
+      normal=normalize(normal+normalMatrix*(eS.x*eAx+eS.y*eAy)*1.15); }`)
+   .replace('#include <clearcoat_normal_fragment_begin>','vec3 clearcoatNormal = normal;')
+   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n #ifdef USE_CLEARCOAT\n material.clearcoat*=1.-eF*.9;\n #endif')
+   .replace('#include <opaque_fragment>',`
+#if FIN==4
+     { vec3 R=reflect(-normalize(vViewPosition),normal); float s=pow(max(dot(R,normalize(vec3(.75,-.25,.6))),0.),16.); outgoingLight+=vec3(.8,.07,.03)*s*.16*(1.-eF); float s2=pow(max(dot(R,normalize(vec3(-.5,-.75,.4))),0.),7.); outgoingLight+=vec3(.7,.07,.03)*s2*.1*(1.-eF); }
+#endif
+     outgoingLight+=fB;
+     { vec3 cut=uCut*(.2+1.15*pow(eLit,1.05))*eAO; outgoingLight=mix(outgoingLight,cut,eIn); }
+     #include <opaque_fragment>`);
+  };
+  return m; }
+const BLANK=new THREE.DataTexture(new Uint8Array(4),1,1);
 const ORB0=[[.36,-.5],[.34,.44],[.36,-.4],[.34,.5]]; // each cube starts at its own angle, a named face toward the viewer
 function orbsInit(root){
   const cells=[...root.querySelectorAll('.hs-ball')]; if(!cells.length) return;
   const geo=new RoundedBoxGeometry(2,2,2,14,RAD), made=[], ro=new ResizeObserver(()=>made.forEach(o=>o.fit()));
-  let raf=0, dead=false;
+  // small canvases, so they are drawn finer than the screen and scaled down for clean carved edges; eased back if the device can't keep up
+  const dpr=devicePixelRatio||1; let raf=0, dead=false, opr=LITE?Math.min(3.5,dpr*1.3):Math.min(3,dpr*(FF?1.5:2)), n0=0, tA=0;
   cells.forEach((cell,i)=>{
     const cv=document.createElement('canvas'); cv.className='hs-cv'; cell.appendChild(cv);
-    let R; try{ R=new THREE.WebGLRenderer({canvas:cv,antialias:!LITE,alpha:true,powerPreference:'high-performance'}); }catch(e){ cv.remove(); return; }
-    R.setPixelRatio(PR); R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1;
+    let R; try{ R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'}); }catch(e){ cv.remove(); return; }
+    R.setPixelRatio(opr); R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1;
     const sc=new THREE.Scene();
     const hsBtn=cell.closest('.hs-o');
     sc.environment=studioEnv(R);
     const cam=new THREE.PerspectiveCamera(28,1,.05,100); cam.position.set(0,0,5.2); cam.lookAt(0,0,0);
-    const uT={value:0}, uLiquid={value:.11}, uAtlas={value:nameCubeAtlas(cell.closest('.hs-o').getAttribute('aria-label'))}, m=chromeMat({uT,uLiquid,uAtlas});
+    const F=FIN[hsBtn.dataset.hs], uT={value:0}, uLiquid={value:F.liq}, uM={value:BLANK}, m=finMat(F,uT,uLiquid,uM);
+    new THREE.TextureLoader().load(`/work/cube-${hsBtn.dataset.hs}.webp`,x=>{ if(dead){ x.dispose(); return; } x.colorSpace=THREE.NoColorSpace; x.anisotropy=8; uM.value=x; if(reduce) draw(0); });
     const q0=new THREE.Quaternion().setFromEuler(new THREE.Euler(...ORB0[i%4],0,'XYZ'));
     const holder=new THREE.Group(); holder.add(new THREE.Mesh(geo,m)); holder.scale.setScalar(.7); sc.add(holder);
     const btn=cell.closest('.hs-o');
-    const o={cell,btn,R,sc,cam,holder,uT,uLiquid,hov:0,hovT:0,q:q0,qd:q0.clone(),vy:0,vp:0,drag:null,moved:0,last:0,fit(){ const W=cell.clientWidth||1,H=cell.clientHeight||1; R.setSize(W,H,false); cam.aspect=W/H; cam.updateProjectionMatrix(); }};
+    const o={cell,btn,F,R,sc,cam,holder,uT,uLiquid,hov:0,hovT:0,q:q0,qd:q0.clone(),vy:0,vp:0,drag:null,moved:0,last:0,fit(){ const W=cell.clientWidth||1,H=cell.clientHeight||1; R.setSize(W,H,false); cam.aspect=W/H; cam.updateProjectionMatrix(); }};
     btn.addEventListener('pointerenter',()=>{ o.hovT=1; }); btn.addEventListener('pointerleave',()=>{ o.hovT=0; });
     btn.addEventListener('focus',()=>{ o.hovT=1; }); btn.addEventListener('blur',()=>{ o.hovT=0; });
     btn.addEventListener('pointerdown',e=>{ if(e.button>0) return; o.drag={x:e.clientX,y:e.clientY,t:performance.now()}; o.moved=0; o.vy=o.vp=0; try{ btn.setPointerCapture(e.pointerId); }catch(_){} btn.classList.add('grab'); });
@@ -1139,14 +1214,16 @@ function orbsInit(root){
     if(!o.drag){ spin(o.vy*dt*60,o.vp*dt*60,o.q); const f=Math.pow(.14,dt); o.vy*=f; o.vp*=f; if(!reduce) level(dt,Math.hypot(o.vy,o.vp),o.q); }
     o.hov+=(o.hovT-o.hov)*.12; if(!o.absorb) o.holder.scale.setScalar(.7*(1+.05*o.hov));
     o.qd.slerp(o.q,reduce?1:1-Math.pow(.0004,dt)); o.holder.quaternion.copy(o.qd);
-    o.uT.value=t; o.uLiquid.value=.11+Math.min(.5,Math.hypot(o.vy,o.vp)*2)+.12*o.hov;
+    o.uT.value=t; o.uLiquid.value=o.F.liq+o.F.mo*(Math.min(.4,Math.hypot(o.vy,o.vp)*2)+.06*o.hov);
     if(o.pop) popStep(o,performance.now());
     o.R.render(o.sc,o.cam); });
   const stop=()=>{ dead=true; cancelAnimationFrame(raf); ro.disconnect(); made.forEach(o=>{ o.R.dispose(); o.R.forceContextLoss(); }); geo.dispose(); if(orbStop===stop) orbStop=null; };
   orbStop=stop;
   const t0=performance.now();
   if(reduce){ draw(0); return; }
-  const loop=now=>{ if(dead) return; if(!made[0].cell.isConnected){ stop(); return; } draw((now-t0)/1000); raf=requestAnimationFrame(loop); };
+  const loop=now=>{ if(dead) return; if(!made[0].cell.isConnected){ stop(); return; } draw((now-t0)/1000);
+    if(++n0===30) tA=now; else if(n0===75){ if((now-tA)/45>24&&opr>1){ opr=Math.max(1,opr*.7); made.forEach(o=>{ o.R.setPixelRatio(opr); o.fit(); }); } n0=0; }
+    raf=requestAnimationFrame(loop); };
   raf=requestAnimationFrame(loop);
 }
 
