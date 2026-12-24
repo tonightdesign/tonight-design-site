@@ -1194,7 +1194,7 @@ function orbsInit(root){
     const q0=new THREE.Quaternion().setFromEuler(new THREE.Euler(...ORB0[i%4],0,'XYZ'));
     const holder=new THREE.Group(); holder.add(new THREE.Mesh(geo,m)); holder.scale.setScalar(.7); sc.add(holder);
     const btn=cell.closest('.hs-o');
-    const o={cell,btn,F,R,sc,cam,holder,uT,uLiquid,hov:0,hovT:0,q:q0,qd:q0.clone(),vy:0,vp:0,drag:null,moved:0,last:0,fit(){ const W=cell.clientWidth||1,H=cell.clientHeight||1; R.setSize(W,H,false); cam.aspect=W/H; cam.updateProjectionMatrix(); }};
+    const o={i,sway:0,cell,btn,F,R,sc,cam,holder,uT,uLiquid,hov:0,hovT:0,q:q0,qd:q0.clone(),vy:0,vp:0,drag:null,moved:0,last:0,fit(){ const W=cell.clientWidth||1,H=cell.clientHeight||1; R.setSize(W,H,false); cam.aspect=W/H; cam.updateProjectionMatrix(); }};
     btn.addEventListener('pointerenter',()=>{ o.hovT=1; }); btn.addEventListener('pointerleave',()=>{ o.hovT=0; });
     btn.addEventListener('focus',()=>{ o.hovT=1; }); btn.addEventListener('blur',()=>{ o.hovT=0; });
     btn.addEventListener('pointerdown',e=>{ if(e.button>0) return; o.drag={x:e.clientX,y:e.clientY,t:performance.now()}; o.moved=0; o.vy=o.vp=0; try{ btn.setPointerCapture(e.pointerId); }catch(_){} btn.classList.add('grab'); });
@@ -1214,6 +1214,10 @@ function orbsInit(root){
     if(!o.drag){ spin(o.vy*dt*60,o.vp*dt*60,o.q); const f=Math.pow(.14,dt); o.vy*=f; o.vp*=f; if(!reduce) level(dt,Math.hypot(o.vy,o.vp),o.q); }
     o.hov+=(o.hovT-o.hov)*.12; if(!o.absorb) o.holder.scale.setScalar(.7*(1+.05*o.hov));
     o.qd.slerp(o.q,reduce?1:1-Math.pow(.0004,dt)); o.holder.quaternion.copy(o.qd);
+    if(!reduce){ // at rest: a slow sway of under two degrees, so the light glides over the material; it fades out while a hand is on the cube or it is still coasting
+      const calm=o.drag||o.pop?0:1-Math.min(1,Math.hypot(o.vy,o.vp)*40); o.sway+=(calm-o.sway)*Math.min(1,dt*1.2);
+      const p=o.i*1.9; _q.setFromAxisAngle(YA,.03*o.sway*Math.sin(t*(.52+.05*o.i)+p)); o.holder.quaternion.premultiply(_q);
+      _q.setFromAxisAngle(XA,.018*o.sway*Math.sin(t*(.37+.04*o.i)+p*1.7)); o.holder.quaternion.premultiply(_q); }
     o.uT.value=t; o.uLiquid.value=o.F.liq+o.F.mo*(Math.min(.4,Math.hypot(o.vy,o.vp)*2)+.06*o.hov);
     if(o.pop) popStep(o,performance.now());
     o.R.render(o.sc,o.cam); });
