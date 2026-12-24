@@ -1037,48 +1037,32 @@ const HS={
 };
 /* Hospitality orbs: the cube's chrome, round. Same tint, roughness, clearcoat and liquid ripple; drag to turn with inertia, hover lifts, click enters */
 let orbStop=null;
-function orbMaterial(photo){
-  const uT={value:0}, uLiquid={value:.11}, uPhoto={value:photo};
-  const AX=[],AY=[],FN=[];
-  PLACE.forEach(P=>{ const m=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...P.rot)); const a=new THREE.Vector3(),b=new THREE.Vector3(),n=new THREE.Vector3(); m.extractBasis(a,b,n); AX.push(a); AY.push(b); FN.push(n); });
+function orbMaterial(){
+  const uT={value:0}, uLiquid={value:.11};
   const m=new THREE.MeshPhysicalMaterial({color:0xe3e6e9,metalness:1,roughness:.035,clearcoat:1,clearcoatRoughness:.02,
     iridescence:.22,iridescenceIOR:1.45,iridescenceThicknessRange:[220,520],envMapIntensity:1.25});
   m.onBeforeCompile=sh=>{
-    Object.assign(sh.uniforms,{uT,uLiquid,uPhoto,uAx:{value:AX},uAy:{value:AY},uFN:{value:FN}});
+    Object.assign(sh.uniforms,{uT,uLiquid});
     sh.vertexShader='varying vec3 vObj; varying vec3 vON;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vObj=position; vON=normal;');
-    sh.fragmentShader=`varying vec3 vObj; varying vec3 vON; uniform float uT; uniform float uLiquid; uniform mat3 normalMatrix;
-uniform sampler2D uPhoto; uniform vec3 uAx[6]; uniform vec3 uAy[6]; uniform vec3 uFN[6];
-float pM=0.; vec3 pC=vec3(0.);
-void photo(){
-  int k=0; float b=-2.;
-  for(int i=0;i<6;i++){ float d=dot(normalize(vON),uFN[i]); if(d>b){ b=d; k=i; } }
-  vec2 uv=vec2(dot(vObj,uAx[k]),dot(vObj,uAy[k]))/1.8+.5;
-  pM=step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.)*smoothstep(.9,.98,b);
-  int r=k/3; vec2 cell=vec2(float(k-3*r),float(r));
-  pC=texture2D(uPhoto,vec2((cell.x+clamp(uv.x,.002,.998))/3.,1.-(cell.y+1.-clamp(uv.y,.002,.998))/2.)).rgb;
-}
-`+sh.fragmentShader
-      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n photo();')
+    sh.fragmentShader='varying vec3 vObj; varying vec3 vON; uniform float uT; uniform float uLiquid; uniform mat3 normalMatrix;\n'+sh.fragmentShader
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       { vec3 q=vObj*1.35;
         vec3 g=vec3(sin(q.y*2.1+q.z*1.6+uT*.21)+.6*sin(q.z*3.7-q.x*1.1-uT*.17),
                     sin(q.z*2.3+q.x*1.4-uT*.19)+.6*sin(q.x*3.3+q.y*1.2+uT*.15),
                     sin(q.x*1.8+q.y*2.5+uT*.23)+.6*sin(q.y*3.9-q.z*1.3-uT*.13));
         vec3 gv=normalize(normalMatrix*g+1e-5);
-        normal=normalize(normal+uLiquid*(1.-pM*.8)*(gv-dot(gv,normal)*normal));
+        normal=normalize(normal+uLiquid*(gv-dot(gv,normal)*normal));
         vec3 gn=normalize(normalMatrix*vON);
         vec3 sp=sign(vObj)*pow(max(abs(vObj),vec3(1e-4)),vec3(9.));
         vec3 sn=normalize(normalMatrix*sp);
         normal=normalize(sn+(normal-gn)); }`)
-      .replace('#include <clearcoat_normal_fragment_begin>','vec3 clearcoatNormal = normal;')
-      .replace('#include <opaque_fragment>',`outgoingLight=mix(outgoingLight,pC*1.2+outgoingLight*.09,pM);
-      #include <opaque_fragment>`);
+      .replace('#include <clearcoat_normal_fragment_begin>','vec3 clearcoatNormal = normal;');
   };
-  return {m,uT,uLiquid,uPhoto};
+  return {m,uT,uLiquid};
 }
 function orbsInit(root){
   const cells=[...root.querySelectorAll('.hs-ball')]; if(!cells.length) return;
-  const geo=new RoundedBoxGeometry(2,2,2,14,RAD), made=[], tex=[], ro=new ResizeObserver(()=>made.forEach(o=>o.fit()));
+  const geo=new RoundedBoxGeometry(2,2,2,14,RAD), made=[], ro=new ResizeObserver(()=>made.forEach(o=>o.fit()));
   let raf=0, dead=false;
   cells.forEach((cell,i)=>{
     const cv=document.createElement('canvas'); cv.className='hs-cv'; cell.appendChild(cv);
@@ -1087,10 +1071,8 @@ function orbsInit(root){
     const sc=new THREE.Scene();
     const hsBtn=cell.closest('.hs-o');
     sc.environment=studioEnv(R);
-    const ph=new THREE.DataTexture(new Uint8Array([8,9,10,255]),1,1); ph.needsUpdate=true; tex.push(ph); const phU={ph};
-    const im=new Image(); im.onload=()=>{ if(dead) return; const t=new THREE.Texture(im); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy()); t.needsUpdate=true; tex.push(t); phU.u.value=t; }; im.src='/work/hub-'+(hsBtn.dataset.hs==='lr'?'lr':'ahau')+'.webp';
     const cam=new THREE.PerspectiveCamera(28,1,.05,100); cam.position.set(0,0,5.2); cam.lookAt(0,0,0);
-    const {m,uT,uLiquid,uPhoto}=orbMaterial(ph); phU.u=uPhoto;
+    const {m,uT,uLiquid}=orbMaterial();
     const holder=new THREE.Group(); holder.rotation.order='XYZ'; holder.add(new THREE.Mesh(geo,m)); holder.scale.setScalar(.7); sc.add(holder);
     const btn=cell.closest('.hs-o');
     const o={cell,btn,R,sc,cam,holder,uT,uLiquid,hov:0,hovT:0,yaw:.62+i*.5,pitch:.42,vy:0,vp:0,drag:null,moved:0,last:0,fit(){ const W=cell.clientWidth||1,H=cell.clientHeight||1; R.setSize(W,H,false); cam.aspect=W/H; cam.updateProjectionMatrix(); }};
@@ -1099,7 +1081,7 @@ function orbsInit(root){
     btn.addEventListener('pointerdown',e=>{ if(e.button>0) return; o.drag={x:e.clientX,y:e.clientY,t:performance.now()}; o.moved=0; o.vy=o.vp=0; try{ btn.setPointerCapture(e.pointerId); }catch(_){} btn.classList.add('grab'); });
     btn.addEventListener('pointermove',e=>{ const d=o.drag; if(!d) return; const now=performance.now(), dt=Math.max(8,now-d.t), dx=e.clientX-d.x, dy=e.clientY-d.y;
       d.x=e.clientX; d.y=e.clientY; d.t=now; o.moved+=Math.hypot(dx,dy); const k=.0048;
-      o.yaw+=dx*k; o.pitch=Math.max(-.75,Math.min(.75,o.pitch+dy*k)); o.vy=Math.max(-.25,Math.min(.25,dx*k/dt*16.7)); o.vp=Math.max(-.25,Math.min(.25,dy*k/dt*16.7)); });
+      o.yaw+=dx*k; o.pitch=Math.max(-1.45,Math.min(1.45,o.pitch+dy*k)); o.vy=Math.max(-.25,Math.min(.25,dx*k/dt*16.7)); o.vp=Math.max(-.25,Math.min(.25,dy*k/dt*16.7)); });
     const up=()=>{ const d=o.drag; if(!d) return; o.drag=null; btn.classList.remove('grab'); if(performance.now()-d.t>90) o.vy=o.vp=0; };
     btn.addEventListener('pointerup',up); btn.addEventListener('pointercancel',up);
     // a drag must not open the page; a tap does
@@ -1110,14 +1092,14 @@ function orbsInit(root){
   if(!made.length) return;
   const draw=(t)=>made.forEach(o=>{
     const dt=Math.min(.05,t-(o.last||t)); o.last=t;
-    if(!o.drag){ const f=dt*60; o.yaw+=o.vy*f; o.pitch=Math.max(-.75,Math.min(.75,o.pitch+o.vp*f)); const dc=Math.pow(.94,f); o.vy*=dc; o.vp*=dc; o.yaw+=dt*.12; o.pitch+=(.32-o.pitch)*Math.min(1,dt*.35); }
+    if(!o.drag){ const f=dt*60; o.yaw+=o.vy*f; o.pitch=Math.max(-1.45,Math.min(1.45,o.pitch+o.vp*f)); const dc=Math.pow(.94,f); o.vy*=dc; o.vp*=dc; o.yaw+=dt*.12; }
     o.hov+=(o.hovT-o.hov)*.12; if(!o.absorb) o.holder.scale.setScalar(.7*(1+.05*o.hov));
     o.holder.rotation.set(o.pitch,o.yaw,0);
     o.uT.value=t; o.uLiquid.value=.11+Math.min(.5,Math.abs(o.vy)*2)+.12*o.hov;
     if(o.absorb>0){ o.absorb=Math.min(1,o.absorb+dt*.9); o.uLiquid.value+=1.4*o.absorb; }
     if(o.pop) popStep(o,performance.now());
     o.R.render(o.sc,o.cam); });
-  const stop=()=>{ dead=true; cancelAnimationFrame(raf); ro.disconnect(); made.forEach(o=>o.R.dispose()); tex.forEach(t=>t.dispose()); geo.dispose(); if(orbStop===stop) orbStop=null; };
+  const stop=()=>{ dead=true; cancelAnimationFrame(raf); ro.disconnect(); made.forEach(o=>o.R.dispose()); geo.dispose(); if(orbStop===stop) orbStop=null; };
   orbStop=stop;
   const t0=performance.now();
   if(reduce){ draw(0); return; }
