@@ -16,8 +16,8 @@ export const BRIEFS = {
       es: 'Nueve preguntas cortas, como cinco minutos. Sus respuestas me llegan directo y le contesto en un día hábil.',
     },
     pricing: {
-      en: 'Monthly work starts at $1,000. Brands start at $2,500. Ad spend is paid separately, by you.',
-      es: 'El trabajo mensual empieza en $1,000. Las marcas, en $2,500. La inversión en anuncios la paga usted aparte.',
+      en: 'Every project is quoted. Ad spend is paid separately, by you.',
+      es: 'Cada proyecto se cotiza. La inversión en anuncios la paga usted aparte.',
     },
     questions: [
       { id: 'need', type: 'multi', required: true,
