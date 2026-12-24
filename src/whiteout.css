@@ -81,17 +81,16 @@
 /* Next night: one line heading, the acts down the left, the poster on the right */
 .wo-h2{margin:0;font-family:"WO Grotesk",var(--sans);font-weight:700;font-size:clamp(34px,6vw,64px);line-height:.95;letter-spacing:-.04em;text-transform:uppercase;white-space:nowrap}
 .wo-next{display:grid;gap:28px;align-items:start}
-@media (min-width:900px){.wo-next{grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:48px}}
 .wo-next-vol{font-size:13px;letter-spacing:.06em;color:var(--wo-dim)}
 .wo-next-tx{display:flex;flex-direction:column;gap:18px}
 .wo-sets li{grid-template-columns:72px auto minmax(0,1fr);column-gap:20px}
 .wo-act-note{font-family:"WO Mono",var(--mono);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--wo-dim);align-self:center}
 .wo-venue{white-space:normal}
 @media (min-width:900px){.wo-venue{white-space:nowrap}}
-.wo-next-poster{max-width:300px}
 /* Tickets each wear their poster */
 .wo-tix li{position:relative;overflow:hidden;min-height:300px;justify-content:flex-end;background:#000 var(--tix-bg) center/cover no-repeat}
-.wo-tix li::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,5,.15) 0%,rgba(5,5,5,.55) 45%,rgba(5,5,5,.94) 100%)}
+.wo-tix li::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,5,.85) 0%,rgba(5,5,5,.15) 16%,rgba(5,5,5,.55) 50%,rgba(5,5,5,.94) 100%)}
 .wo-tix li>*{position:relative}
+.wo-tix li:nth-child(3){background-position:center 26%}   /* Voyager: show the skier's face and upper body */
 .wo-tix-vol{font-size:12px;letter-spacing:.06em;color:#cfcfcf;margin-bottom:auto}
 .wo-tix .wo-dim{color:#c4c4c4}

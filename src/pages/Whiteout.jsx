@@ -126,9 +126,6 @@ export default function Whiteout({ embedded = false, onAbout } = {}) {
               </ol>
               <p className="wo-venue"><T en="Lift 3 Hall sits at the base of the Hirafu lifts. Doors open when the night skiing closes." es="Lift 3 Hall está al pie de los telesillas de Hirafu. Las puertas abren cuando cierra el esquí nocturno." /></p>
             </div>
-            <button type="button" className="wo-vol-open wo-next-poster" onClick={() => setOpen(VOLUMES[NEXT])} aria-label={t({ en: `Watch ${t(VOLUMES[NEXT].name)} full screen`, es: `Ver ${t(VOLUMES[NEXT].name)} en pantalla completa` })}>
-              <LazyVideo className="wo-vol-media" src={VOLUMES[NEXT].video} poster={VOLUMES[NEXT].poster} width="720" height="1280" label={t(VOLUMES[NEXT].alt)} />
-            </button>
           </div>
         </section>
 
