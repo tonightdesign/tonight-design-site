@@ -726,7 +726,7 @@ function nameAtlas(){
     const lines=F.id==='nightlife'&&txt.includes(' ')?txt.split(' '):[txt];
     let size=lines.length>1?150:112;
     x.font=font(size); try{ x.letterSpacing='-1px'; }catch(e){}
-    const w=Math.max(...lines.map(l=>x.measureText(l).width)); if(w>780){ size=Math.floor(size*780/w); x.font=font(size); }
+    const w=Math.max(...lines.map(l=>x.measureText(l).width)); const lim=F.id==='nightlife'?660:780; if(w>lim){ size=Math.floor(size*lim/w); x.font=font(size); }
     x.fillStyle='#fff'; x.textAlign='center'; x.textBaseline='middle';
     const lh=size*1.02; lines.forEach((l,k)=>x.fillText(l,cx,cy+(k-(lines.length-1)/2)*lh)); });
   const c=document.createElement('canvas'); c.width=C*3; c.height=C*2; const y=c.getContext('2d');
