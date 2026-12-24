@@ -137,7 +137,9 @@ body.section .hud,body.travel .hud{opacity:0;pointer-events:none}
 .fallback{position:fixed;inset:0;z-index:10;display:grid;place-content:center;gap:10px;justify-items:center;padding-inline:18px}
 /* ---------- sections: live-site branding (Night), each with its own mood ---------- */
 .hints,.top{display:none!important}
-.sec{display:block;overflow-y:auto;overflow-x:hidden;transform:none;scroll-behavior:auto;
+/* no scroll bounce: the header must stay put with the small cube, which is drawn on the fixed canvas */
+html,body{overscroll-behavior:none}
+.sec{display:block;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;transform:none;scroll-behavior:auto;
   --bg:#1a1a1a; --tx:#ffffff; --mu:#b9c1c1; --ru:#2d3333; --ac:#03bdd3; --ed:#5a6464;
   background:var(--bg) url("/img/grain.png"); color:var(--tx); font-family:var(--grotesk); font-size:17px; line-height:1.6}
 .sec:not(.on),.sec:not(.on) *{pointer-events:none!important}
