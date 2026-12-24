@@ -26,8 +26,8 @@ function mountWhiteout(host) {
     + '.lang button{background:none;border:0;color:#9a9a9a;font-family:var(--mono);font-size:13px;padding:6px 8px;cursor:pointer;min-height:42px;min-width:36px}\n'
     + '.lang button[aria-pressed="true"]{color:#fff;text-decoration:underline;text-underline-offset:6px}\n'
     + sharedCss + '\n'
-    + '.wo-hd{top:calc(56px + env(safe-area-inset-top,0px))}\n'
     + whiteoutCss
+    + '\n.wo-hd{top:calc(56px + env(safe-area-inset-top,0px))}.wo-sec{scroll-margin-top:132px}'   // sits under the cube's top bar, after whiteout.css so it wins
   const mount = document.createElement('div')
   root.append(style, mount)
   createRoot(mount).render(
