@@ -340,7 +340,10 @@ body.section #gl,body.leaving #gl{z-index:30;pointer-events:none}
 .vol.empty .vol-media span{font-family:var(--mono);font-size:28px;color:var(--ed)}
 .vol-nm{font-family:var(--mono);font-size:15px} .vol-n{color:var(--ac);margin-right:6px} .vol-nm .dim{color:var(--mu)}
 .vol-tx{font-size:13px;line-height:1.45;color:var(--mu)}
-.wo-four{gap:12px;max-width:1240px}
+/* three before and after pairs, evenly split with clear space between them */
+.wo-pairs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+.wo-pair{gap:10px}
+@media (max-width:760px){.wo-pairs{grid-template-columns:1fr;gap:28px}}
 .site.dark{border-color:#2d3333;background:#111} .site.dark .bar{border-color:#2d3333;color:#8b9595} .site.dark .bar i{background:#2d3333}
 
 /* Photography v2: full-bleed panoramas, tight frames, numbers on hover */
@@ -457,7 +460,7 @@ body.section #gl,body.leaving #gl{z-index:30;pointer-events:none}
   .subs{grid-template-columns:1fr}
   .wo-head,.wo-story{grid-template-columns:1fr}
   .vols{gap:10px}
-  .wo-four{flex-wrap:wrap} .wo-four .fg{flex:0 0 calc(50% - 6px)}
+
   .fd-hd{grid-template-columns:1fr;gap:8px} .fd-n{padding-top:0}
   .row.tilt{padding:10px 0}
   .bk-f{margin-left:0}
@@ -1038,7 +1041,7 @@ const WOHOW=()=>{ const o=WO; return `<article class="wo wo-how"><p class="wo-op
     <ol class="vols">${o.vols.map(([n,nm,note,v])=>v?`<li class="vol"><video src="/work/${v}.mp4" poster="/work/${v}-poster.webp" width="720" height="1280" muted loop playsinline preload="none" aria-label="${nm}, animated story"></video><span class="vol-nm"><span class="vol-n">Vol ${n}</span> ${nm}</span><span class="vol-tx">${note}</span></li>`
       :`<li class="vol empty"><div class="vol-media" aria-hidden="true"><span>${n}</span></div><span class="vol-nm"><span class="vol-n">Vol ${n}</span> <span class="dim">Coming soon</span></span></li>`).join('')}</ol></section>
   <section class="wo-sec rv"><div class="wo-sec-hd"><h3>From the photo</h3><p>Every volume starts with one of my night or powder shots. The rider is cut out so the light can pass behind and in front of him.</p></div>
-    <div class="row wo-four">${o.photo.map(x=>fig(x)).join('')}</div></section>
+    <div class="wo-pairs">${[0,2,4].map(i=>`<div class="row wo-pair">${o.photo.slice(i,i+2).map(x=>fig(x)).join('')}</div>`).join('')}</div></section>
   </article>`; };;
 const PJ=it=>`<article class="pj"><div class="pj-hd"><span class="lab">${it.tag}</span><h2>${esc(it.name)}</h2><p class="ln">${it.line}</p><p class="tx">${it.x}</p></div><div class="pj-im">${rows(it)}</div></article>`;
 
