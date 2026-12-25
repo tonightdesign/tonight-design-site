@@ -25,6 +25,7 @@ Phone mockups of a client's Meta ads (Feed 4:5, Stories and Reels 9:16, EN/ES) a
 - Engine: `public/ads/previewer.js` and `previewer.css`, shared by every brand.
 - One brand = one folder: `public/<brand>/ads/index.html` (the config) plus `img/` for the frames.
 - New brand: copy `public/ads/template/` to `public/<brand>/ads/`, set brand name, avatar and ads, drop frames in `img/` (WebP, 1080x1350 feed, 1080x1920 stories and reels), push.
+- Inside the site: `AdsPreview.embed(element, config, {controls, lang, label})` mounts the same engine in its own shadow root and returns `{setLang, destroy}`. It never touches the page around it. A placement only shows when the config has a file of that size. Configs live in `ADX` in `public/cube/index.html`.
 - Each frame: `{src:'/<brand>/ads/img/x.webp', label:'Name', status:'review'}`. Status: draft, review, approved, live.
 - Video frame: `{video:'/<brand>/ads/img/x.mp4', src:'/<brand>/ads/img/x-poster.jpg', ...}` (H.264 720x1280, no audio).
 - An ad with only `vert` frames shows them cropped to 4:5 in Feed, as Meta does. Add `feed` frames to use a dedicated 4:5 design.

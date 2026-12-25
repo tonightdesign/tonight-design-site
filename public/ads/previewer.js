@@ -1,6 +1,8 @@
 /* tonight.design Ads Preview engine
    Shared by every /<brand>/ads/ page. A brand page loads this file,
-   then calls AdsPreview({...config}). See README "Ads previews". */
+   then calls AdsPreview({...config}). See README "Ads previews".
+   A site page can mount the same engine inside one element instead: AdsPreview.embed(element, config, {controls, lang}).
+   It lives in its own shadow root, never touches the page, and returns {setLang, destroy}. */
 (function () {
 'use strict';
 
@@ -36,8 +38,12 @@ const MARKUP = `
   </div>
 </main>`;
 
-function AdsPreview(CONFIG) {
-document.body.innerHTML = MARKUP;
+/* HOST is only set by AdsPreview.embed(): {root, box, stage, controls, lang}. Without it this is the full page tool. */
+function AdsPreview(CONFIG, HOST) {
+const E=HOST||null, ROOT=E?E.root:document, BOX=E?E.box:document.body;
+const STILL=!!E&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+let dead=false, ro=null;
+if(!E)document.body.innerHTML = MARKUP;
 
 const TX={en:{sp:'Sponsored',msg:'Send message',more:'… more',cmts:'View all comments',aud:'Original audio',like:'Like',cta:'Learn more'},
  es:{sp:'Publicidad',msg:'Enviar mensaje',more:'… más',cmts:'Ver todos los comentarios',aud:'Audio original',like:'Me gusta',cta:'Más información'}};
@@ -58,20 +64,20 @@ const ICON={
 const ic=(n,s='')=>`<svg class="ico" viewBox="0 0 24 24" ${s}>${ICON[n]}</svg>`;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ADS=CONFIG.ads, LANGS=Object.keys(CONFIG.languages||{en:'EN'});
-let st={ad:Object.keys(ADS)[0],pl:'feed',i:0,ui:true,lang:LANGS[0]};
-const $=id=>document.getElementById(id);
+let st={ad:Object.keys(ADS)[0],pl:'feed',i:0,ui:true,lang:E&&LANGS.includes(E.lang)?E.lang:LANGS[0]};
+const $=id=>ROOT.getElementById(id);
 const view=$('view'),screen=$('screen');
 
 /* theme + brand */
-document.title=CONFIG.title||((CONFIG.brand&&CONFIG.brand.name||'')+' · Ads preview');
-const R=document.documentElement.style;
+if(!E)document.title=CONFIG.title||((CONFIG.brand&&CONFIG.brand.name||'')+' · Ads preview');
+const R=E?BOX.style:document.documentElement.style;
 /* brand layer: theme tokens (camelCase keys become --kebab vars) and fonts */
 for(const [k,v] of Object.entries(CONFIG.theme||{})){
   if(k==='grain'){R.setProperty('--grain',v?'url("/img/grain.png")':'none');continue}
   R.setProperty('--'+k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),v);
 }
 const F=CONFIG.fonts||{};
-{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Mono:wght@400;500;600&display=swap';document.head.appendChild(l)}
+if(!E){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Mono:wght@400;500;600&display=swap';document.head.appendChild(l)}
 if(F.css){const l=document.createElement('link');l.rel='stylesheet';l.href=F.css;document.head.appendChild(l)}
 if(F.faces){const st=document.createElement('style');st.textContent=F.faces.map(f=>`@font-face{font-family:"${f.family}";src:url("${f.src}") format("${f.format||'woff2'}");font-weight:${f.weight||400};font-style:${f.style||'normal'};font-display:swap}`).join('');document.head.appendChild(st)}
 if(F.ui)R.setProperty('--ui',F.ui);
@@ -81,63 +87,65 @@ R.setProperty('--ava-bg',B.avatarBg||'#f3f1ec');R.setProperty('--ava-ink',B.avat
 if(B.avatar)R.setProperty('--ava-img',`url("${B.avatar}")`);
 const AVA=(s='')=>`<div class="ava" style="${s}">${B.avatar?'':esc(B.initials||'')}</div>`;
 const BN=()=>esc(B.name||'');
-if(B.logo)$('bname').innerHTML=`<img src="${B.logo}" alt="${esc(B.title||B.name||'')}">`;else $('bname').textContent=B.title||B.name||'';
+if(E){}else if(B.logo)$('bname').innerHTML=`<img src="${B.logo}" alt="${esc(B.title||B.name||'')}">`;else $('bname').textContent=B.title||B.name||'';
 
 /* build controls from CONFIG */
 const camps=CONFIG.campaigns||[{id:'main',label:'Campaign'}];
 for(const a of Object.values(ADS))if(!a.camp)a.camp=camps[0].id;
-$('campSel').innerHTML=camps.map(c=>`<option value="${c.id}">${esc(c.label)}</option>`).join('');
+if(!E)$('campSel').innerHTML=camps.map(c=>`<option value="${c.id}">${esc(c.label)}</option>`).join('');
 
 function thumbOf(a,l){const set=a.vert||a.feed||{};const fr=set[l]||set[LANGS.find(x=>set[x])]||[];return fr[0]||null}
 function kindOf(a,l){const set=a.vert||a.feed||{};const fr=set[l]||set[LANGS.find(x=>set[x])]||[];if(fr.some(f=>f.video))return 'Video';return fr.length>1?'Carousel · '+fr.length:'Image'}
 function buildList(){
+  if(E)return;
   $('cList').innerHTML=Object.entries(ADS).map(([k,a])=>{const f=thumbOf(a,st.lang),st0=f&&f.status;
     const nm=String(a.name).replace(/^Ad\s*\d+\s*·\s*/i,'');const num=(String(a.name).match(/^Ad\s*(\d+)/i)||[])[1];
     return `<button class="cbtn" data-ad="${k}" data-camp="${a.camp}"><span class="th" style="background-image:url('${f?f.src:''}')"></span><span class="tx"><span class="nm">${num?num+'. ':''}${esc(nm)}</span><span class="mt">${kindOf(a,st.lang)}${st0?' · '+(STATUS[st0]||st0):''}</span></span></button>`}).join('');
 }
 buildList();
-$('lgSeg').innerHTML=LANGS.map(l=>`<button data-lg="${l}">${esc(CONFIG.languages[l])}</button>`).join('');
-$('lgSeg').hidden=LANGS.length<2;
+if(!E){$('lgSeg').innerHTML=LANGS.map(l=>`<button data-lg="${l}">${esc(CONFIG.languages[l])}</button>`).join('');
+$('lgSeg').hidden=LANGS.length<2;}
 
 const t=k=>(TX[st.lang]||TX.en)[k];
 const a0=()=>ADS[st.ad];
 const has=(a,l)=>!!((a.feed||{})[l]||(a.vert||{})[l]);
 const pick=o=>o?(o[st.lang]??o[LANGS.find(l=>o[l]!=null)]):null;
 /* Feed falls back to the vertical creative, cropped to 4:5 in the middle, as Meta does */
-function frames(){const a=a0(),k=st.pl==='feed'&&a.feed?'feed':'vert',set=a[k]||{};return set[st.lang]||set[LANGS.find(l=>set[l])]||[]}
+const KEY=(a,pl)=>E?(pl==='feed'?'feed':'vert'):(pl==='feed'&&a.feed?'feed':'vert');
+function frames(){const a=a0(),k=KEY(a,st.pl),set=a[k]||{};return set[st.lang]||set[LANGS.find(l=>set[l])]||[]}
 const cap=()=>esc(pick(a0().cap)||'');
 const ctaL=()=>esc(pick(a0().cta)||t('cta'));
 const dotsHTML=(n,i)=>Array.from({length:n},(_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');
-const media=(f,alt='')=>f.video?`<video src="${f.video}"${f.src?` poster="${f.src}"`:''} muted loop playsinline autoplay preload="metadata" aria-label="${esc(alt)}"></video>`:`<img src="${f.src}" alt="${esc(alt)}" draggable="false">`;
+const media=(f,alt='')=>E&&f.video?`<video src="${f.video}"${f.src?` poster="${f.src}"`:''} muted loop playsinline preload="none"${STILL?' controls':''} aria-label="${esc(alt)}"></video>`:f.video?`<video src="${f.video}"${f.src?` poster="${f.src}"`:''} muted loop playsinline autoplay preload="metadata" aria-label="${esc(alt)}"></video>`:`<img src="${f.src}" alt="${esc(alt)}" draggable="false">`;
 const imgs=(fr,alt=true)=>fr.map(f=>`<div>${media(f,alt?(f.label||''):'')}</div>`).join('');
-const framesOf=(a,pl)=>{const k=pl==='feed'&&a.feed?'feed':'vert',set=a[k]||{};return set[st.lang]||set[LANGS.find(l=>set[l])]||[]};
+const framesOf=(a,pl)=>{const k=KEY(a,pl),set=a[k]||{};return set[st.lang]||set[LANGS.find(l=>set[l])]||[]};
 const capOf=a=>esc(pick(a.cap)||''),ctaOf=a=>esc(pick(a.cta)||t('cta'));
 /* ads in the current set that run in this placement */
 const adsFor=pl=>Object.entries(ADS).filter(([k,a])=>a.camp===a0().camp&&(a.places||['feed','stories','reels']).includes(pl)&&framesOf(a,pl).length);
-const isM=()=>window.innerWidth<=760;
+const isM=()=>!E&&window.innerWidth<=760;
 let pendingAd=null,swipedAt=0;
 
 let renderAbort=null,heatTimer=null;
 function render(opt={}){
-  try{history.replaceState(null,'','#'+st.ad+'-'+st.pl+'-'+st.lang)}catch(e){}
+  if(!E)try{history.replaceState(null,'','#'+st.ad+'-'+st.pl+'-'+st.lang)}catch(e){}
   if(renderAbort)renderAbort.abort();renderAbort=new AbortController();clearTimeout(heatTimer);
   if(isM()){const l=adsFor(st.pl);if(l.length&&!l.some(x=>x[0]===st.ad)){st.ad=l[0][0];st.i=0}}
   /* an ad that doesn't run in this placement: show the first ad in the set that does, so no button is ever dead */
   {const ok=x=>(x.places||['feed','stories','reels']).includes(st.pl);if(!ok(a0())){const l=adsFor(st.pl);if(l.length){st.ad=l[0][0];st.i=0}}}
   const pls=['feed','stories','reels'];
-  try{history.replaceState(null,'','#'+st.ad+'-'+st.pl+'-'+st.lang)}catch(e){}
+  if(!E)try{history.replaceState(null,'','#'+st.ad+'-'+st.pl+'-'+st.lang)}catch(e){}
   const a=a0();
-  $('campSel').value=a.camp;
-  document.querySelectorAll('#cList .cbtn').forEach(b=>{b.hidden=b.dataset.camp!==a.camp;b.setAttribute('aria-pressed',b.dataset.ad===st.ad)});
-  document.body.classList.toggle('one-ad',Object.values(ADS).filter(x=>x.camp===a.camp).length<2);
-  document.body.classList.toggle('one-camp',camps.length<2);
-  document.querySelectorAll('#plSeg button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.pl===st.pl);b.disabled=false});
-  document.querySelectorAll('#lgSeg button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.lg===st.lang);b.disabled=false});
+  if(!E)$('campSel').value=a.camp;
+  ROOT.querySelectorAll('#cList .cbtn').forEach(b=>{b.hidden=b.dataset.camp!==a.camp;b.setAttribute('aria-pressed',b.dataset.ad===st.ad)});
+  BOX.classList.toggle('one-ad',Object.values(ADS).filter(x=>x.camp===a.camp).length<2);
+  BOX.classList.toggle('one-camp',camps.length<2);
+  ROOT.querySelectorAll('#plSeg button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.pl===st.pl);b.disabled=false});
+  ROOT.querySelectorAll('#lgSeg button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.lg===st.lang);b.disabled=false});
   screen.classList.toggle('noui',!st.ui);
   const fr=frames();
   $('status').style.color=st.pl==='feed'?'#111':'#fff';
   const M=isM(),stream=M&&st.pl!=='stories';
-  document.documentElement.classList.toggle('snapy',M&&st.pl==='reels');
+  if(!E)document.documentElement.classList.toggle('snapy',M&&st.pl==='reels');
   view.querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}});
   if(stream&&st.pl==='feed'){
     /* phones: a real feed, every ad in the set as a post, each with its own swipeable carousel */
@@ -169,12 +177,12 @@ function render(opt={}){
       <div class="media"><div class="snap" id="snap">${imgs(fr)}</div>${fr.length>1?`<div class="count ui" id="count">1/${fr.length}</div>`:''}</div>
       <div class="cta ui" id="cta"><span>${ctaL()}</span>${ic('chev','style="width:18px;height:18px"')}</div>
       <div class="acts ui">${ic('heart')}${ic('comment')}${ic('send')}${fr.length>1?`<div class="dots" id="dots">${dotsHTML(fr.length,0)}</div>`:''}<span class="sv">${ic('save')}</span></div>
-      <div class="cap ui"><b>${BN()}</b> ${cap()} <span class="more">${t('more')}</span></div>
+      ${E&&!cap()?'':`<div class="cap ui"><b>${BN()}</b> ${cap()} <span class="more">${t('more')}</span></div>`}
       <div class="meta ui">${t('cmts')}</div></div>`;
     bindSnap();heat();heatTimer=setTimeout(heat,700);
   } else if(st.pl==='stories'){
     view.innerHTML=`<div class="vert story">
-      <div class="frame"><div class="strack" id="strack" style="transform:translateX(-${st.i*100}%)">${fr.map(f=>media(f)).join('')}</div></div>
+      <div class="frame"><div class="strack" id="strack" style="transform:translateX(-${st.i*100}%)">${fr.map(f=>media(f,E?f.label||'':'')).join('')}</div></div>
       <div class="bars ui">${fr.map(()=>'<span><i></i></span>').join('')}</div>
       <div class="hd ui"><div class="who">${AVA('width:30px;height:30px')}<div><div class="n">${BN()}</div><div class="s">${t('sp')}</div></div></div><div style="display:flex;gap:14px">${ic('more')}${ic('x')}</div></div>
       <div class="tap l" id="tl"></div><div class="tap r" id="tr"></div>
@@ -194,20 +202,21 @@ function render(opt={}){
       <div class="rcta ui" id="cta"><span>${ctaL()}</span>${ic('chev','style="width:18px;height:18px"')}</div>
       <div class="side ui"><div>${ic('heart')}<span>${t('like')}</span></div><div>${ic('comment')}<span>0</span></div><div>${ic('send')}</div><div>${ic('more')}</div></div>
       <div class="bot ui"><div class="who">${AVA('width:30px;height:30px')}<div><div class="n">${BN()}</div><div class="s">${t('sp')}</div></div></div>
-        <div class="cap">${cap()}</div><div class="aud">${ic('audio','style="width:13px;height:13px"')} ${t('aud')}</div></div>
+        ${E&&!cap()?'':`<div class="cap">${cap()}</div>`}<div class="aud">${ic('audio','style="width:13px;height:13px"')} ${t('aud')}</div></div>
       <div class="tabbar ui">${ic('home')}${ic('search')}${ic('reel')}${ic('send')}${AVA('width:25px;height:25px')}</div></div>`;
     bindSnap();heat();heatTimer=setTimeout(heat,700);
   }
   if(st.i&&!stream)scrollToIdx(st.i,false);
-  {const on=document.querySelector('#cList .cbtn[aria-pressed=true]');if(on&&document.body.classList.contains('m')){const l=$('cList');l.scrollLeft=Math.max(0,on.offsetLeft-l.offsetLeft-10)}}
-  if(M&&!opt.keep){document.body.classList.remove('bar-off');window.scrollTo(0,0)}
+  {const on=ROOT.querySelector('#cList .cbtn[aria-pressed=true]');if(on&&BOX.classList.contains('m')){const l=$('cList');l.scrollLeft=Math.max(0,on.offsetLeft-l.offsetLeft-10)}}
+  if(M&&!opt.keep){BOX.classList.remove('bar-off');window.scrollTo(0,0)}
   if(stream&&opt.scrollTo)pendingAd=opt.scrollTo;
-  document.body.style.setProperty('--fill',st.pl==='feed'?(CONFIG.fillDark||'#111111'):(CONFIG.fillLight||'#efece8'));
+  BOX.style.setProperty('--fill',st.pl==='feed'?(CONFIG.fillDark||'#111111'):(CONFIG.fillLight||'#efece8'));
+  if(E){playOnScreen();fit();return}
   stripKey='';setTimeout(fit,0);
 }
 /* CTA turns from grey to a tone sampled from the current card, like Meta's live CTA */
 function ctaTone(){
-  try{const el=[...document.querySelectorAll('#snap > div > *')][st.i];if(!el||(el.tagName==='IMG'?!el.complete:el.readyState<2))return null;
+  try{const el=[...ROOT.querySelectorAll('#snap > div > *')][st.i];if(!el||(el.tagName==='IMG'?!el.complete:el.readyState<2))return null;
     const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(el,0,0,16,16);
     const d=x.getImageData(0,0,16,16).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];n++}
     r/=n*255;g/=n*255;b/=n*255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0;const l=(mx+mn)/2;
@@ -237,14 +246,14 @@ function bindStream(){
     view.querySelectorAll('video').forEach(v=>playIO.observe(v))}
 }
 /* which ad is on screen while scrolling a phone stream: keep the chips in step */
-function markChips(){document.querySelectorAll('#cList .cbtn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ad===st.ad));
-  const on=document.querySelector('#cList .cbtn[aria-pressed=true]');if(on){const l=$('cList');const want=on.offsetLeft-l.offsetLeft-12;if(Math.abs(l.scrollLeft-want)>4)l.scrollTo({left:Math.max(0,want),behavior:'smooth'})}
+function markChips(){ROOT.querySelectorAll('#cList .cbtn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ad===st.ad));
+  const on=ROOT.querySelector('#cList .cbtn[aria-pressed=true]');if(on){const l=$('cList');const want=on.offsetLeft-l.offsetLeft-12;if(Math.abs(l.scrollLeft-want)>4)l.scrollTo({left:Math.max(0,want),behavior:'smooth'})}
   try{history.replaceState(null,'','#'+st.ad+'-'+st.pl+'-'+st.lang)}catch(e){}}
 function trackStream(){
   if(!isM()||st.pl==='stories')return;const items=[...view.querySelectorAll('[data-ad]')];if(!items.length)return;
   const mid=window.innerHeight*.45;let cur=items[0];for(const el of items){if(el.getBoundingClientRect().top<=mid)cur=el}
   if(cur.dataset.ad!==st.ad){st.ad=cur.dataset.ad;st.i=0;markChips()}}
-window.addEventListener('scroll',trackStream,{passive:true});
+if(!E)window.addEventListener('scroll',trackStream,{passive:true});
 function scrollToAd(k,smooth=true){const el=view.querySelector(`[data-ad="${k}"]`);if(!el)return false;
   window.scrollTo({top:Math.round(el.getBoundingClientRect().top+window.scrollY),behavior:smooth?'smooth':'auto'});return true}
 /* Stories: tap moves through the cards, then on to the next or previous ad; swipe jumps between ads */
@@ -252,10 +261,10 @@ function storyStep(dir){const n=frames().length;
   if(dir>0&&st.i<n-1){st.i++;moveStory();return}
   if(dir<0&&st.i>0){st.i--;moveStory();return}
   adStep(dir,dir<0)}
-function adStep(dir,toEnd){const list=adsFor('stories').map(x=>x[0]);if(!list.length)return;
+function adStep(dir,toEnd){const list=adsFor(st.pl).map(x=>x[0]);if(!list.length)return;
   let j=list.indexOf(st.ad);j=(j+dir+list.length)%list.length;
   if(list[j]===st.ad&&frames().length<2)return;
-  st.ad=list[j];const n=framesOf(ADS[st.ad],'stories').length;st.i=toEnd?Math.max(0,n-1):0;render({keep:true,dir})}
+  st.ad=list[j];const n=framesOf(ADS[st.ad],st.pl).length;st.i=toEnd?Math.max(0,n-1):0;render({keep:true,dir})}
 function moveStory(){$('strack').style.transform=`translateX(-${st.i*100}%)`;paintBars();layoutStrip()}
 function heat(){const c=$('cta');if(!c)return;const tn=ctaTone();if(tn)c.style.setProperty('--cta',tn);c.classList.add('hot')}
 function bindSnap(){
@@ -265,7 +274,7 @@ function bindSnap(){
   s.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down=true;x0=e.clientX;l0=s.scrollLeft;s.style.scrollSnapType='none'});
   window.addEventListener('pointermove',e=>{if(down)s.scrollLeft=l0-(e.clientX-x0)},sig);
   window.addEventListener('pointerup',e=>{if(!down)return;down=false;s.style.scrollSnapType='';
-    const dx=e.clientX-x0,n=frames().length;let i=st.i;if(dx<-40)i++;if(dx>40)i--;st.i=(i+n)%n;scrollToIdx(st.i);syncIdx()},sig);
+    const dx=e.clientX-x0,n=frames().length;let i=st.i;if(E&&n<2){if(Math.abs(dx)>40)adStep(dx<0?1:-1);return}if(dx<-40)i++;if(dx>40)i--;st.i=(i+n)%n;scrollToIdx(st.i);syncIdx()},sig);
 }
 function scrollToIdx(i,smooth=true){const s=$('snap');if(s)s.scrollTo({left:i*s.clientWidth,behavior:smooth?'smooth':'auto'})}
 function syncIdx(){
@@ -277,13 +286,16 @@ function syncIdx(){
 }
 function go(dir){
   const n=frames().length;if(!n)return;
+  if(E&&n<2){adStep(dir);return}
+  if(E&&st.pl==='stories'){st.i=(st.i+dir+n)%n;moveStory();return}
   if(st.pl==='stories'){storyStep(dir);return}
   st.i=(st.i+dir+n)%n;
   if(st.pl==='stories'){storyStep(dir);return}
   scrollToIdx(st.i);syncIdx();
 }
-function paintBars(){document.querySelectorAll('.story .bars i').forEach((b,k)=>{b.style.width=k<=st.i?'100%':'0'})}
+function paintBars(){ROOT.querySelectorAll('.story .bars i').forEach((b,k)=>{b.style.width=k<=st.i?'100%':'0'})}
 
+if(!E){
 $('campSel').onchange=e=>{const c=e.target.value;if(a0().camp===c)return;st.ad=Object.keys(ADS).find(k=>ADS[k].camp===c);st.i=0;render()};
 $('cList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.ad;
   {const pl=ADS[k].places;if(pl&&!pl.includes(st.pl)){st.pl=pl[0];st.ad=k;st.i=0;render();return}}
@@ -292,13 +304,16 @@ $('cList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b
 $('lgSeg').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;st.lang=b.dataset.lg;buildList();render()};
 $('plSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.pl=b.dataset.pl;st.i=0;render()};
 window.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+}
 function fromHash(){const m=(location.hash||'').match(/^#([\w]+)-(feed|stories|reels)-(\w+)$/);
   if(m&&ADS[m[1]]){st.ad=m[1];st.pl=m[2];if(LANGS.includes(m[3]))st.lang=m[3];st.i=0}}
-window.addEventListener('hashchange',()=>{fromHash();render()});
+if(!E)window.addEventListener('hashchange',()=>{fromHash();render()});
 let vhW=0,vhMax=0,lastM=null;
 function fit(){
+  if(dead)return;
+  if(E){fitEmbed();return}
   const vw=window.innerWidth,vh=window.innerHeight,mobile=vw<=760;
-  document.body.classList.toggle('m',mobile);document.documentElement.classList.toggle('m',mobile);
+  BOX.classList.toggle('m',mobile);document.documentElement.classList.toggle('m',mobile);
   let s;
   if(lastM!==null&&lastM!==mobile){lastM=mobile;render();return}
   lastM=mobile;
@@ -319,7 +334,7 @@ function fit(){
   }else{
     /* scale to the viewport height (with a margin), up or down, on any monitor */
     R.setProperty('--ph','760px');R.setProperty('--rb','106px');
-    document.body.classList.remove('bar-off');
+    BOX.classList.remove('bar-off');
     const m=document.querySelector('main'),pad=48;
     s=Math.max(.35,Math.min((m.clientHeight-pad)/760,(m.clientWidth-pad)/340));
   }
@@ -328,16 +343,17 @@ function fit(){
 }
 /* phones: the control bar slides up as soon as you scroll down, and comes back only at the top of the page,
    so scrolling back up to see the top of a story never puts the bar over the ad */
-window.addEventListener('scroll',()=>{if(!document.body.classList.contains('m'))return;
-  document.body.classList.toggle('bar-off',window.scrollY>24)},{passive:true});
+if(!E)window.addEventListener('scroll',()=>{if(!BOX.classList.contains('m'))return;
+  BOX.classList.toggle('bar-off',window.scrollY>24)},{passive:true});
 /* re-fit whenever the space changes: window size, browser zoom, panel growing as fonts load */
-if(window.ResizeObserver){const ro=new ResizeObserver(()=>fit());ro.observe(document.querySelector('main'));ro.observe(document.querySelector('aside'))}
+if(window.ResizeObserver){ro=new ResizeObserver(()=>fit());if(E)ro.observe(BOX);else{ro.observe(document.querySelector('main'));ro.observe(document.querySelector('aside'))}}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
-window.addEventListener('load',fit);
+if(!E)window.addEventListener('load',fit);
 /* neighbouring cards shown either side of the phone */
 let stripKey='';
-function mediaEl(){return st.pl==='feed'?document.querySelector('.feed .media'):st.pl==='stories'?document.querySelector('.story .frame'):document.querySelector('.reels .snap')}
+function mediaEl(){return st.pl==='feed'?ROOT.querySelector('.feed .media'):st.pl==='stories'?ROOT.querySelector('.story .frame'):ROOT.querySelector('.reels .snap')}
 function layoutStrip(){
+  if(E){layoutEmbedStrip();return}
   const strip=$('strip'),fr=frames(),el=mediaEl();
   if(!el){strip.innerHTML='';return}
   const key=st.ad+st.pl+st.lang;
@@ -348,9 +364,85 @@ function layoutStrip(){
   [...strip.children].forEach((im,k)=>{im.style.width=r.width+'px';im.style.height=r.height+'px';im.style.top=r.top+'px';
     im.style.left=(r.left+(k-st.i)*(r.width+gap))+'px';im.style.visibility=k===st.i?'hidden':'visible'});
 }
+if(E)return embed();
 window.addEventListener('resize',fit);
 fromHash();{const k=st.ad;render();fit();if(isM()&&st.pl!=='stories'){const first=view.querySelector('[data-ad]');if(first&&first.dataset.ad!==k){pendingAd=k;fit()}}}
+
+/* ---- embed only: everything below runs inside HOST and nowhere else ---- */
+function placements(){return ['feed','stories','reels'].filter(pl=>adsFor(pl).length)}
+/* what the arrows, the counter and the dimmed neighbours step through: the cards of a carousel, or the ads when each is a single frame */
+function steps(){const fr=frames();
+  if(fr.length>1)return {i:st.i,key:st.ad,list:fr,go:k=>go(k-st.i)};
+  const l=adsFor(st.pl);return {i:Math.max(0,l.findIndex(x=>x[0]===st.ad)),key:'ads',list:l.map(([k,a])=>framesOf(a,st.pl)[0]),go:k=>setAd(l[k][0])}}
+function setAd(k){const a=ADS[k];if(!framesOf(a,st.pl).length||!(a.places||[st.pl]).includes(st.pl))st.pl=placements().find(p=>adsFor(p).some(x=>x[0]===k));st.ad=k;st.i=0;render()}
+function fitEmbed(){
+  const w=BOX.clientWidth,h=BOX.clientHeight;if(!w||!h)return;
+  let ph=668;if(st.pl==='feed'){let need=0;for(const el of view.querySelector('.feed').children)need=Math.max(need,el.offsetTop+el.offsetHeight);ph=Math.max(620,need)}
+  R.setProperty('--ph',ph+'px');const s=Math.max(.3,Math.min((h-44)/ph,(w-44)/340,1.25));
+  $('pwrap').style.setProperty('--s',s.toFixed(3));if(st.i&&st.pl!=='stories')scrollToIdx(st.i,false);layoutStrip()}
+function layoutEmbedStrip(){
+  const strip=$('strip'),S=steps(),el=mediaEl();if(!el)return;
+  const key=S.key+st.pl+st.lang;
+  if(key!==stripKey){stripKey=key;strip.innerHTML=S.list.map(f=>`<img src="${f.src}" alt="" draggable="false">`).join('');
+    [...strip.children].forEach((im,k)=>im.addEventListener('click',()=>{const n=steps();if(k!==n.i)n.go(k)}))}
+  const pw=$('pwrap'),s=parseFloat(pw.style.getPropertyValue('--s'))||1;let x=0,y=0;for(let n=el;n&&n!==pw;n=n.offsetParent){x+=n.offsetLeft;y+=n.offsetTop}
+  const w=el.offsetWidth*s,h=el.offsetHeight*s,l=pw.offsetLeft+x*s,t0=pw.offsetTop+y*s,gap=Math.round(26*s);
+  [...strip.children].forEach((im,k)=>{im.style.cssText=`width:${w}px;height:${h}px;top:${t0}px;left:${l+(k-S.i)*(w+gap)}px;visibility:${k===S.i?'hidden':'visible'}`});
+  paintControls(S)}
+/* controls are plain buttons in the page's own markup, so the page styles them */
+function buildControls(){const C=E.controls;if(!C)return;const W=WORDS[st.lang]||WORDS.en,pls=placements(),ads=Object.entries(ADS);
+  C.innerHTML=(pls.length>1?`<div class="adp-seg" role="group" aria-label="${W.pl}">${pls.map(p=>`<button type="button" data-pl="${p}">${p[0].toUpperCase()+p.slice(1)}</button>`).join('')}</div>`:'')+
+    (ads.length>1?`<div class="adp-ads" role="group" aria-label="${W.ad}">${ads.map(([k,a])=>`<button type="button" data-ad="${k}">${esc(typeof a.name==='object'?pick(a.name):a.name||k)}</button>`).join('')}</div>`:'')+
+    `<div class="adp-nav"><button type="button" data-d="-1" aria-label="${W.p}">&#8592;</button><span aria-live="polite"></span><button type="button" data-d="1" aria-label="${W.n}">&#8594;</button></div>`}
+function paintControls(S){const C=E.controls;if(!C)return;
+  C.querySelectorAll('[data-pl]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pl===st.pl));
+  C.querySelectorAll('[data-ad]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ad===st.ad));
+  const n=C.querySelector('.adp-nav');if(n){n.hidden=S.list.length<2;const tx=(S.i+1)+' / '+S.list.length,c=n.querySelector('span');if(c.textContent!==tx)c.textContent=tx}}
+function playOnScreen(){if(playIO)playIO.disconnect();playIO=null;if(STILL||!window.IntersectionObserver)return;
+  playIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.intersectionRatio>.5){const p=e.target.play();if(p)p.catch(()=>{})}else e.target.pause()}),{threshold:[0,.5,1]});
+  view.querySelectorAll('video').forEach(v=>{v.muted=true;playIO.observe(v)})}
+function embed(){
+  const off=new AbortController(),sig={signal:off.signal};
+  if(!placements().includes(st.pl))st.pl=placements()[0];
+  buildControls();render();
+  if(E.controls)E.controls.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.d)go(+b.dataset.d);else if(b.dataset.pl){st.pl=b.dataset.pl;st.i=0;render()}else if(b.dataset.ad)setAd(b.dataset.ad)},sig);
+  E.stage.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;e.preventDefault();e.stopPropagation();go(e.key==='ArrowRight'?1:-1)},sig);
+  /* a swipe on the phone moves the ads. Carousel cards scroll natively, Stories handle their own swipe */
+  let x0=0,y0=0,own=false;const pw=$('pwrap');
+  pw.addEventListener('touchstart',e=>{const p=e.touches[0];x0=p.clientX;y0=p.clientY;own=st.pl!=='stories'&&!(frames().length>1&&e.composedPath().some(n=>n.id==='snap'))},{passive:true,signal:off.signal});
+  pw.addEventListener('touchend',e=>{if(!own)return;const p=e.changedTouches[0],dx=p.clientX-x0,dy=p.clientY-y0;if(Math.abs(dx)>40&&Math.abs(dx)>1.5*Math.abs(dy))go(dx<0?1:-1)},{passive:true,signal:off.signal});
+  return {setLang(l){if(dead||!LANGS.includes(l)||l===st.lang)return;st.lang=l;buildControls();render()},
+    destroy(){if(dead)return;dead=true;off.abort();if(renderAbort)renderAbort.abort();clearTimeout(heatTimer);if(ro)ro.disconnect();if(playIO)playIO.disconnect();
+      view.querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()});if(E.controls)E.controls.innerHTML=''}}}
 }
+
+const WORDS={en:{p:'Previous',n:'Next',pl:'Placement',ad:'Ad'},es:{p:'Anterior',n:'Siguiente',pl:'Ubicación',ad:'Anuncio'}};
+const EMBED_CSS=`:host{display:block;position:relative;overflow:hidden}
+.adp{position:absolute;inset:0;overflow:hidden;--top:0px;--fb:64px;--rt:0px;--tb:56px;--rb:64px}
+.adp .strip{position:absolute}.adp .strip img:hover{opacity:.75}
+.adp .stage{outline:none}
+.adp .phone{touch-action:pan-y}
+.adp .screen{border-radius:30px;box-shadow:0 0 0 9px #101112,0 0 0 10px rgba(255,255,255,.14),0 26px 50px -18px rgba(0,0,0,.45)}
+.adp .stage:focus-visible .screen{box-shadow:0 0 0 9px #101112,0 0 0 13px var(--focus,#22211e)}
+.adp .feed{overflow:hidden;overscroll-behavior:auto}
+.adp .feed .top{padding:14px 18px 10px}
+.adp .snap{overscroll-behavior-x:contain}
+.adp .story .frame{border-radius:0}.adp .story .foot{padding-top:12px}.adp .tabbar{padding-top:10px}
+.adp .story .bars{top:14px;left:18px;right:18px}.adp .story .hd{top:26px;left:18px;right:18px}.adp .reels .hd{top:18px}
+@media (prefers-reduced-motion:reduce){.adp .strip img,.adp .strack{transition:none!important}}`;
+const EMBED_MARKUP=`<div class="adp"><div class="strip" id="strip" aria-hidden="true"></div>
+  <div class="stage" tabindex="0" role="group" aria-roledescription="carousel"><div class="pwrap" id="pwrap"><div class="phone"><div class="screen" id="screen"><div class="status" id="status"></div><div id="view"></div></div></div></div></div></div>`;
+AdsPreview.embed=function(el,config,opt={}){
+  const root=el.shadowRoot||el.attachShadow({mode:'open'});let api=null,dead=false,lang=opt.lang;
+  const css=document.createElement('link');css.rel='stylesheet';css.href=opt.css||'/ads/previewer.css?v=18';
+  const own=document.createElement('style');own.textContent=EMBED_CSS;
+  const wrap=document.createElement('div');wrap.style.visibility='hidden';wrap.innerHTML=EMBED_MARKUP;
+  const box=wrap.firstElementChild,stage=box.querySelector('.stage');stage.setAttribute('aria-label',opt.label||(config.brand&&config.brand.name)||'');
+  css.onload=css.onerror=()=>{if(dead||api)return;wrap.style.visibility='';api=AdsPreview(config,{root,box,stage,controls:opt.controls,lang})};
+  root.replaceChildren(css,own,wrap);
+  return {setLang(l){lang=l;if(api)api.setLang(l)},destroy(){dead=true;if(api)api.destroy();root.replaceChildren()}};
+};
 
 window.PH = PH;
 window.AdsPreview = AdsPreview;
