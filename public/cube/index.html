@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital@0;1&family=Inter:wght@400;500;600&family=Montserrat:wght@500&family=Noto+Sans+Mono:wght@400;500&display=swap">
 <style>html,body{margin:0;padding:0;background:#060708}</style>
 </head>
 <body>
@@ -440,7 +440,7 @@ body.section #gl,body.leaving #gl{z-index:30;pointer-events:none}
 
 /* Contact: almost nothing */
 .ct{min-height:calc(100vh - 56px);display:flex;flex-direction:column;justify-content:center;padding-top:60px;max-width:880px}
-.ct h1{font-size:clamp(36px,5.5vw,72px);line-height:1.04;margin:14px 0 0}
+.ct h2{font-size:clamp(36px,5.5vw,72px);line-height:1.04;margin:14px 0 0}
 .ct .intro{margin:clamp(24px,3.6vw,40px) 0 0;max-width:34em;line-height:1.65}
 .ct .ct-b{margin-top:clamp(36px,5vw,60px);gap:14px;flex:none}
 .ct .ct-b .btn{box-sizing:border-box;min-height:56px;padding:14px 26px;flex:none}
@@ -586,6 +586,34 @@ body.section .lang,body.travel .lang,body.leaving .lang{opacity:0;pointer-events
   .fd-a{display:grid;align-items:start;grid-template-columns:auto auto;justify-content:center;align-content:center;gap:clamp(20px,5vh,52px) 20px}
   .fd-a .hs-ball{width:min(40vw,22vh)} .fd-a .hs-o{gap:12px;padding:8px;justify-content:flex-start} .fd-a .hs-nm{max-width:14ch;line-height:1.4;text-wrap:balance}
 }
+/* Work: the studio keeps the header, mono headings and spacing; each project brings its own ground, ink and titles */
+.sec[data-s="work"]{--bg:#060708;--tx:#ece8de;--mu:#8b887f;--ru:#1c1d1d;--ed:#4b4a46;background:#060708}
+.wk{--g:clamp(20px,7vw,104px);--gap:clamp(96px,12vw,176px);background:var(--wg);color:var(--wi);font-size:18px}
+.wk-lr{--wg:#f3eee7;--wi:#22211e;--wm:#625e56;--ln:#d8d0c4;--wf:"EB Garamond",Garamond,Georgia,serif}
+.wk img{display:block;width:100%;height:auto} .wk figure{margin:0}
+.wk>section{padding:var(--gap) var(--g) 0}
+.wk-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:clamp(28px,3vw,40px) var(--g) 0;font-family:var(--mono);font-size:16px;color:var(--wm)}
+.wk-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:8px 24px;border:1px solid currentColor;border-radius:0;background:none;color:var(--wi);font-family:var(--mono);font-size:16px;line-height:1.25;text-decoration:none;cursor:pointer;transition:background-color .15s,color .15s}
+.wk-btn:hover{background:var(--wi);color:var(--wg)} .wk :focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.wk-hero{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,4vw,48px);align-items:end;padding:clamp(64px,8vw,120px) var(--g) clamp(56px,6vw,88px)}
+.sec .wk-hero h1{font-family:var(--wf);font-size:clamp(52px,7vw,104px);line-height:1;letter-spacing:-.02em;margin-left:-.03em}
+.wk-hero p{font-size:clamp(19px,1.5vw,21px);line-height:1.55;max-width:32em}
+.sec .wk h2{font-size:clamp(28px,2.8vw,40px);line-height:1.2;word-spacing:-.18em;margin-bottom:clamp(36px,4vw,56px)}
+.wk-story{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(44px,5vw,72px)}
+.sec .wk-story h2{font-size:22px;letter-spacing:-.02em;margin-bottom:18px} 
+.wk-g{display:grid;gap:24px} .wk-2{grid-template-columns:1fr 1fr} .wk-3{grid-template-columns:repeat(3,1fr)}
+.wk figcaption{margin-top:18px;font-size:18px;line-height:1.5} .wk .cap{margin-top:16px;font-size:16px;color:var(--wm)}
+.wk .hs-im{cursor:zoom-in}
+.wk-logo{background:#fff;display:grid;place-items:center;min-height:clamp(260px,28vw,400px)} .wk-logo img{width:min(300px,60%)}
+.wk-sw{display:grid;grid-template-columns:3fr 1fr 1fr 1fr;min-height:260px} .wk-sw span{display:flex;align-items:flex-end;padding:16px;font-family:var(--mono);font-size:14px;color:#22211e} .wk-sw .lt{color:#fff}
+.wk-ty{background:#fff;padding:clamp(28px,4vw,56px)} .wk-ty .a{font-family:var(--wf);font-size:clamp(34px,4.4vw,64px);line-height:1.1} .wk-ty .b{font-family:Montserrat,var(--grotesk);font-weight:500;font-size:clamp(15px,1.5vw,20px);line-height:1.5;letter-spacing:.18em;text-transform:uppercase}
+.wk-win{border:1px solid var(--ln);background:#fff} .wk-win a{display:flex;align-items:center;min-height:48px;padding:0 18px;font-family:var(--mono);font-size:14px;color:var(--wm);text-underline-offset:4px} .wk-win div{aspect-ratio:1200/1130;overflow:hidden}
+.wk-day img{border:1px solid var(--ln)}
+.wk-end{margin-top:var(--gap);padding:clamp(80px,9vw,136px) var(--g);padding-bottom:calc(clamp(80px,9vw,136px) + env(safe-area-inset-bottom,0px));background:var(--wi);color:var(--wg)}
+.wk-end p{font-family:var(--wf);font-size:clamp(30px,3.7vw,54px);line-height:1.25;max-width:24em} .wk-end div{display:flex;flex-wrap:wrap;gap:16px;margin-top:clamp(40px,4vw,56px)}
+.wk-end .wk-btn{color:var(--wg)} .wk-end .wk-btn.f{background:var(--wg);color:var(--wi)} .wk-end .wk-btn:hover{background:var(--wg);color:var(--wi)} .wk-end .wk-btn.f:hover{background:#fff}
+@media (max-width:760px){.wk-hero,.wk-story,.wk-2,.wk-3{grid-template-columns:1fr}.wk-3{gap:44px}.wk-sw{grid-template-columns:2fr 1fr 1fr 1fr}.wk-sw span{padding:10px;font-size:12px}.wk-bar{font-size:14.5px}.wk-bar .wk-btn{font-size:14.5px;padding:8px 12px}.wk-end div{flex-direction:column}.wk-end .wk-btn{font-size:15px;padding:8px 14px}}
+.sec[data-s="services"] .ct{min-height:0;max-width:1280px;padding-top:clamp(88px,12vh,140px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + clamp(88px,12vh,140px))}
 </style>
 
 <script type="importmap">
@@ -644,6 +672,7 @@ const WO={name:'Whiteout Sessions', tag:'Self-initiated', line:'A night series, 
   photo:[['whiteout-source-grab','The original photo'],['whiteout-revolution-909-v2-poster','In Revolution 909'],['whiteout-source-carve','The original photo'],['whiteout-xtal-v4-poster','In XTAL'],['whiteout-source-flip','The original photo, as shot'],['whiteout-voyager-v3-poster','In Voyager, turned the right way up']]};
 Object.assign(DIM,{'whiteout-source-grab':[720,1280],'whiteout-source-carve':[720,1280],'whiteout-source-flip':[720,1280]});
 const FACES=[
+  {id:'work', name:'Work', items:[]},
   {id:'hospitality', name:'Hospitality', items:[
     {role:'Graphic designer', name:'Ahau Collection', short:'Hotels, wellness and restaurants, Tulum', band:'#e8dfcf',
       line:'Ahau, Alaya, Casa Ganesh and Villa Pescadores, with their beach club and restaurants. One design system across all of them.',
@@ -654,21 +683,20 @@ const FACES=[
       line:'Luxury real estate in Tulum. Website, Meta ads, organic content and the sales brochure.',
       site:['la-reserva-site-full','lareservatulum.com'], book:15,
       rows:[[['la-reserva-ad-en-1','Meta ads, 4:5'],['la-reserva-ad-en-2',''],['la-reserva-ad-en-3','']],[['la-reserva-day-en-1','Organic posts, 1:1'],['la-reserva-day-en-2','']]]}]},
-  {id:'food', name:'Food and drink', items:[]},
   {id:'nightlife', name:'Whiteout Sessions', intro:'Whiteout Sessions, a night series of my own.', items:[
     {wo:1}]},
-  {id:'photography', name:'Photography', intro:'Powder days and floodlit nights, shot by me.', items:[
-    {pano:'s01-pano-clouds'},
-    {name:'Powder', rows:[S01([1,2,3]),S01([4,5,6]),S01([7,8,9])]},
-    {name:'Floodlights', rows:[S01([10,11,12])]},
-    {pano:'s01-pano-night'}]},
-  {id:'services', name:'Services', items:[
+  {id:'food', name:'Food and drink', items:[]},
+  {id:'services', name:'Services and contact', short:'Services', items:[
     {name:'Free review', line:'Back in 24 hours', price:'Free', x:'I go through your ads, website and social as a new customer would, and show you where they hesitate or leave.', cta:['Get my free review','https://tonight.design/brief/review']},
     {name:'Brand', line:'A new identity or a tidy-up', price:'Quoted per project', x:'Delivered as a design system your team can use.', cta:['Start a project','https://tonight.design/brief/brand']},
     {name:'Monthly creative', line:'Posts, stories, print and ad creative', price:'Quoted monthly', x:'Bilingual. One month minimum.', cta:['Start a project','https://tonight.design/brief']},
     {name:'Meta ads', line:'Building, launching and testing', price:'Part of monthly work', x:'The campaigns I design, with a short monthly report. Ad spend is paid separately, by you.', cta:['Start a project','https://tonight.design/brief']},
     {name:'Websites', nw:1, line:'Websites and landing pages', price:'Quoted per project', x:'Designed for clarity and trust, so a visitor says yes.', cta:['Start a project','https://tonight.design/brief']}]},
-  {id:'contact', name:'Contact', items:[]}
+  {id:'photography', name:'Photography', intro:'Powder days and floodlit nights, shot by me.', items:[
+    {pano:'s01-pano-clouds'},
+    {name:'Powder', rows:[S01([1,2,3]),S01([4,5,6]),S01([7,8,9])]},
+    {name:'Floodlights', rows:[S01([10,11,12])]},
+    {pano:'s01-pano-night'}]}
 ];
 // face placement on the cube, and the yaw/pitch that bring each face to the viewer
 const H=Math.PI/2, PMAX=1.45, RAD=.1, OFF=.004;
@@ -703,6 +731,7 @@ function arrowAtlas(){
 // language: the site's own td-lang setting, else the browser's; one faint switch on the cube screen shows the other language
 const ES={"The Ahau Collection brings together four hotels and venues in Tulum, each with its own identity under one name.": "Ahau Collection reúne cuatro hoteles y espacios en Tulum, cada uno con su propia identidad bajo un mismo nombre.", "Sub-brands": "Submarcas", "The sub-brands of Ahau Collection, from cinema and dining to the Máre beach club.": "Las submarcas de Ahau Collection, del cine y las cenas al beach club Máre.", "Sacred temazcal flyer": "Flyer del temazcal sagrado", "DJ sessions flyer": "Flyer de las DJ Sessions", "Meditaciones flyer": "Flyer de Meditaciones", "Body improvisation workshop flyer": "Flyer del taller de improvisación corporal", "Free vinyasa flyer": "Flyer de vinyasa gratis", "Alaya wellness schedule": "Horario de bienestar de Alaya", "Ahau wellness schedule": "Horario de bienestar de Ahau", "Email": "Correo", "Burger restaurant, Tulum. Food photography and branded menus.": "Hamburguesería, Tulum. Fotografía de comida y menús de marca.", "Food photography": "Fotografía de comida", "Cheeseburger": "Hamburguesa con queso", "Cheeseburger with onions": "Hamburguesa con queso y cebolla", "Beach club at Villa Pescadores, Tulum. Logo, characters, menus and stories.": "Beach club de Villa Pescadores, Tulum. Logo, personajes, menús y stories.", "Logo and characters": "Logo y personajes", "Máre story": "Story de Máre", "Máre menu": "Menú de Máre", "Plant-based restaurant, Tulum. Brand and bilingual menu.": "Restaurante plant-based, Tulum. Marca y menú bilingüe.", "Menu": "Menú", "K'in Kakaw menu, front": "Menú de K'in Kakaw, frente", "K'in Kakaw menu, back": "Menú de K'in Kakaw, reverso", "Restaurant and listening bar, Tulum. Photography and Meta ads.": "Restaurante y listening bar, Tulum. Fotografía y anuncios en Meta.", "Meta ads, week 1": "Anuncios en Meta, semana 1", "Meta ads, the doodles": "Anuncios en Meta, doodles", "Video ad": "Anuncio en video", "Temaki ad": "Anuncio de temakis", "Meta ads, music by night": "Anuncios en Meta, música por noche", "Cocktail ad": "Anuncio de cocteles", "Sushi ad": "Anuncio de sushi", "Vinyl ad": "Anuncio de vinilos", "Table booking ad": "Anuncio de reservas", "Weekly music ad": "Anuncio de la música de la semana", "YUU, soft opening": "YUU, soft opening", "Quoted monthly": "Cotizado cada mes", "Bilingual. One month minimum.": "Bilingüe. Mínimo un mes.", "Luxury real estate in Tulum. Website, Meta ads and the sales brochure.": "Bienes raíces de lujo en Tulum. Sitio web, anuncios en Meta y brochure de ventas.", "Luxury real estate in Tulum. Website, Meta ads, organic content and the sales brochure.": "Bienes raíces de lujo en Tulum. Sitio web, anuncios en Meta, contenido orgánico y brochure de ventas.", "Architectural Digest Feature": "Feature en Architectural Digest", "Sales brochure, use the arrow keys to turn pages": "Brochure de ventas, use las flechas para pasar las páginas", "Christmas dinner at Kapok": "Cena de Navidad en Kapok", "Tulum's Winter Season": "Temporada de invierno en Tulum", "Weekly Content": "Contenido semanal", "15 Years of Ahau": "15 años de Ahau", "Wellness schedule": "Horario de bienestar", "Enter": "Entrar", "Hotels, restaurants and events in Tulum. Campaigns, flyers and stories.": "Hoteles, restaurantes y eventos en Tulum. Campañas, flyers y stories.", "Luxury residences in Tulum. The website, the sales brochure and Meta ads.": "Residencias de lujo en Tulum. El sitio web, el brochure de ventas y los anuncios en Meta.", "Luxury real estate in Tulum. Website, Meta ads and the sales brochure, in English and Spanish.": "Bienes raíces de lujo en Tulum. Sitio web, anuncios en Meta y brochure de ventas, en inglés y español.", "Back": "Volver", "Christmas": "Navidad", "Pull up a chair, Christmas dinner": "Siéntese a la mesa, cena de Navidad", "The Kapok Christmas dinner, as the menu, post and story.": "La cena de Navidad de Kapok, en menú, post y story.", "Kapok Christmas dinner": "Cena de Navidad de Kapok", "Kapok Christmas menu": "Menú de Navidad de Kapok", "Kapok Christmas post": "Post de Navidad de Kapok", "Party season": "Temporada de fiestas", "Nights out": "Noches de fiesta", "Flyers for the parties in Tulum, one set per event.": "Flyers para las fiestas en Tulum, un set por evento.", "New Year's Eve 2026": "Fin de año 2026", "New Year's Eve": "Fin de año", "New Year's Eve web banner": "Banner web de fin de año", "Eduardo Castillo story": "Story de Eduardo Castillo", "Eduardo Castillo post": "Post de Eduardo Castillo", "Eduardo Castillo flyer": "Flyer de Eduardo Castillo", "Weekly": "Semanal", "This week": "Esta semana", "The flyers for what happens at the hotels each week.": "Los flyers de lo que pasa cada semana en los hoteles.", "Weekly story": "Story semanal", "The Ahau Collection hotels and logo system": "Los hoteles y el sistema de logos de Ahau Collection", "Kapok digital menu": "Menú digital de Kapok", "Meta ads": "Anuncios en Meta", "Meta ad": "Anuncio de Meta", "A day at La Reserva": "Un día en La Reserva", "Organic post": "Post orgánico", "Start with a free review.": "Empiece con una revisión gratuita.", "I go through your ads, website and social as a new customer would. Back in 24 hours.": "Reviso sus anuncios, su sitio web y sus redes como lo haría un cliente nuevo. Lista en 24 horas.", "Hospitality": "Hospitalidad", "hospitality": "hospitalidad", "Food and drink": "Comida y bebida", "food and drink": "comida y bebida", "Nightlife": "Vida nocturna", "nightlife": "vida nocturna", "Photography": "Fotografía", "photography": "fotografía", "Services": "Servicios", "services": "servicios", "Contact": "Contacto", "contact": "contacto", "Graphic designer": "Diseñador gráfico", "Roles": "Puestos", "Hotels, wellness and restaurants, Tulum": "Hoteles, wellness y restaurantes, Tulum", "Luxury real estate, Tulum": "Bienes raíces de lujo, Tulum", "Ahau, Alaya, Casa Ganesh and Villa Pescadores, with their beach club and restaurants. One design system across all of them.": "Ahau, Alaya, Casa Ganesh y Villa Pescadores, con su beach club y sus restaurantes. Un solo sistema de diseño para todos.", "Also part of Ahau Collection": "También parte de Ahau Collection", "The system": "El sistema", "New Year, animated": "Año Nuevo, animada", "Christmas menu": "Menú de Navidad", "Beach club. Banner, characters and printed menus.": "Beach club. Banner, personajes y menús impresos.", "Plant-based restaurant. Brand and bilingual menu.": "Restaurante plant-based. Marca y menú bilingüe.", "Luxury real estate in Tulum. Website, Meta ads, organic content and the sales brochure, in English and Spanish.": "Bienes raíces de lujo en Tulum. Sitio web, anuncios en Meta, contenido orgánico y el brochure de ventas, en inglés y español.", "The website. Scroll inside the frame.": "El sitio web. Desplácese dentro del marco.", "Sales brochure": "Brochure de ventas", "Full screen": "Pantalla completa", "Previous page": "Página anterior", "Next page": "Página siguiente", "Sales brochure, use the arrow keys to turn pages": "Brochure de ventas, use las flechas para pasar las páginas", "Scroll the lareservatulum.com home page": "Desplácese por la página de inicio de lareservatulum.com", "lareservatulum.com home page": "Página de inicio de lareservatulum.com", "Meta ads, 4:5": "Anuncios en Meta, 4:5", "Organic posts, 1:1": "Posts orgánicos, 1:1", "Menus, characters and food photography for a beach club and two restaurants in Tulum.": "Menús, personajes y fotografía de comida para un beach club y dos restaurantes en Tulum.", "Banner, characters and printed menus.": "Banner, personajes y menús impresos.", "Characters": "Personajes", "Menus": "Menús", "Plant-based restaurant, Tulum": "Restaurante plant-based, Tulum", "Brand and a two-sided menu, Spanish first with English below.": "Marca y un menú de dos caras, primero en español con el inglés debajo.", "Front": "Frente", "Brand sheet": "Hoja de marca", "Burger restaurant, Tulum": "Hamburguesería, Tulum", "Food photography and branded menus. My first project after university.": "Fotografía de comida y menús de marca. Mi primer proyecto al salir de la universidad.", "Storefront light box and menus": "Caja de luz de la fachada y menús", "Pattern banner": "Banner con patrón", "Flyers for nights in Tulum, a press kit for a DJ, and a night series of my own.": "Flyers para noches en Tulum, un press kit para un DJ y una serie de noches propia.", "Self-initiated": "Proyecto propio", "A night series, built from my own photography.": "Una serie de noches, hecha con mi propia fotografía.", "A self-initiated identity for three winter nights of electronic music in Niseko. I shot the photos on the mountain, cut the riders out, built the light forms in 3D and timed every move to the track.": "Una identidad propia para tres noches de invierno de música electrónica en Niseko. Tomé las fotos en la montaña, recorté a los riders, armé las formas de luz en 3D y sincronicé cada movimiento con la pista.", "Type": "Tipo", "Place": "Lugar", "Made": "Hice", "Self-initiated concept": "Concepto propio", "Photography, identity and motion": "Fotografía, identidad y motion", "The brief": "El brief", "What I made": "Lo que hice", "What it shows": "Lo que demuestra", "A self-set brief: an identity for three winter nights of electronic music in Niseko, made only from my own photography.": "Un brief propio: una identidad para tres noches de invierno de música electrónica en Niseko, hecha solo con mi propia fotografía.", "I shot the riders on the mountain, cut them out, built the light forms in 3D and timed every move to the track.": "Tomé las fotos de los riders en la montaña, los recorté, armé las formas de luz en 3D y sincronicé cada movimiento con la pista.", "How one set of photos becomes a full identity and its motion, without a single stock image.": "Cómo un grupo de fotos se vuelve una identidad y su motion, sin una sola imagen de stock.", "The volumes": "Los volúmenes", "One story per night. The light forms move on the beat of the track each one is scored to.": "Una story por noche. Las formas de luz se mueven al ritmo de la pista de cada una.", "French house, scored to Revolution 909 by Daft Punk": "French house, con Revolution 909 de Daft Punk", "Ambient techno, scored to Xtal by Aphex Twin": "Ambient techno, con Xtal de Aphex Twin", "Space disco, scored to Voyager by Daft Punk": "Space disco, con Voyager de Daft Punk", "Coming soon": "Próximamente", "From the photo": "Desde la foto", "Every volume starts with one of my night or powder shots. The rider is cut out so the light can pass behind and in front of him.": "Cada volumen parte de una de mis fotos de noche o de nieve polvo. El rider va recortado para que la luz pase por detrás y por delante de él.", "The original photo": "La foto original", "In Revolution 909": "En Revolution 909", "In XTAL": "En XTAL", "The original photo, as shot": "La foto original, tal como la tomé", "In Voyager, turned the right way up": "En Voyager, puesta al derecho", "The event site": "El sitio del evento", "The identity carried onto the web: the sphere turns in the header, then the volumes, the lineup and the tickets.": "La identidad llevada a la web: la esfera gira en el encabezado, luego los volúmenes, el lineup y los boletos.", "Open the event site": "Abrir el sitio del evento", "Scroll the Whiteout Sessions event page": "Desplácese por la página del evento Whiteout Sessions", "The Whiteout Sessions event page": "La página del evento Whiteout Sessions", "Revolution 909, animated story": "Revolution 909, story animada", "XTAL, animated story": "XTAL, story animada", "Voyager, animated story": "Voyager, story animada", "Animated flyer": "Flyer animado", "Animated story for New Year's Eve.": "Story animada para la noche de Año Nuevo.", "Hotel group, Tulum": "Grupo hotelero, Tulum", "DJ and producer, France": "DJ y productor, Francia", "Powder days and floodlit nights, shot by me.": "Días de nieve polvo y noches bajo reflectores, fotografiados por mí.", "Powder": "Nieve polvo", "Floodlights": "Reflectores", "Free review": "Revisión gratuita", "Back in 24 hours": "Lista en 24 horas", "Free": "Gratis", "I go through your ads, website and social as a new customer would, and show you where they hesitate or leave.": "Reviso sus anuncios, su sitio web y sus redes como lo haría un cliente nuevo, y le muestro dónde dudan o se van.", "Get my free review": "Quiero mi revisión gratuita", "Brand": "Marca", "A new identity or a tidy-up": "Una identidad nueva o una puesta al día", "From $2,500": "Desde $2,500", "Delivered as a design system your team can use.": "Entregada como un sistema de diseño que su equipo puede usar.", "Start a project": "Iniciar un proyecto", "Monthly creative": "Creatividad mensual", "Posts, stories, print and ad creative": "Posts, stories, impresos y creatividades para anuncios", "From $1,000 a month": "Desde $1,000 al mes", "Bilingual, in English and Spanish. Three-month minimum.": "Bilingüe, en inglés y español. Mínimo tres meses.", "Meta ads": "Anuncios en Meta", "Building, launching and testing": "Armado, lanzamiento y pruebas", "Part of monthly work": "Parte del trabajo mensual", "The campaigns I design, with a short monthly report. Ad spend is paid separately, by you.": "Las campañas que diseño, con un reporte mensual breve. La inversión en anuncios la paga usted por separado.", "Websites": "Sitios web", "Websites and landing pages": "Sitios web y landing pages", "Quoted per project": "Cotización por proyecto", "Designed for clarity and trust, so a visitor says yes.": "Diseñados para dar claridad y confianza, para que el visitante diga que sí.", "Tell me about your business.": "Cuénteme de su negocio.", "Or start with the free review: I go through your ads, website and social as a new customer would, and show you where they hesitate or leave. Back in 24 hours.": "O empiece con la revisión gratuita: reviso sus anuncios, su sitio web y sus redes como lo haría un cliente nuevo, y le muestro dónde dudan o se van. Lista en 24 horas.", "Start with a free review of your ads, website and social.": "Empiece con una revisión gratuita de sus anuncios, su sitio web y sus redes.", "Back in 24 hours.": "Lista en 24 horas.", "Back to the cube": "Volver al cubo", "3D view unavailable on this device. Choose a section.": "La vista 3D no está disponible en este dispositivo. Elija una sección.", "Site map cube. Drag to turn it, choose a side to enter.": "Cubo de navegación. Arrástrelo para girarlo y elija una cara para entrar.", "Monolith": "Monolito", "Banner": "Banner", "Stories": "Stories", "Work": "Trabajo", "Organic": "Orgánico", "Website": "Sitio web", "Brochure": "Brochure", "Projects": "Proyectos", "DJ Sessions": "DJ Sessions"};
 let LANG=(()=>{ try{ const v=localStorage.getItem('td-lang'); if(v==='es'||v==='en') return v; }catch(e){} return (navigator.languages||[navigator.language||'']).some(l=>/^es\b/i.test(l))?'es':'en'; })();
+Object.assign(ES,{"work": "trabajo", "Services and contact": "Servicios y contacto", "services and contact": "servicios y contacto", "All hospitality": "Ver hospitalidad", "Website": "Sitio web", "Branded residences in Tulum. I designed the website and the brochure, make the creative and run the Meta ads.": "Residencias de marca en Tulum. Diseñé el sitio web y el brochure, hago el creativo y manejo los anuncios en Meta.", "A residence at La Reserva, open to its pool": "Una residencia de La Reserva, abierta a su alberca", "The problem": "El problema", "What I did": "Lo que hice", "The result": "El resultado", "A collection of 42 residences with the last units still to sell. Most buyers live abroad and want to trust a place before they fly in.": "Una colección de 42 residencias con las últimas unidades por vender. La mayoría de los compradores vive fuera y quiere confiar en un lugar antes de viajar.", "I rebuilt the website to sell the stay before the sale. The ads take buyers from the AD México feature to a WhatsApp chat with the sales director, and the brochure follows.": "Rehice el sitio web para que venda la estancia antes que la compra. Los anuncios llevan al comprador del reportaje en AD México a un chat de WhatsApp con el director de ventas, y después recibe el brochure.", "Units are selling to buyers who first met La Reserva through the ads, and new leads arrive straight in the sales director's WhatsApp.": "Se están vendiendo unidades a compradores que conocieron La Reserva por los anuncios, y los nuevos leads llegan directo al WhatsApp del director de ventas.", "The brand": "La marca", "La Reserva Tulum logo": "Logo de La Reserva Tulum", "Cream": "Crema", "Sage": "Salvia", "Slate": "Pizarra", "Ink": "Tinta", "Garamond for titles, italic for the feeling": "Garamond para los títulos, cursiva para la emoción", "Montserrat for facts, small and widely spaced": "Montserrat para los datos, pequeña y con aire", "The rules": "Las reglas", "The photo comes first, with the jungle in it.": "La foto va primero, con la selva en ella.", "One idea per card, in two short lines.": "Una idea por tarjeta, en dos líneas cortas.", "Every path ends with a real person to write to.": "Todo camino termina con una persona real a quien escribirle.", "One message, two layouts": "Un mensaje, dos diseños", "Text over the photo": "Texto sobre la foto", "Text on its own panel": "Texto en su propio panel", "Buyers find La Reserva in an ad, get to know it on the website and ask Ben on WhatsApp.": "Los compradores descubren La Reserva en un anuncio, la conocen en el sitio web y le escriben a Ben por WhatsApp."});
 const T=x=>LANG==='es'&&ES[x]!=null?ES[x]:x;
 function trDOM(root){ if(LANG!=='es') return; const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n;
   while(n=w.nextNode()){ const k=n.nodeValue.trim(); if(k&&ES[k]!=null) n.nodeValue=n.nodeValue.replace(k,ES[k]); }
@@ -726,8 +755,8 @@ function nameAtlas(){
   const font=s=>`600 ${s}px Inter, "Aktiv Grotesk", system-ui, sans-serif`;
   FACES.forEach((F,i)=>{ const cx=(i%3)*C+C/2, cy=Math.floor(i/3)*C+C/2+8, txt=T(F.name).toUpperCase();
     // Whiteout Sessions sits on two lines, bigger, so it reads at a glance; the rest stay on one line
-    const lines=F.id==='nightlife'&&txt.includes(' ')?txt.split(' '):[txt];
-    let size=lines.length>1?150:112;
+    const lines=F.id==='nightlife'&&txt.includes(' ')?txt.split(' '):F.id==='services'?txt.replace(/ (AND|Y) /,'|$1 ').split('|'):[txt];
+    let size=F.id==='work'?210:F.id==='services'?128:lines.length>1?150:112;
     x.font=font(size); try{ x.letterSpacing='-1px'; }catch(e){}
     const w=Math.max(...lines.map(l=>x.measureText(l).width)); const lim=F.id==='nightlife'?660:780; if(w>lim){ size=Math.floor(size*lim/w); x.font=font(size); }
     x.fillStyle='#fff'; x.textAlign='center'; x.textBaseline='middle';
@@ -788,15 +817,15 @@ PLACE.forEach(P=>{ const m=new THREE.Matrix4().makeRotationFromEuler(new THREE.E
 const chromeMat=U=>{ const m=new THREE.MeshPhysicalMaterial({color:0xe3e6e9,metalness:1,roughness:.035,clearcoat:1,clearcoatRoughness:.02,
     iridescence:.22,iridescenceIOR:1.45,iridescenceThicknessRange:[220,520],envMapIntensity:1.25});
   m.onBeforeCompile=sh=>{
-    Object.assign(sh.uniforms,{uT:U.uT,uLiquid:U.uLiquid,uAtlas:U.uAtlas,uAx:{value:AX},uAy:{value:AY},uFN:{value:FN}});
+    Object.assign(sh.uniforms,{uT:U.uT,uLiquid:U.uLiquid,uAtlas:U.uAtlas,uWork:U.uWork||{value:0},uSweep:{value:reduce?0:1},uAx:{value:AX},uAy:{value:AY},uFN:{value:FN}});
     sh.vertexShader='varying vec3 vObj; varying vec3 vON;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vObj=position; vON=normal;');
     sh.fragmentShader=`varying vec3 vObj; varying vec3 vON; uniform float uT; uniform float uLiquid; uniform mat3 normalMatrix;
-uniform sampler2D uAtlas; uniform vec3 uAx[6]; uniform vec3 uAy[6]; uniform vec3 uFN[6];
+uniform float uWork; uniform float uSweep; float eF=0.; uniform sampler2D uAtlas; uniform vec3 uAx[6]; uniform vec3 uAy[6]; uniform vec3 uFN[6];
 float eM=0.; vec2 eG=vec2(0.); vec3 eAx=vec3(1,0,0), eAy=vec3(0,1,0);
 void etch(){
   int k=0; float b=-2.;
   for(int i=0;i<6;i++){ float d=dot(normalize(vON),uFN[i]); if(d>b){ b=d; k=i; } }
-  eAx=uAx[k]; eAy=uAy[k];
+  eAx=uAx[k]; eAy=uAy[k]; eF=k==0?smoothstep(.72,.97,b):0.;
   vec2 uv=vec2(dot(vObj,eAx),dot(vObj,eAy))/1.8+.5;
   float on=step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.)*smoothstep(.9,.98,b);
   int r=k/3; vec2 cell=vec2(float(k-3*r),float(r));
@@ -822,7 +851,14 @@ void etch(){
         normal=normalize(normal-.6*normalMatrix*(eG.x*eAx+eG.y*eAy)); }`)
     .replace('#include <clearcoat_normal_fragment_begin>','vec3 clearcoatNormal = normal;')
     .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n #ifdef USE_CLEARCOAT\n material.clearcoat*=1.-eM*.85;\n #endif')
-    .replace('#include <opaque_fragment>',`{ float L=dot(outgoingLight,vec3(.2126,.7152,.0722)); float lift=1.-smoothstep(.04,.55,L);
+    .replace('#include <opaque_fragment>',`{ float wk=eF*uWork; // the Work face: brighter silver, with a slow highlight every seven seconds
+        if(wk>0.){ float sl=dot(outgoingLight,vec3(.2126,.7152,.0722));
+        vec3 fn=normalize(normalMatrix*uFN[0]); vec2 pt=(normal-fn).xy*4.5;
+        float g=.5+.5*sin(vObj.y*2.3+vObj.x*1.1+pt.y*2.2+pt.x*1.6+.9); g=smoothstep(.02,.95,g);
+        vec3 br=mix(outgoingLight,vec3(sl)*vec3(.99,1.,1.02),.4)*1.15+mix(vec3(.045,.048,.054),vec3(.62,.635,.66),g)*(1.-smoothstep(.0,1.3,sl));
+        outgoingLight=mix(outgoingLight,br,wk);
+        float sw=fract(uT/7.)*7.-3.; float bd=(vObj.x*.8+vObj.y*.45-sw)*3.2; outgoingLight+=wk*uSweep*exp(-bd*bd)*vec3(.42,.43,.45); }
+        float L=dot(outgoingLight,vec3(.2126,.7152,.0722)); float lift=1.-smoothstep(.04,.55,L);
         vec3 tgt=mix(outgoingLight*.5, outgoingLight*.6+vec3(.085,.09,.095), lift);
         float sh=smoothstep(0.,.35,eG.x-eG.y), hl=smoothstep(0.,.35,eG.y-eG.x);
         outgoingLight=mix(outgoingLight,outgoingLight*.14+vec3(.006,.007,.008),eM*.94); outgoingLight*=1.-sh*.88; outgoingLight+=hl*vec3(.16,.165,.17); }
@@ -839,7 +875,7 @@ function initGL(){
   camera=new THREE.PerspectiveCamera(28,1,.05,100);
 
   cube=new THREE.Group(); cube.rotation.order='XYZ'; scene.add(cube);
-  const chrome=chromeMat({uT:liquidU.uT,uLiquid:liquidU.uLiquid,uAtlas:atlasU});
+  const chrome=chromeMat({uWork:{value:1},uT:liquidU.uT,uLiquid:liquidU.uLiquid,uAtlas:atlasU});
   body=new THREE.Mesh(new RoundedBoxGeometry(2,2,2,14,RAD),chrome); cube.add(body);
   // grounding: a soft dark pool with a faint cool halo, under the cube
   const gc=document.createElement('canvas'); gc.width=gc.height=256; const gx=gc.getContext('2d');
@@ -1029,7 +1065,7 @@ function initBook(el){
   draw();
 }
 const MORE=`<div class="more"><p>Start with a free review of your ads, website and social.<br>Back in 24 hours.</p><a class="btn primary" href="https://tonight.design/brief/review" target="_blank" rel="noopener">Get my free review ${AR}</a></div>`;
-function head(F){ return `<header class="sh"><button class="sb" id="shome">tonight.design</button><span class="sn">${esc(F.name.toLowerCase())}</span>
+function head(F){ return `<header class="sh"><button class="sb" id="shome">tonight.design</button><span class="sn">${esc((F.short||F.name).toLowerCase())}</span>
   <button class="sx" id="hb" aria-label="Back to the cube"><span class="sxl">Back</span></button></header>`; }
 const HERO=F=>`<div class="hero"><h1>${F.name}</h1>${F.intro?`<p class="intro">${F.intro}</p>`:''}</div>`;
 const WOR=()=>`<div class="wo-embed"><div class="wo-site"><div class="wo-host"></div></div>${WOHOW()}</div>`;
@@ -1266,14 +1302,44 @@ function hsShow(id){ const S=$('#sec'), F=current; hsCur=id; if(orbStop) orbStop
   const food=F.id==='food', H=id==='hub'?F:{name:food?(id==='yuu'?'YUU':FD_NAMES[id]):id==='ahau'?'Ahau Collection':'La Reserva'};
   S.innerHTML=head(H)+(food?FD:HS)[id](); S.dataset.hs=id; S.scrollTop=0; bindSection(S); }
 
+/* Work: one lead project per section, each a full showcase in its own look inside the studio's frame */
+const wkGo=(id,l)=>`<button type="button" class="wk-btn" data-go="${id}"><span>${l}</span> ${AR}</button>`;
+const wkImg=(f,alt,w,h)=>`<img class="hs-im" src="/work/${f}" data-full="/work/${f}" alt="${alt}" width="${w}" height="${h}" loading="lazy" decoding="async">`;
+const WORK=()=>{ const l=LANG; return `<article class="wk wk-lr">
+  <div class="wk-bar"><span>Hospitality</span>${wkGo('hospitality','All hospitality')}</div>
+  <header class="wk-hero"><h1>La Reserva</h1><p>Branded residences in Tulum. I designed the website and the brochure, make the creative and run the Meta ads.</p></header>
+  <img class="wk-wide" src="/work/brochure-en-02.webp" width="1600" height="900" alt="A residence at La Reserva, open to its pool" decoding="async">
+  <section class="wk-story">
+    <div><h2>The problem</h2><p>A collection of 42 residences with the last units still to sell. Most buyers live abroad and want to trust a place before they fly in.</p></div>
+    <div><h2>What I did</h2><p>I rebuilt the website to sell the stay before the sale. The ads take buyers from the AD México feature to a WhatsApp chat with the sales director, and the brochure follows.</p></div>
+    <div><h2>The result</h2><p>Units are selling to buyers who first met La Reserva through the ads, and new leads arrive straight in the sales director's WhatsApp.</p></div></section>
+  <section><h2>The brand</h2><div class="wk-g wk-2">
+    <div class="wk-logo"><img src="/work/la-reserva-logo.png" alt="La Reserva Tulum logo" width="602" height="210" loading="lazy"></div>
+    <div class="wk-sw"><span style="background:#fbf8f3">Cream</span><span style="background:#7f967a">Sage</span><span class="lt" style="background:#494c54">Slate</span><span class="lt" style="background:#22211e">Ink</span></div>
+    <div class="wk-ty"><p class="a">${l==='es'?'Siéntase en casa<br><i>con atención<br>de hotel</i>':'Feel of a home<br><i>care of a hotel</i>'}</p><p class="cap">Garamond for titles, italic for the feeling</p></div>
+    <div class="wk-ty"><p class="b">${l==='es'?'Residencias en venta<br>en Tulum':'Residences for sale<br>in Tulum'}</p><p class="cap">Montserrat for facts, small and widely spaced</p></div></div></section>
+  <section><h2>The rules</h2><div class="wk-g wk-3">
+    <figure>${wkImg(`la-reserva-ad-${l}-2.webp`,'Meta ad',864,1080)}<figcaption>The photo comes first, with the jungle in it.</figcaption></figure>
+    <figure>${wkImg(`la-reserva-ad-${l}-3.webp`,'Meta ad',864,1080)}<figcaption>One idea per card, in two short lines.</figcaption></figure>
+    <figure>${wkImg(`la-reserva-ad-${l}-5.webp`,'Meta ad',864,1080)}<figcaption>Every path ends with a real person to write to.</figcaption></figure></div></section>
+  <section><h2>Website</h2><div class="wk-win"><a href="https://lareservatulum.com/" target="_blank" rel="noopener">lareservatulum.com</a><div><img src="/work/la-reserva-site-full.webp" width="1200" height="6834" alt="lareservatulum.com home page" loading="lazy" decoding="async"></div></div></section>
+  <section><h2>One message, two layouts</h2><div class="wk-g wk-2">
+    <figure>${wkImg('ad01-as-featured.jpg','Meta ad',864,1080)}<figcaption>Text over the photo</figcaption></figure>
+    <figure>${wkImg('la-reserva-ad-en-1.webp','Meta ad',864,1080)}<figcaption>Text on its own panel</figcaption></figure></div></section>
+  <section><h2>A day at La Reserva</h2><div class="wk-g wk-2 wk-day">${[1,2,3,4].map(n=>wkImg(`la-reserva-day-${l}-${n}.webp`,'Organic post',960,960)).join('')}</div></section>
+  <section><h2>Sales brochure</h2><div class="wk-g wk-2">${['04','05','09','10'].map(n=>wkImg(`brochure-${l}-${n}.webp`,'Sales brochure',1600,900)).join('')}</div></section>
+  <footer class="wk-end"><p>Buyers find La Reserva in an ad, get to know it on the website and ask Ben on WhatsApp.</p>
+    <div><a class="wk-btn f" href="https://tonight.design/brief/review" target="_blank" rel="noopener"><span>Get my free review</span> ${AR}</a>${wkGo('hospitality','All hospitality')}</div></footer>
+</article>`; };
+
 const RENDER={
   hospitality:()=>HS.hub(),
   food:()=>FD.hub(),
   nightlife:F=>`${F.items.map(it=>it.wo?WOR():`<div class="sw">${PJ(it)}</div>`).join('')}<div class="sw">${MORE}</div>`,   // the event site is the whole page, edge to edge
   photography:F=>`<div class="orb" id="orb"><div class="orb-g"></div><canvas tabindex="0" aria-label="${LANG==='es'?'Órbita de fotos. Deslice el anillo para llevar una foto al centro.':'Photo orbit. Slide the ring to bring a photo to the middle.'}"></canvas><div class="orb-v"></div><div class="sr" id="orbs" role="status" aria-live="polite"></div><div class="orb-a" id="orba"><div class="orb-l"><div class="orb-li" id="orbl" role="group" aria-label="${LANG==='es'?'Álbumes':'Albums'}"></div></div><button class="orb-t" id="orbt" aria-expanded="false" aria-controls="orbl" aria-label="${LANG==='es'?'Álbumes':'Albums'}"><span class="otx"></span><svg class="oar" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 6.5L5 3L8.5 6.5"/></svg></button></div></div>`,
-  services:F=>`<div class="sw">${HERO(F)}
-    <ol class="svc">${F.items.map(it=>`<li${it.nw?' data-nw':''}><div class="s1"><h2>${esc(it.name)}</h2><p class="ln">${it.line}</p></div><p class="tx">${it.x}</p><div class="s3"><span class="pr">${it.price}</span><a class="btn ${it.price==='Free'?'primary':'ghost'} sm" href="${it.cta[1]}" target="_blank" rel="noopener">${it.cta[0]} ${AR}</a></div></li>`).join('')}</ol></div>`,
-  contact:F=>`<div class="sw ct"><h1>Tell me about your business.</h1>
+  work:()=>WORK(),
+  services:F=>`<div class="sw">${HERO({name:'Services'})}
+    <ol class="svc">${F.items.map(it=>`<li${it.nw?' data-nw':''}><div class="s1"><h2>${esc(it.name)}</h2><p class="ln">${it.line}</p></div><p class="tx">${it.x}</p><div class="s3"><span class="pr">${it.price}</span><a class="btn ${it.price==='Free'?'primary':'ghost'} sm" href="${it.cta[1]}" target="_blank" rel="noopener">${it.cta[0]} ${AR}</a></div></li>`).join('')}</ol></div><div class="sw ct" id="contact"><h2>Tell me about your business.</h2>
     <p class="intro">Or start with the free review: I go through your ads, website and social as a new customer would, and show you where they hesitate or leave. Back in 24 hours.</p>
     <div class="ctas ct-b"><a class="btn primary" href="https://tonight.design/brief/review" target="_blank" rel="noopener">Get my free review ${AR}</a><a class="btn ghost" href="mailto:julian@tonight.design">Email</a><a class="btn ghost" href="https://wa.me/352621585610" target="_blank" rel="noopener">WhatsApp</a></div></div>`
 };
@@ -1490,6 +1556,7 @@ function bindSection(S){
   S.querySelectorAll('.fg img,.pano img,.hs-im').forEach(im=>im.addEventListener('click',()=>openDetail(im)));
   S.querySelectorAll('.roles a').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); const t=S.querySelector(a.getAttribute('href')); t&&S.scrollTo({top:t.offsetTop-56,behavior:reduce?'auto':'smooth'}); }));
   S.querySelectorAll('[data-hs]').forEach(b=>b.addEventListener('click',()=>hsShow(b.dataset.hs)));
+  S.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>goSection(b.dataset.go)));
   S.querySelectorAll('.bk').forEach(initBook);
   const vo=new IntersectionObserver(es=>es.forEach(e=>{ const v=e.target; if(e.isIntersecting){ v.preload='auto'; v.play().catch(()=>{}); } else v.pause(); }),{root:S,rootMargin:'200px 0px'});
   S.querySelectorAll('video').forEach(v=>vo.observe(v));
@@ -1498,13 +1565,18 @@ function bindSection(S){
   trDOM(S); nw(S); S.querySelectorAll('.bk-l button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.l===LANG));
 }
 
+// from a Work showcase straight to that face's own section, with a short fade
+function goSection(id){ const F=FACES.find(f=>f.id===id), S=$('#sec'); if(!F||state!=='section') return;
+  S.classList.remove('on'); setTimeout(()=>{ if(state!=='section') return; current=F; showSection(); $('#shome').focus({preventScroll:true}); },reduce?0:350); }
+
 function showSection(){
   const F=current, S=$('#sec');
   S.dataset.s=F.id; hsCur='hub';
+  delete S.dataset.hs;
   if(F.id==='hospitality'||F.id==='food'){ hpRefresh=()=>{ if(state==='section'&&(current.id==='hospitality'||current.id==='food')) hsShow(hsCur); }; hsShow('hub'); }
   else { S.innerHTML=head(F)+RENDER[F.id](F); S.scrollTop=0; bindSection(S); }
   if(F.id==='photography'){ const o=S.querySelector('#orb'); if(o) initOrbit(o); }
-  document.body.classList.toggle('nogr',F.id==='photography'||F.id==='hospitality'||F.id==='food');
+  document.body.classList.toggle('nogr',F.id!=='nightlife'&&F.id!=='services');
   S.classList.add('on'); chord();
 }
 
