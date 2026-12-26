@@ -402,14 +402,17 @@ function bindTrack(){T=flat();aim=null;const s=$('snap'),sig={signal:renderAbort
     paintControls()};
   s.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(step)},{passive:true,signal:sig.signal});
   /* a mouse can drag the cards too; a click on either half of a story steps through them */
-  s.addEventListener('pointerdown',e=>{aim=null;if(e.pointerType==='mouse'&&e.button===0){down={x:e.clientX,l:s.scrollLeft,m:0}}},sig);
+  /* the cards answer a swipe anywhere on the stage, not only on the picture. Past either end it is handed to the page as 'adedge' */
+  BOX.addEventListener('pointerdown',e=>{aim=null;if(e.pointerType==='mouse'?e.button===0:!e.target.closest('#snap'))down={x:e.clientX,l:s.scrollLeft,m:0}},sig);
+  window.addEventListener('pointercancel',()=>{if(down){down=null;s.style.scrollSnapType=''}},sig);
   window.addEventListener('pointermove',e=>{if(!down)return;const d=(e.clientX-down.x)/scale;if(Math.abs(d)>4){down.m=1;s.style.scrollSnapType='none';s.scrollLeft=down.l-d}},sig);
   window.addEventListener('pointerup',e=>{if(!down)return;const d=down,x=(e.clientX-d.x)/scale;down=null;if(!d.m)return;s.dataset.drag=1;setTimeout(()=>delete s.dataset.drag,0);
-    const from=Math.round(d.l/340);s.scrollTo({left:340*Math.max(0,Math.min(T.length-1,from+(x<-40?1:x>40?-1:0))),behavior:STILL?'auto':'smooth'});setTimeout(()=>{s.style.scrollSnapType=''},450)},sig);
+    const from=Math.round(d.l/340);if(e.pointerType!=='mouse'&&(x<-40&&from===T.length-1||x>40&&from===0)){s.style.scrollSnapType='';ROOT.host.dispatchEvent(new CustomEvent('adedge',{detail:x<0?1:-1}));return}
+    s.scrollTo({left:340*Math.max(0,Math.min(T.length-1,from+(x<-40?1:x>40?-1:0))),behavior:STILL?'auto':'smooth'});setTimeout(()=>{s.style.scrollSnapType=''},450)},sig);
   s.addEventListener('click',e=>{if(s.dataset.drag||st.pl==='feed')return;const r=s.getBoundingClientRect();goTo(at()+(e.clientX-r.left<r.width/2?-1:1))},sig);
   warm()}
 function fitEmbed(){
-  const w=BOX.clientWidth,h=BOX.clientHeight;if(!w||!h)return;const full=ROOT.host.hasAttribute('data-full'),m=full?0:44;
+  const w=BOX.clientWidth,h=BOX.clientHeight;if(!w||!h)return;const full=ROOT.host.hasAttribute('data-full'),m=full?0:32;
   R.setProperty('--ph',PHONE+'px');scale=Math.max(.3,Math.min((h-m)/PHONE,(w-m)/340,full?3:1.25));
   $('pwrap').style.setProperty('--s',scale.toFixed(4));layoutStrip()}
 function layoutEmbedStrip(){
@@ -458,12 +461,12 @@ const EMBED_CSS=`:host{display:block;position:relative;overflow:hidden}
 .adp .feed .cap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.adp .feed .more{display:none}
 :host([data-full]) .strip{display:none}:host([data-full]) .screen{clip-path:inset(0 1px 0 0);border-radius:0!important;box-shadow:none!important}
 .adp .stage{outline:none}
-.adp .phone,.adp .story{touch-action:auto}
+.adp{touch-action:pan-y}.adp .phone,.adp .story,.adp .snap{touch-action:auto}
 .adp .screen{border-radius:30px;box-shadow:0 0 0 9px #101112,0 0 0 10px rgba(255,255,255,.14),0 26px 50px -18px rgba(0,0,0,.45)}
 .adp .stage:focus-visible .screen{box-shadow:0 0 0 9px #101112,0 0 0 13px var(--focus,#22211e)}
 .adp .feed{overflow:hidden;overscroll-behavior:auto}
 .adp .feed .top{padding:14px 18px 10px}
-.adp .snap{overscroll-behavior-x:contain}
+.adp .snap{overscroll-behavior-x:auto}
 .adp .story .frame{border-radius:0}.adp .story .foot{padding-top:12px}.adp .tabbar{padding-top:10px}
 .adp .story .bars{top:14px;left:18px;right:18px}.adp .story .hd{top:26px;left:18px;right:18px}.adp .reels .hd{top:18px}
 @media (prefers-reduced-motion:reduce){.adp .strip img,.adp .strack{transition:none!important}}`;
