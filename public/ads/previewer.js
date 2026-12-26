@@ -370,7 +370,7 @@ function layoutStrip(){
     im.style.left=(r.left+(k-st.i)*(r.width+gap))+'px';im.style.visibility=k===st.i?'hidden':'visible'});
 }
 /* embed state: one phone size for every ad, the list it scrolls, where it is, and where it is heading */
-const PHONE=668,tones={};let T=[],pos=0,scale=1,reach=0,aim=null,aimT=0;
+const PHONE=668,tones={};let T=[],pos=0,scale=1,reach=0,aim=null,aimT=0,twR=0,twT=0;
 if(E)return embed();
 window.addEventListener('resize',fit);
 fromHash();{const k=st.ad;render();fit();if(isM()&&st.pl!=='stories'){const first=view.querySelector('[data-ad]');if(first&&first.dataset.ad!==k){pendingAd=k;fit()}}}
@@ -380,7 +380,12 @@ function placements(){return ['feed','stories','reels'].filter(pl=>adsFor(pl).le
 /* embed: T is the list the phone scrolls through. In Feed it is the cards of one ad, in Stories and Reels all the frames of all the ads */
 function flat(){return st.pl==='feed'?frames().map((f,i)=>({k:st.ad,i,f})):adsFor(st.pl).flatMap(([k,a])=>framesOf(a,st.pl).map((f,i)=>({k,i,f})))}
 function at(){return Math.max(0,T.findIndex(x=>x.k===st.ad&&x.i===st.i))}
-function goTo(k,smooth=true){const s=$('snap');if(!s)return;k=Math.max(0,Math.min(T.length-1,k));aim=k;clearTimeout(aimT);aimT=setTimeout(()=>aim=null,600);s.scrollTo({left:k*340,behavior:smooth&&!STILL&&Math.abs(k-at())<3?'smooth':'auto'})}
+function goTo(k,smooth=true){const s=$('snap');if(!s)return;k=Math.max(0,Math.min(T.length-1,k));aim=k;clearTimeout(aimT);aimT=setTimeout(()=>aim=null,600);if(smooth&&Math.abs(k-at())<3)glide(s,k*340);else{stopTw();s.style.scrollSnapType='';s.scrollTo({left:k*340,behavior:'auto'})}}
+/* moves the cards itself instead of the browser's smooth scroll, so they always arrive on a card */
+function stopTw(){cancelAnimationFrame(twR);clearTimeout(twT)}
+function glide(s,x){stopTw();const a=s.scrollLeft,t0=performance.now();s.style.scrollSnapType='none';const end=()=>{stopTw();s.scrollLeft=x;s.style.scrollSnapType=''};
+  if(STILL||Math.abs(a-x)<1)return end();
+  const f=n=>{const p=Math.max(0,Math.min(1,(n-t0)/360));s.scrollLeft=a+(x-a)*(1-Math.pow(1-p,3));if(p<1)twR=requestAnimationFrame(f);else end()};twR=requestAnimationFrame(f);twT=setTimeout(end,600)}
 function setAd(k){const a=ADS[k],pl=st.pl;if(!framesOf(a,pl).length||!(a.places||[pl]).includes(pl))st.pl=placements().find(p=>adsFor(p).some(x=>x[0]===k));
   if(st.pl===pl&&pl!=='feed'){goTo(T.findIndex(x=>x.k===k));return}
   st.ad=k;st.i=0;render()}
@@ -403,12 +408,14 @@ function bindTrack(){T=flat();aim=null;const s=$('snap'),sig={signal:renderAbort
   s.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(step)},{passive:true,signal:sig.signal});
   /* a mouse can drag the cards too; a click on either half of a story steps through them */
   /* the cards answer a swipe anywhere on the stage, not only on the picture. Past either end it is handed to the page as 'adedge' */
-  BOX.addEventListener('pointerdown',e=>{aim=null;if(e.pointerType==='mouse'?e.button===0:!e.target.closest('#snap'))down={x:e.clientX,l:s.scrollLeft,m:0}},sig);
-  window.addEventListener('pointercancel',()=>{if(down){down=null;s.style.scrollSnapType=''}},sig);
+  BOX.addEventListener('pointerdown',e=>{aim=null;if(!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;stopTw();down={x:e.clientX,l:s.scrollLeft,m:0}},sig);
+  /* the page takes the swipe over: put the card back and let go */
+  ROOT.host.addEventListener('adhold',()=>{if(!down)return;down=null;glide(s,340*at())},sig);
+  window.addEventListener('pointercancel',()=>{if(down){down=null;glide(s,340*at())}},sig);
   window.addEventListener('pointermove',e=>{if(!down)return;const d=(e.clientX-down.x)/scale;if(Math.abs(d)>4){down.m=1;s.style.scrollSnapType='none';s.scrollLeft=down.l-d}},sig);
-  window.addEventListener('pointerup',e=>{if(!down)return;const d=down,x=(e.clientX-d.x)/scale;down=null;if(!d.m)return;s.dataset.drag=1;setTimeout(()=>delete s.dataset.drag,0);
+  window.addEventListener('pointerup',e=>{if(!down)return;const d=down,x=(e.clientX-d.x)/scale;down=null;if(!d.m){const n=Math.round(s.scrollLeft/340);if(Math.abs(s.scrollLeft-n*340)>1)glide(s,n*340);return}s.dataset.drag=1;setTimeout(()=>delete s.dataset.drag,0);
     const from=Math.round(d.l/340);if(e.pointerType!=='mouse'&&(x<-40&&from===T.length-1||x>40&&from===0)){s.style.scrollSnapType='';ROOT.host.dispatchEvent(new CustomEvent('adedge',{detail:x<0?1:-1}));return}
-    s.scrollTo({left:340*Math.max(0,Math.min(T.length-1,from+(x<-40?1:x>40?-1:0))),behavior:STILL?'auto':'smooth'});setTimeout(()=>{s.style.scrollSnapType=''},450)},sig);
+    glide(s,340*Math.max(0,Math.min(T.length-1,from+(x<-40?1:x>40?-1:0))))},sig);
   s.addEventListener('click',e=>{if(s.dataset.drag||st.pl==='feed')return;const r=s.getBoundingClientRect();goTo(at()+(e.clientX-r.left<r.width/2?-1:1))},sig);
   warm()}
 function fitEmbed(){
@@ -449,6 +456,7 @@ function embed(){
   E.stage.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;e.preventDefault();e.stopPropagation();go(e.key==='ArrowRight'?1:-1)},sig);
   return {full(on){const k=at(),h=ROOT.host;h.toggleAttribute('data-full',on);fit();const back=()=>{const s=$('snap');if(s&&!dead)s.scrollTo({left:k*340,behavior:'instant'})};back();requestAnimationFrame(back)},
     /* back to the first card, for a page that wants every visit to start at the beginning */
+    can(d){const k=at()+d;return k>=0&&k<T.length},
     reset(){if(dead||(st.ad===first.ad&&st.pl===first.pl&&!st.i&&!at()))return;st.ad=first.ad;st.pl=first.pl;st.i=0;render()},
     setLang(l){if(dead||!LANGS.includes(l)||l===st.lang)return;st.lang=l;buildControls();render()},
     destroy(){if(dead)return;dead=true;off.abort();if(renderAbort)renderAbort.abort();clearTimeout(heatTimer);if(ro)ro.disconnect();if(playIO)playIO.disconnect();
@@ -464,7 +472,7 @@ const EMBED_CSS=`:host{display:block;position:relative;overflow:hidden}
 .adp .feed .cap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.adp .feed .more{display:none}
 :host([data-full]) .strip{display:none}:host([data-full]) .screen{clip-path:inset(0 1px 0 0);border-radius:0!important;box-shadow:none!important}
 .adp .stage{outline:none}
-.adp{touch-action:pan-y}.adp .phone,.adp .story,.adp .snap{touch-action:auto}
+.adp{touch-action:pan-y}.adp *{touch-action:pan-y pinch-zoom}
 .adp .screen{border-radius:30px;box-shadow:0 0 0 9px #101112,0 0 0 10px rgba(255,255,255,.14),0 26px 50px -18px rgba(0,0,0,.45)}
 .adp .stage:focus-visible .screen{box-shadow:0 0 0 9px #101112,0 0 0 13px var(--focus,#22211e)}
 .adp .feed{overflow:hidden;overscroll-behavior:auto}
@@ -483,7 +491,7 @@ AdsPreview.embed=function(el,config,opt={}){
   const box=wrap.firstElementChild,stage=box.querySelector('.stage');stage.setAttribute('aria-label',opt.label||(config.brand&&config.brand.name)||'');
   css.onload=css.onerror=()=>{if(dead||api)return;wrap.style.visibility='';api=AdsPreview(config,{root,box,stage,controls:opt.controls,lang})};
   root.replaceChildren(css,own,wrap);
-  return {setLang(l){lang=l;if(api)api.setLang(l)},reset(){if(api)api.reset()},full(on){if(api)api.full(on);else el.toggleAttribute('data-full',on)},destroy(){dead=true;if(api)api.destroy();root.replaceChildren()}};
+  return {setLang(l){lang=l;if(api)api.setLang(l)},reset(){if(api)api.reset()},_can(d){return !!api&&api.can(d)},drop(){el.dispatchEvent(new CustomEvent('adhold'))},full(on){if(api)api.full(on);else el.toggleAttribute('data-full',on)},destroy(){dead=true;if(api)api.destroy();root.replaceChildren()}};
 };
 
 window.PH = PH;
