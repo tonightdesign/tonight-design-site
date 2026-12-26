@@ -442,11 +442,14 @@ function embed(){
   const off=new AbortController(),sig={signal:off.signal};
   if(a0().places&&!a0().places.includes(st.pl))st.pl=a0().places[0];
   if(!placements().includes(st.pl))st.pl=placements()[0];
+  const first={ad:st.ad,pl:st.pl};
   buildControls();render();
   if(E.controls)E.controls.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.d)go(+b.dataset.d);else if(b.dataset.pl){st.pl=b.dataset.pl;st.i=0;render()}else if(b.dataset.ad)setAd(b.dataset.ad)},sig);
   E.stage.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;e.preventDefault();e.stopPropagation();go(e.key==='ArrowRight'?1:-1)},sig);
   return {full(on){const k=at(),h=ROOT.host;h.toggleAttribute('data-full',on);fit();const back=()=>{const s=$('snap');if(s&&!dead)s.scrollTo({left:k*340,behavior:'instant'})};back();requestAnimationFrame(back)},
+    /* back to the first card, for a page that wants every visit to start at the beginning */
+    reset(){if(dead||(st.ad===first.ad&&st.pl===first.pl&&!st.i&&!at()))return;st.ad=first.ad;st.pl=first.pl;st.i=0;render()},
     setLang(l){if(dead||!LANGS.includes(l)||l===st.lang)return;st.lang=l;buildControls();render()},
     destroy(){if(dead)return;dead=true;off.abort();if(renderAbort)renderAbort.abort();clearTimeout(heatTimer);if(ro)ro.disconnect();if(playIO)playIO.disconnect();
       view.querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()});if(E.controls)E.controls.innerHTML=''}}}
@@ -480,7 +483,7 @@ AdsPreview.embed=function(el,config,opt={}){
   const box=wrap.firstElementChild,stage=box.querySelector('.stage');stage.setAttribute('aria-label',opt.label||(config.brand&&config.brand.name)||'');
   css.onload=css.onerror=()=>{if(dead||api)return;wrap.style.visibility='';api=AdsPreview(config,{root,box,stage,controls:opt.controls,lang})};
   root.replaceChildren(css,own,wrap);
-  return {setLang(l){lang=l;if(api)api.setLang(l)},full(on){if(api)api.full(on);else el.toggleAttribute('data-full',on)},destroy(){dead=true;if(api)api.destroy();root.replaceChildren()}};
+  return {setLang(l){lang=l;if(api)api.setLang(l)},reset(){if(api)api.reset()},full(on){if(api)api.full(on);else el.toggleAttribute('data-full',on)},destroy(){dead=true;if(api)api.destroy();root.replaceChildren()}};
 };
 
 window.PH = PH;
