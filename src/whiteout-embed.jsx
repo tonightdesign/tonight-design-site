@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { LangProvider } from './lang.jsx'
 import Whiteout from './pages/Whiteout.jsx'
+import WhiteoutOrb from './components/WhiteoutOrb.jsx'
 import whiteoutCss from './whiteout.css?inline'
 import sharedCss from './whiteout-shared.css?inline'
 
@@ -44,3 +45,6 @@ function mountWhiteout(host) {
 }
 
 window.mountWhiteout = mountWhiteout
+
+/* Only the spinning sphere, for the Whiteout screen in Work. Styles for .wo-orb are in the cube page */
+window.mountWhiteoutOrb = (el) => createRoot(el).render(<WhiteoutOrb />)
