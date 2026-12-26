@@ -115,6 +115,8 @@ const KEY=(a,pl)=>E?(pl==='feed'?'feed':'vert'):(pl==='feed'&&a.feed?'feed':'ver
 function frames(){const a=a0(),k=KEY(a,st.pl),set=a[k]||{};return set[st.lang]||set[LANGS.find(l=>set[l])]||[]}
 const cap=()=>esc(pick(a0().cap)||'');
 const ctaL=()=>esc(pick(a0().cta)||t('cta'));
+/* embed only: an ad marked organic is a post, so it carries no Sponsored line and no button */
+const spL=()=>E&&a0().organic?'':t('sp');
 const dotsHTML=(n,i)=>Array.from({length:n},(_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');
 const media=(f,alt='')=>E&&f.video?`<video src="${f.video}"${f.src?` poster="${f.src}"`:''} muted loop playsinline preload="none"${STILL?' controls':''} aria-label="${esc(alt)}"></video>`:f.video?`<video src="${f.video}"${f.src?` poster="${f.src}"`:''} muted loop playsinline autoplay preload="metadata" aria-label="${esc(alt)}"></video>`:`<img src="${f.src}" alt="${esc(alt)}" draggable="false">`;
 const imgs=(fr,alt=true)=>fr.map(f=>`<div>${media(f,alt?(f.label||''):'')}</div>`).join('');
@@ -173,9 +175,9 @@ function render(opt={}){
   } else if(st.pl==='feed'){
     view.innerHTML=`<div class="feed">
       <div class="top ui"><span class="w">Instagram</span><span style="display:flex;gap:16px">${ic('heart')}${ic('send')}</span></div>
-      <div class="ph ui"><div class="who">${AVA()}<div><div class="n">${BN()}</div><div class="s" style="color:#262626">${t('sp')}</div></div></div>${ic('more')}</div>
-      <div class="media"><div class="snap" id="snap">${imgs(fr)}</div>${fr.length>1?`<div class="count ui" id="count">1/${fr.length}</div>`:''}</div>
-      <div class="cta ui" id="cta"><span>${ctaL()}</span>${ic('chev','style="width:18px;height:18px"')}</div>
+      <div class="ph ui"><div class="who">${AVA()}<div><div class="n">${BN()}</div><div class="s" style="color:#262626">${spL()}</div></div></div>${ic('more')}</div>
+      <div class="media"${E&&a.ratio?` style="height:${Math.round(340/a.ratio)}px"`:''}><div class="snap" id="snap">${imgs(fr)}</div>${fr.length>1?`<div class="count ui" id="count">1/${fr.length}</div>`:''}</div>
+      ${E&&a.organic?'':`<div class="cta ui" id="cta"><span>${ctaL()}</span>${ic('chev','style="width:18px;height:18px"')}</div>`}
       <div class="acts ui">${ic('heart')}${ic('comment')}${ic('send')}${fr.length>1?`<div class="dots" id="dots">${dotsHTML(fr.length,0)}</div>`:''}<span class="sv">${ic('save')}</span></div>
       ${E&&!cap()?'':`<div class="cap ui"><b>${BN()}</b> ${cap()} <span class="more">${t('more')}</span></div>`}
       <div class="meta ui">${t('cmts')}</div></div>`;
@@ -184,9 +186,9 @@ function render(opt={}){
     view.innerHTML=`<div class="vert story">
       <div class="frame"><div class="strack" id="strack" style="transform:translateX(-${st.i*100}%)">${fr.map(f=>media(f,E?f.label||'':'')).join('')}</div></div>
       <div class="bars ui">${fr.map(()=>'<span><i></i></span>').join('')}</div>
-      <div class="hd ui"><div class="who">${AVA('width:30px;height:30px')}<div><div class="n">${BN()}</div><div class="s">${t('sp')}</div></div></div><div style="display:flex;gap:14px">${ic('more')}${ic('x')}</div></div>
+      <div class="hd ui"><div class="who">${AVA('width:30px;height:30px')}<div><div class="n">${BN()}</div><div class="s">${spL()}</div></div></div><div style="display:flex;gap:14px">${ic('more')}${ic('x')}</div></div>
       <div class="tap l" id="tl"></div><div class="tap r" id="tr"></div>
-      <div class="ctaw ui">${ic('up','style="width:18px;height:18px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))"')}<div class="pill">${ctaL()}</div></div>
+      ${E&&a.organic?'':`<div class="ctaw ui">${ic('up','style="width:18px;height:18px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))"')}<div class="pill">${ctaL()}</div></div>`}
       <div class="foot ui"><div class="reply">${t('msg')}</div>${ic('heart')}${ic('send')}</div></div>`;
     $('tl').onclick=()=>{if(Date.now()-swipedAt>400)storyStep(-1)};$('tr').onclick=()=>{if(Date.now()-swipedAt>400)storyStep(1)};paintBars();
     {const sv=view.querySelector('.story');
@@ -201,7 +203,7 @@ function render(opt={}){
       ${fr.length>1?`<div class="dots rdots ui" id="dots">${dotsHTML(fr.length,0)}</div>`:''}
       <div class="rcta ui" id="cta"><span>${ctaL()}</span>${ic('chev','style="width:18px;height:18px"')}</div>
       <div class="side ui"><div>${ic('heart')}<span>${t('like')}</span></div><div>${ic('comment')}<span>0</span></div><div>${ic('send')}</div><div>${ic('more')}</div></div>
-      <div class="bot ui"><div class="who">${AVA('width:30px;height:30px')}<div><div class="n">${BN()}</div><div class="s">${t('sp')}</div></div></div>
+      <div class="bot ui"><div class="who">${AVA('width:30px;height:30px')}<div><div class="n">${BN()}</div><div class="s">${spL()}</div></div></div>
         ${E&&!cap()?'':`<div class="cap">${cap()}</div>`}<div class="aud">${ic('audio','style="width:13px;height:13px"')} ${t('aud')}</div></div>
       <div class="tabbar ui">${ic('home')}${ic('search')}${ic('reel')}${ic('send')}${AVA('width:25px;height:25px')}</div></div>`;
     bindSnap();heat();heatTimer=setTimeout(heat,700);
@@ -403,6 +405,7 @@ function playOnScreen(){if(playIO)playIO.disconnect();playIO=null;if(STILL||!win
   view.querySelectorAll('video').forEach(v=>{v.muted=true;playIO.observe(v)})}
 function embed(){
   const off=new AbortController(),sig={signal:off.signal};
+  if(a0().places&&!a0().places.includes(st.pl))st.pl=a0().places[0];
   if(!placements().includes(st.pl))st.pl=placements()[0];
   buildControls();render();
   if(E.controls)E.controls.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -435,7 +438,7 @@ const EMBED_MARKUP=`<div class="adp"><div class="strip" id="strip" aria-hidden="
   <div class="stage" tabindex="0" role="group" aria-roledescription="carousel"><div class="pwrap" id="pwrap"><div class="phone"><div class="screen" id="screen"><div class="status" id="status"></div><div id="view"></div></div></div></div></div></div>`;
 AdsPreview.embed=function(el,config,opt={}){
   const root=el.shadowRoot||el.attachShadow({mode:'open'});let api=null,dead=false,lang=opt.lang;
-  const css=document.createElement('link');css.rel='stylesheet';css.href=opt.css||'/ads/previewer.css?v=18';
+  const css=document.createElement('link');css.rel='stylesheet';css.href=opt.css||'/ads/previewer.css?v=19';
   const own=document.createElement('style');own.textContent=EMBED_CSS;
   const wrap=document.createElement('div');wrap.style.visibility='hidden';wrap.innerHTML=EMBED_MARKUP;
   const box=wrap.firstElementChild,stage=box.querySelector('.stage');stage.setAttribute('aria-label',opt.label||(config.brand&&config.brand.name)||'');
