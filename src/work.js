@@ -145,7 +145,7 @@ const ALL = [
     sections: [
       {
         title: { en: 'The website', es: 'El sitio web' },
-        text: { en: 'Step 1: a home page that sells the stay before the sale. Scroll inside the window to read it.', es: 'Paso 1: una página de inicio que vende la estancia antes que la compra. Desplácese dentro de la ventana para recorrerla.' },
+        text: { en: 'Step 1: a home page that sells the stay before the sale.', es: 'Paso 1: una página de inicio que vende la estancia antes que la compra.' },
         site: { src: '/work/la-reserva-site-full.webp', w: 1200, h: 6834, url: 'lareservatulum.com', alt: { en: 'The full La Reserva Tulum home page, from the hero to the footer', es: 'La página de inicio completa de La Reserva Tulum, del encabezado al pie' } },
       },
       {
@@ -182,7 +182,7 @@ const ALL = [
       },
       {
         title: { en: 'The brochure', es: 'El brochure' },
-        text: { en: 'Step 4: the brochure buyers get after the first chat. Fifteen of its fifty-one pages, turn them with the arrows or a swipe.', es: 'Paso 4: el brochure que reciben después del primer chat. Quince de sus cincuenta y una páginas, páselas con las flechas o deslizando.' },
+        text: { en: 'Step 4: the brochure buyers get after the first chat. Fifteen of its fifty-one pages.', es: 'Paso 4: el brochure que reciben después del primer chat. Quince de sus cincuenta y una páginas.' },
         book: { pages: 15, src: { en: '/work/brochure-en-', es: '/work/brochure-es-' }, w: 1600, h: 900 },
       },
     ],
