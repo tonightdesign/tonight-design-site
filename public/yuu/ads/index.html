@@ -5,28 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>YUU · Ads preview</title>
-<link rel="stylesheet" href="/ads/previewer.css?v=18">
+<link rel="stylesheet" href="/ads/previewer.css?v=20">
 </head>
 <body>
-<script src="/ads/previewer.js?v=18"></script>
+<script src="/ads/previewer.js?v=20"></script>
 <script>
 /* YUU Temaki + HiFi Bar ads preview: tonight.design/yuu/ads
    Frames live in this folder's img/ (WebP 1080x1920 for Stories and Reels, 1080x1350 for Feed; video H.264 720x1280 with a poster).
-   Option 1 · Clean: 1 video (Stories and Reels only) + 4 image ads, each with a 9:16 and a 4:5 frame, EN and ES.
-   Option 2 · Vinyl: the same set with the vinyl-sleeve texture on the images (the video stays clean). Vinyl images are English only,
-   except the week post, which also has Spanish; the Spanish vinyl week story is still to come.
+   Week 3 · Doodles: 4 ads, each with a 9:16 and a 4:5 frame, EN and ES.
+   Option 1 · Clean and Option 2 · Vinyl keep only what is still true: YUU takes reservations, so the ads that said it doesn't
+   (Video, Booth, Vinyl and the Temakis feed) are out. Their files are still in img/.
    status: draft | review | approved | live */
-const V=(id,label,status='review')=>({
-  en:[{video:`/yuu/ads/img/${id}-en.mp4`,src:`/yuu/ads/img/${id}-en-poster.jpg`,label,status}],
-  es:[{video:`/yuu/ads/img/${id}-es.mp4`,src:`/yuu/ads/img/${id}-es-poster.jpg`,label,status}]});
 const E=(id,label,status='review')=>({en:[{src:`/yuu/ads/img/${id}-en.webp`,label,status}]});
 const I=(id,label,status='review')=>({
   en:[{src:`/yuu/ads/img/${id}-en.webp`,label,status}],
   es:[{src:`/yuu/ads/img/${id}-es.webp`,label,status}]});
 const CAP={
-  video:{en:'Hand-rolled temakis, signature cocktails and records on a proper hi-fi. Tulum Beach Road, from 6pm. No reservations, just walk in.', es:'Temakis hechos a mano, cocteles de autor y vinilos en un buen hi-fi. Zona Hotelera de Tulum, desde las 6pm. Sin reservación, solo llega.'},
-  booth:{en:'A listening bar on Tulum Beach Road: temakis, cocktails and vinyl on a hi-fi built for it. Open from 6pm, no reservations.', es:'Un listening bar en la Zona Hotelera de Tulum: temakis, cocteles y vinilo en un hi-fi hecho para escucharse. Abierto desde las 6pm, sin reservación.'},
-  vinyl:{en:'Dinner, drinks and a record on the turntable. Hand-rolled temakis and signature cocktails on Tulum Beach Road, from 6pm. No reservations, just walk in.', es:'Cena, drinks y un disco en el tornamesa. Temakis hechos a mano y cocteles de autor en la Zona Hotelera de Tulum, desde las 6pm. Sin reservación, solo llega.'},
+  cocktail:{en:'Signature cocktails and records on the hi-fi. Tulum Beach Road, from 6pm. Book your table.', es:'Cocteles de autor y vinilos en el hi-fi. Zona Hotelera de Tulum, desde las 6pm. Reserva tu mesa.'},
+  food:{en:'Sushi from $170 MXN and records on the hi-fi. Tulum Beach Road, from 6pm. Book your table.', es:'Sushi desde $170 MXN y vinilos en el hi-fi. Zona Hotelera de Tulum, desde las 6pm. Reserva tu mesa.'},
+  dj:{en:'Vinyl until late on Tulum Beach Road. From 6pm. Book your table.', es:'Vinilos hasta tarde en la Zona Hotelera de Tulum. Desde las 6pm. Reserva tu mesa.'},
+  space:{en:'Come on in. Tulum Beach Road, from 6pm. Book your table.', es:'Pásale. Zona Hotelera de Tulum, desde las 6pm. Reserva tu mesa.'},
   temakis:{en:'Dinner with friends, temakis hand-rolled to order from $170 MXN, and records on the hi-fi. Tulum Beach Road, from 6pm.', es:'Cena con amigos, temakis hechos a mano desde $170 MXN y vinilos en el hi-fi. Zona Hotelera de Tulum, desde las 6pm.'},
   week:{en:'This week at YUU: jazz + funk on Monday, guest DJs Thursday to Saturday (Lisandro Monaco, Alan Saad, Tucci), classical and chanson on Sunday. Closed Wednesday. From 6pm, Tulum Beach Road.', es:'Esta semana en YUU: jazz + funk el lunes, DJs invitados de jueves a sábado (Lisandro Monaco, Alan Saad, Tucci) y clásica con chanson el domingo. El miércoles descansamos. Desde las 6pm, Zona Hotelera de Tulum.'}};
 const SR=['stories','reels'];
@@ -36,17 +34,15 @@ AdsPreview({
   theme:{bg:'#a83511', panel:'#952f13', line:'rgba(255,255,255,.3)', ink:'#ffffff', muted:'rgba(255,255,255,.78)', accent:'#ffffff', accentInk:'#a83511', bezel:'#140806', grain:false},
   fonts:{faces:[{family:'UglyDave', src:'/yuu/ads/fonts/uglydave.woff2'}], title:'"UglyDave",sans-serif'},
   languages:{en:'EN', es:'ES'},
-  campaigns:[{id:'o1', label:'Option 1 · Clean'},{id:'o2', label:'Option 2 · Vinyl'}],
+  campaigns:[{id:'w3', label:'Week 3 · Doodles'},{id:'o1', label:'Option 1 · Clean'},{id:'o2', label:'Option 2 · Vinyl'}],
   ads:{
-    o1v:{camp:'o1', name:'Video', places:SR, cap:CAP.video, vert:V('video','Temakis, cocktails and vinyl')},
-    o1a:{camp:'o1', name:'Booth', cap:CAP.booth, vert:I('o1-booth','Temakis, cocktails and vinyl'), feed:I('o1-booth-feed','Temakis, cocktails and vinyl')},
-    o1b:{camp:'o1', name:'Vinyl', cap:CAP.vinyl, vert:I('o1-vinyl','Dinner, drinks and vinyl'), feed:I('o1-vinyl-feed','Temakis, cocktails and vinyl')},
-    o1c:{camp:'o1', name:'Temakis', cap:CAP.temakis, vert:I('o1-temakis','Temakis from $170'), feed:I('o1-temakis-feed','Dinner, drinks and vinyl')},
+    w3a:{camp:'w3', name:'Cocktails', cap:CAP.cocktail, vert:I('w3-cocktail-story','Signature cocktails'), feed:I('w3-cocktail-feed','Signature cocktails')},
+    w3b:{camp:'w3', name:'Sushi', cap:CAP.food, vert:I('w3-food-story','Sushi'), feed:I('w3-food-feed','Sushi')},
+    w3c:{camp:'w3', name:'Vinyl', cap:CAP.dj, vert:I('w3-dj-story','Vinyl until late'), feed:I('w3-dj-feed','Vinyl until late')},
+    w3d:{camp:'w3', name:'Book your table', cap:CAP.space, vert:I('w3-space-story','Book your table'), feed:I('w3-space-feed','Book your table')},
+    o1c:{camp:'o1', name:'Temakis', places:SR, cap:CAP.temakis, vert:I('o1-temakis','Temakis from $170')},
     o1d:{camp:'o1', name:'The week', cap:CAP.week, vert:I('o1-week','Every night is different'), feed:I('o1-week-feed','Every night is different')},
-    o2v:{camp:'o2', name:'Video', places:SR, cap:CAP.video, vert:V('video','Temakis, cocktails and vinyl')},
-    o2a:{camp:'o2', name:'Booth', cap:{en:CAP.booth.en}, vert:E('v-ad1','Temakis, cocktails and vinyl'), feed:E('v-ad1-feed','Temakis, cocktails and vinyl')},
-    o2b:{camp:'o2', name:'Vinyl', cap:{en:CAP.vinyl.en}, vert:E('v-ad2','Dinner, drinks and vinyl'), feed:E('v-ad2-feed','Temakis, cocktails and vinyl')},
-    o2c:{camp:'o2', name:'Temakis', cap:{en:CAP.temakis.en}, vert:E('v-ad3','Temakis from $170'), feed:E('v-ad3-feed','Dinner, drinks and vinyl')},
+    o2c:{camp:'o2', name:'Temakis', places:SR, cap:{en:CAP.temakis.en}, vert:E('v-ad3','Temakis from $170')},
     o2d:{camp:'o2', name:'The week', cap:CAP.week, vert:E('v-ad4','Every night is different'), feed:I('v-ad4-feed','Every night is different')}
   }
 });

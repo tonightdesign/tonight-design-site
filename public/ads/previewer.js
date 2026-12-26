@@ -181,7 +181,11 @@ function render(opt={}){
       <div class="acts ui">${ic('heart')}${ic('comment')}${ic('send')}${fr.length>1?`<div class="dots" id="dots">${dotsHTML(fr.length,0)}</div>`:''}<span class="sv">${ic('save')}</span></div>
       ${E&&!cap()?'':`<div class="cap ui"><b>${BN()}</b> ${cap()} <span class="more">${t('more')}</span></div>`}
       <div class="meta ui">${t('cmts')}</div></div>`;
-    bindSnap();heat();heatTimer=setTimeout(heat,700);
+    if(E)bindTrack();else{bindSnap();heat();heatTimer=setTimeout(heat,700)}
+  } else if(E){
+    /* embed: every 9:16 frame of every ad sits in one native scroller, so a swipe follows the finger from start to end */
+    view.innerHTML=`<div class="vert ${st.pl==='stories'?'story':'reels'}"><div class="snap tk" id="snap">${(T=flat()).map(x=>`<div>${media(x.f,x.f.label||'')}</div>`).join('')}</div><div id="chr"></div></div>`;
+    chrome();bindTrack();
   } else if(st.pl==='stories'){
     view.innerHTML=`<div class="vert story">
       <div class="frame"><div class="strack" id="strack" style="transform:translateX(-${st.i*100}%)">${fr.map(f=>media(f,E?f.label||'':'')).join('')}</div></div>
@@ -208,7 +212,7 @@ function render(opt={}){
       <div class="tabbar ui">${ic('home')}${ic('search')}${ic('reel')}${ic('send')}${AVA('width:25px;height:25px')}</div></div>`;
     bindSnap();heat();heatTimer=setTimeout(heat,700);
   }
-  if(st.i&&!stream)scrollToIdx(st.i,false);
+  if(st.i&&!stream&&!E)scrollToIdx(st.i,false);
   {const on=ROOT.querySelector('#cList .cbtn[aria-pressed=true]');if(on&&BOX.classList.contains('m')){const l=$('cList');l.scrollLeft=Math.max(0,on.offsetLeft-l.offsetLeft-10)}}
   if(M&&!opt.keep){BOX.classList.remove('bar-off');window.scrollTo(0,0)}
   if(stream&&opt.scrollTo)pendingAd=opt.scrollTo;
@@ -276,7 +280,7 @@ function bindSnap(){
   s.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down=true;x0=e.clientX;l0=s.scrollLeft;s.style.scrollSnapType='none'});
   window.addEventListener('pointermove',e=>{if(down)s.scrollLeft=l0-(e.clientX-x0)},sig);
   window.addEventListener('pointerup',e=>{if(!down)return;down=false;s.style.scrollSnapType='';
-    const dx=e.clientX-x0,n=frames().length;let i=st.i;if(E&&n<2){if(Math.abs(dx)>40)adStep(dx<0?1:-1);return}if(dx<-40)i++;if(dx>40)i--;st.i=(i+n)%n;scrollToIdx(st.i);syncIdx()},sig);
+    const dx=e.clientX-x0,n=frames().length;let i=st.i;if(dx<-40)i++;if(dx>40)i--;st.i=(i+n)%n;scrollToIdx(st.i);syncIdx()},sig);
 }
 function scrollToIdx(i,smooth=true){const s=$('snap');if(s)s.scrollTo({left:i*s.clientWidth,behavior:smooth?'smooth':'auto'})}
 function syncIdx(){
@@ -288,8 +292,7 @@ function syncIdx(){
 }
 function go(dir){
   const n=frames().length;if(!n)return;
-  if(E&&n<2){adStep(dir);return}
-  if(E&&st.pl==='stories'){st.i=(st.i+dir+n)%n;moveStory();return}
+  if(E){goTo((aim==null?at():aim)+dir);return}
   if(st.pl==='stories'){storyStep(dir);return}
   st.i=(st.i+dir+n)%n;
   if(st.pl==='stories'){storyStep(dir);return}
@@ -366,40 +369,69 @@ function layoutStrip(){
   [...strip.children].forEach((im,k)=>{im.style.width=r.width+'px';im.style.height=r.height+'px';im.style.top=r.top+'px';
     im.style.left=(r.left+(k-st.i)*(r.width+gap))+'px';im.style.visibility=k===st.i?'hidden':'visible'});
 }
+/* embed state: one phone size for every ad, the list it scrolls, where it is, and where it is heading */
+const PHONE=668,tones={};let T=[],pos=0,scale=1,reach=0,aim=null,aimT=0;
 if(E)return embed();
 window.addEventListener('resize',fit);
 fromHash();{const k=st.ad;render();fit();if(isM()&&st.pl!=='stories'){const first=view.querySelector('[data-ad]');if(first&&first.dataset.ad!==k){pendingAd=k;fit()}}}
 
 /* ---- embed only: everything below runs inside HOST and nowhere else ---- */
 function placements(){return ['feed','stories','reels'].filter(pl=>adsFor(pl).length)}
-/* what the arrows, the counter and the dimmed neighbours step through: the cards of a carousel, or the ads when each is a single frame */
-function steps(){const fr=frames();
-  if(fr.length>1)return {i:st.i,key:st.ad,list:fr,go:k=>go(k-st.i)};
-  const l=adsFor(st.pl);return {i:Math.max(0,l.findIndex(x=>x[0]===st.ad)),key:'ads',list:l.map(([k,a])=>framesOf(a,st.pl)[0]),go:k=>setAd(l[k][0])}}
-function setAd(k){const a=ADS[k];if(!framesOf(a,st.pl).length||!(a.places||[st.pl]).includes(st.pl))st.pl=placements().find(p=>adsFor(p).some(x=>x[0]===k));st.ad=k;st.i=0;render()}
+/* embed: T is the list the phone scrolls through. In Feed it is the cards of one ad, in Stories and Reels all the frames of all the ads */
+function flat(){return st.pl==='feed'?frames().map((f,i)=>({k:st.ad,i,f})):adsFor(st.pl).flatMap(([k,a])=>framesOf(a,st.pl).map((f,i)=>({k,i,f})))}
+function at(){return Math.max(0,T.findIndex(x=>x.k===st.ad&&x.i===st.i))}
+function goTo(k,smooth=true){const s=$('snap');if(!s)return;k=Math.max(0,Math.min(T.length-1,k));aim=k;clearTimeout(aimT);aimT=setTimeout(()=>aim=null,600);s.scrollTo({left:k*340,behavior:smooth&&!STILL&&Math.abs(k-at())<3?'smooth':'auto'})}
+function setAd(k){const a=ADS[k],pl=st.pl;if(!framesOf(a,pl).length||!(a.places||[pl]).includes(pl))st.pl=placements().find(p=>adsFor(p).some(x=>x[0]===k));
+  if(st.pl===pl&&pl!=='feed'){goTo(T.findIndex(x=>x.k===k));return}
+  st.ad=k;st.i=0;render()}
+/* what sits over a story or reel: header, progress, button, caption. Redrawn only when the frame changes */
+function chrome(){const c=$('chr');if(!c)return;const a=a0(),n=framesOf(a,st.pl).length,who=`<div class="who">${AVA('width:30px;height:30px')}<div><div class="n">${BN()}</div><div class="s">${spL()}</div></div></div>`;
+  c.innerHTML=st.pl==='stories'?`<div class="bars ui">${'<span><i></i></span>'.repeat(n)}</div><div class="hd ui">${who}<div style="display:flex;gap:14px">${ic('more')}${ic('x')}</div></div>
+    ${a.organic?'':`<div class="ctaw ui">${ic('up','style="width:18px;height:18px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))"')}<div class="pill">${ctaL()}</div></div>`}<div class="foot ui"><div class="reply">${t('msg')}</div>${ic('heart')}${ic('send')}</div>`
+  :`<div class="grad ui"></div><div class="hd ui"><span>Reels</span>${ic('cam')}</div>${n>1?`<div class="dots rdots ui">${dotsHTML(n,st.i)}</div>`:''}<div class="rcta ui" id="cta"><span>${ctaL()}</span>${ic('chev','style="width:18px;height:18px"')}</div>
+    <div class="side ui"><div>${ic('heart')}<span>${t('like')}</span></div><div>${ic('comment')}<span>0</span></div><div>${ic('send')}</div><div>${ic('more')}</div></div>
+    <div class="bot ui">${who}${cap()?`<div class="cap">${cap()}</div>`:''}<div class="aud">${ic('audio','style="width:13px;height:13px"')} ${t('aud')}</div></div><div class="tabbar ui">${ic('home')}${ic('search')}${ic('reel')}${ic('send')}${AVA('width:25px;height:25px')}</div>`;
+  paintBars();warm()}
+/* the button colour is read from the picture once per picture, and only after the swipe has settled */
+function warm(){clearTimeout(heatTimer);heatTimer=setTimeout(()=>{const c=$('cta'),x=T[at()];if(!c||!x)return;const k=x.f.src;if(!tones[k])tones[k]=toneOf(ROOT.querySelectorAll('#snap > div > *')[at()]);if(tones[k])c.style.setProperty('--cta',tones[k]);c.classList.add('hot')},260)}
+function bindTrack(){T=flat();aim=null;const s=$('snap'),sig={signal:renderAbort.signal};let raf=0,down=null;
+  s.scrollLeft=at()*340;pos=at();
+  const step=()=>{raf=0;const p=s.scrollLeft/340;if(!isFinite(p))return;pos=p;slide();
+    const n=Math.max(0,Math.min(T.length-1,Math.round(p)));if(n===at())return;const x=T[n];st.ad=x.k;st.i=x.i;
+    if(st.pl==='feed'){const c=$('count');if(c)c.textContent=(n+1)+'/'+T.length;const d=$('dots');if(d)d.innerHTML=dotsHTML(T.length,n);warm()}else chrome();
+    paintControls()};
+  s.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(step)},{passive:true,signal:sig.signal});
+  /* a mouse can drag the cards too; a click on either half of a story steps through them */
+  s.addEventListener('pointerdown',e=>{aim=null;if(e.pointerType==='mouse'&&e.button===0){down={x:e.clientX,l:s.scrollLeft,m:0}}},sig);
+  window.addEventListener('pointermove',e=>{if(!down)return;const d=(e.clientX-down.x)/scale;if(Math.abs(d)>4){down.m=1;s.style.scrollSnapType='none';s.scrollLeft=down.l-d}},sig);
+  window.addEventListener('pointerup',e=>{if(!down)return;const d=down,x=(e.clientX-d.x)/scale;down=null;if(!d.m)return;s.dataset.drag=1;setTimeout(()=>delete s.dataset.drag,0);
+    const from=Math.round(d.l/340);s.scrollTo({left:340*Math.max(0,Math.min(T.length-1,from+(x<-40?1:x>40?-1:0))),behavior:STILL?'auto':'smooth'});setTimeout(()=>{s.style.scrollSnapType=''},450)},sig);
+  s.addEventListener('click',e=>{if(s.dataset.drag||st.pl==='feed')return;const r=s.getBoundingClientRect();goTo(at()+(e.clientX-r.left<r.width/2?-1:1))},sig);
+  warm()}
 function fitEmbed(){
-  const w=BOX.clientWidth,h=BOX.clientHeight;if(!w||!h)return;
-  let ph=668;if(st.pl==='feed'){let need=0;for(const el of view.querySelector('.feed').children)need=Math.max(need,el.offsetTop+el.offsetHeight);ph=Math.max(620,need)}
-  R.setProperty('--ph',ph+'px');const s=Math.max(.3,Math.min((h-44)/ph,(w-44)/340,1.25));
-  $('pwrap').style.setProperty('--s',s.toFixed(3));if(st.i&&st.pl!=='stories')scrollToIdx(st.i,false);layoutStrip()}
+  const w=BOX.clientWidth,h=BOX.clientHeight;if(!w||!h)return;const full=ROOT.host.hasAttribute('data-full'),m=full?0:44;
+  R.setProperty('--ph',PHONE+'px');scale=Math.max(.3,Math.min((h-m)/PHONE,(w-m)/340,full?3:1.25));
+  $('pwrap').style.setProperty('--s',scale.toFixed(4));layoutStrip()}
 function layoutEmbedStrip(){
-  const strip=$('strip'),S=steps(),el=mediaEl();if(!el)return;
-  const key=S.key+st.pl+st.lang;
-  if(key!==stripKey){stripKey=key;strip.innerHTML=S.list.map(f=>`<img src="${f.src}" alt="" draggable="false">`).join('');
-    [...strip.children].forEach((im,k)=>im.addEventListener('click',()=>{const n=steps();if(k!==n.i)n.go(k)}))}
-  const pw=$('pwrap'),s=parseFloat(pw.style.getPropertyValue('--s'))||1;let x=0,y=0;for(let n=el;n&&n!==pw;n=n.offsetParent){x+=n.offsetLeft;y+=n.offsetTop}
-  const w=el.offsetWidth*s,h=el.offsetHeight*s,l=pw.offsetLeft+x*s,t0=pw.offsetTop+y*s,gap=Math.round(26*s);
-  [...strip.children].forEach((im,k)=>{im.style.cssText=`width:${w}px;height:${h}px;top:${t0}px;left:${l+(k-S.i)*(w+gap)}px;visibility:${k===S.i?'hidden':'visible'}`});
-  paintControls(S)}
+  const strip=$('strip'),el=st.pl==='feed'?ROOT.querySelector('.feed .media'):$('snap');if(!el)return;
+  const key=(st.pl==='feed'?st.ad:'')+st.pl+st.lang;
+  if(key!==stripKey){stripKey=key;strip.innerHTML=T.map(x=>`<img src="${x.f.src}" alt="" draggable="false" decoding="async">`).join('');
+    [...strip.children].forEach((im,k)=>im.addEventListener('click',()=>goTo(k)))}
+  const pw=$('pwrap'),s=scale;let x=0,y=0;for(let n=el;n&&n!==pw;n=n.offsetParent){x+=n.offsetLeft;y+=n.offsetTop}
+  const w=el.offsetWidth*s,h=el.offsetHeight*s,l=pw.offsetLeft+x*s,t0=pw.offsetTop+y*s;reach=w+Math.round(26*s);
+  [...strip.children].forEach((im,k)=>{im.style.cssText=`width:${w}px;height:${h}px;top:${t0}px;left:${l+k*reach}px`});
+  slide();paintControls()}
+function slide(){$('strip').style.transform=`translate3d(${-pos*reach}px,0,0)`}
 /* controls are plain buttons in the page's own markup, so the page styles them */
 function buildControls(){const C=E.controls;if(!C)return;const W=WORDS[st.lang]||WORDS.en,pls=placements(),ads=Object.entries(ADS);
   C.innerHTML=(pls.length>1?`<div class="adp-seg" role="group" aria-label="${W.pl}">${pls.map(p=>`<button type="button" data-pl="${p}">${p[0].toUpperCase()+p.slice(1)}</button>`).join('')}</div>`:'')+
     (ads.length>1?`<div class="adp-ads" role="group" aria-label="${W.ad}">${ads.map(([k,a])=>`<button type="button" data-ad="${k}">${esc(typeof a.name==='object'?pick(a.name):a.name||k)}</button>`).join('')}</div>`:'')+
     `<div class="adp-nav"><button type="button" data-d="-1" aria-label="${W.p}">&#8592;</button><span aria-live="polite"></span><button type="button" data-d="1" aria-label="${W.n}">&#8594;</button></div>`}
-function paintControls(S){const C=E.controls;if(!C)return;
+function paintControls(){const C=E.controls;if(!C)return;const i=at(),n0=T.length;
   C.querySelectorAll('[data-pl]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pl===st.pl));
-  C.querySelectorAll('[data-ad]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ad===st.ad));
-  const n=C.querySelector('.adp-nav');if(n){n.hidden=S.list.length<2;const tx=(S.i+1)+' / '+S.list.length,c=n.querySelector('span');if(c.textContent!==tx)c.textContent=tx}}
+  C.querySelectorAll('[data-ad]').forEach(b=>{const on=b.dataset.ad===st.ad,was=b.getAttribute('aria-pressed')==='true';b.setAttribute('aria-pressed',on);
+    if(on&&!was){const l=b.parentNode;if(l.scrollWidth>l.clientWidth)l.scrollTo({left:b.offsetLeft-l.offsetLeft-20,behavior:STILL?'auto':'smooth'})}});
+  const n=C.querySelector('.adp-nav');if(n){n.hidden=n0<2;n.querySelector('[data-d="-1"]').disabled=i===0;n.querySelector('[data-d="1"]').disabled=i===n0-1;const tx=(i+1)+' / '+n0,c=n.querySelector('span');if(c.textContent!==tx)c.textContent=tx}}
 function playOnScreen(){if(playIO)playIO.disconnect();playIO=null;if(STILL||!window.IntersectionObserver)return;
   playIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.intersectionRatio>.5){const p=e.target.play();if(p)p.catch(()=>{})}else e.target.pause()}),{threshold:[0,.5,1]});
   view.querySelectorAll('video').forEach(v=>{v.muted=true;playIO.observe(v)})}
@@ -411,11 +443,8 @@ function embed(){
   if(E.controls)E.controls.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.d)go(+b.dataset.d);else if(b.dataset.pl){st.pl=b.dataset.pl;st.i=0;render()}else if(b.dataset.ad)setAd(b.dataset.ad)},sig);
   E.stage.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;e.preventDefault();e.stopPropagation();go(e.key==='ArrowRight'?1:-1)},sig);
-  /* a swipe on the phone moves the ads. Carousel cards scroll natively, Stories handle their own swipe */
-  let x0=0,y0=0,own=false;const pw=$('pwrap');
-  pw.addEventListener('touchstart',e=>{const p=e.touches[0];x0=p.clientX;y0=p.clientY;own=st.pl!=='stories'&&!(frames().length>1&&e.composedPath().some(n=>n.id==='snap'))},{passive:true,signal:off.signal});
-  pw.addEventListener('touchend',e=>{if(!own)return;const p=e.changedTouches[0],dx=p.clientX-x0,dy=p.clientY-y0;if(Math.abs(dx)>40&&Math.abs(dx)>1.5*Math.abs(dy))go(dx<0?1:-1)},{passive:true,signal:off.signal});
-  return {setLang(l){if(dead||!LANGS.includes(l)||l===st.lang)return;st.lang=l;buildControls();render()},
+  return {full(on){const k=at(),h=ROOT.host;h.toggleAttribute('data-full',on);fit();const back=()=>{const s=$('snap');if(s&&!dead)s.scrollTo({left:k*340,behavior:'instant'})};back();requestAnimationFrame(back)},
+    setLang(l){if(dead||!LANGS.includes(l)||l===st.lang)return;st.lang=l;buildControls();render()},
     destroy(){if(dead)return;dead=true;off.abort();if(renderAbort)renderAbort.abort();clearTimeout(heatTimer);if(ro)ro.disconnect();if(playIO)playIO.disconnect();
       view.querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()});if(E.controls)E.controls.innerHTML=''}}}
 }
@@ -423,9 +452,13 @@ function embed(){
 const WORDS={en:{p:'Previous',n:'Next',pl:'Placement',ad:'Ad'},es:{p:'Anterior',n:'Siguiente',pl:'Ubicación',ad:'Anuncio'}};
 const EMBED_CSS=`:host{display:block;position:relative;overflow:hidden}
 .adp{position:absolute;inset:0;overflow:hidden;--top:0px;--fb:64px;--rt:0px;--tb:56px;--rb:64px}
-.adp .strip{position:absolute}.adp .strip img:hover{opacity:.75}
+.adp .strip{position:absolute;overflow:visible;will-change:transform}.adp .strip img{transition:opacity .2s}.adp .strip img:hover{opacity:.75}
+.adp .snap{will-change:scroll-position}.adp .snap>div{scroll-snap-stop:always}.adp .snap img,.adp .snap video{pointer-events:none}
+.adp .tk{position:absolute;left:0;right:0;top:0;height:604px}.adp .tk>div{height:100%}.adp .story .tk,.adp .reels .tk{cursor:pointer}.adp .vert .ui{pointer-events:none}
+.adp .feed .cap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.adp .feed .more{display:none}
+:host([data-full]) .strip{display:none}:host([data-full]) .screen{clip-path:inset(0 1px 0 0);border-radius:0!important;box-shadow:none!important}
 .adp .stage{outline:none}
-.adp .phone{touch-action:pan-y}
+.adp .phone,.adp .story{touch-action:auto}
 .adp .screen{border-radius:30px;box-shadow:0 0 0 9px #101112,0 0 0 10px rgba(255,255,255,.14),0 26px 50px -18px rgba(0,0,0,.45)}
 .adp .stage:focus-visible .screen{box-shadow:0 0 0 9px #101112,0 0 0 13px var(--focus,#22211e)}
 .adp .feed{overflow:hidden;overscroll-behavior:auto}
@@ -438,13 +471,13 @@ const EMBED_MARKUP=`<div class="adp"><div class="strip" id="strip" aria-hidden="
   <div class="stage" tabindex="0" role="group" aria-roledescription="carousel"><div class="pwrap" id="pwrap"><div class="phone"><div class="screen" id="screen"><div class="status" id="status"></div><div id="view"></div></div></div></div></div></div>`;
 AdsPreview.embed=function(el,config,opt={}){
   const root=el.shadowRoot||el.attachShadow({mode:'open'});let api=null,dead=false,lang=opt.lang;
-  const css=document.createElement('link');css.rel='stylesheet';css.href=opt.css||'/ads/previewer.css?v=19';
+  const css=document.createElement('link');css.rel='stylesheet';css.href=opt.css||'/ads/previewer.css?v=20';
   const own=document.createElement('style');own.textContent=EMBED_CSS;
   const wrap=document.createElement('div');wrap.style.visibility='hidden';wrap.innerHTML=EMBED_MARKUP;
   const box=wrap.firstElementChild,stage=box.querySelector('.stage');stage.setAttribute('aria-label',opt.label||(config.brand&&config.brand.name)||'');
   css.onload=css.onerror=()=>{if(dead||api)return;wrap.style.visibility='';api=AdsPreview(config,{root,box,stage,controls:opt.controls,lang})};
   root.replaceChildren(css,own,wrap);
-  return {setLang(l){lang=l;if(api)api.setLang(l)},destroy(){dead=true;if(api)api.destroy();root.replaceChildren()}};
+  return {setLang(l){lang=l;if(api)api.setLang(l)},full(on){if(api)api.full(on);else el.toggleAttribute('data-full',on)},destroy(){dead=true;if(api)api.destroy();root.replaceChildren()}};
 };
 
 window.PH = PH;
