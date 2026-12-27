@@ -427,11 +427,11 @@ body.section #gl,body.leaving #gl{z-index:30;pointer-events:none}
 
 /* Services: the live site's Night, one rule per line */
 .svc{list-style:none;margin:0;padding:0}
-.svc li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) auto;gap:clamp(16px,3vw,48px);align-items:start;padding:28px 0;border-bottom:1px solid var(--ru)}
+.svc li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) 272px;gap:clamp(16px,3vw,48px);align-items:start;padding:28px 0;border-bottom:1px solid var(--ru)}
 .svc li[data-nw] .tx{white-space:nowrap}
 @media (max-width:1099px){.svc li[data-nw] .tx{white-space:normal}}
 .svc h2{font-size:clamp(22px,2.2vw,28px)} .svc .tx{margin-top:2px;color:var(--mu)}
-.s3{display:grid;gap:12px;justify-items:end} .pr{font-family:var(--mono);font-size:14px}
+.s3{display:grid;justify-items:end}
 
 /* Contact: almost nothing */
 .ct{min-height:calc(100vh - 56px);display:flex;flex-direction:column;justify-content:center;padding-top:60px;max-width:880px}
@@ -790,11 +790,11 @@ const FACES=[
     {wo:1}]},
   {id:'food', name:'Restaurants', items:[]},
   {id:'services', name:'Services and contact', short:'Services', items:[
-    {name:'Free review', line:'Back in 24 hours', price:'Free', x:'I go through your ads, website and social as a new customer would, and show you where they hesitate or leave.', cta:['Get my free review','https://tonight.design/brief/review']},
-    {name:'Brand', line:'A new identity or a tidy-up', price:'Quoted per project', x:'Delivered as a design system your team can use.', cta:['Start a project','https://tonight.design/brief/brand']},
-    {name:'Monthly creative', line:'Social media content, print and ad creative', price:'Quoted monthly', x:'Bilingual. One month minimum.', cta:['Start a project','https://tonight.design/brief']},
-    {name:'Meta ads', line:'Building, launching and testing', price:'Part of monthly work', x:'The campaigns I design, with a short monthly report. Ad spend is paid separately, by you.', cta:['Start a project','https://tonight.design/brief']},
-    {name:'Websites', nw:1, line:'Websites and landing pages', price:'Quoted per project', x:'Designed for clarity and trust, so a visitor says yes.', cta:['Start a project','https://tonight.design/brief']}]},
+    {name:'Free review', line:'Back in 24 hours', x:'I go through your ads, website and social as a new customer would, and show you where they hesitate or leave.', cta:['Get my free review','https://tonight.design/brief/review']},
+    {name:'Brand', line:'A new identity or a tidy-up', x:'Delivered as a design system your team can use.', cta:['Start a project','https://tonight.design/brief/brand']},
+    {name:'Monthly creative', line:'Social media content, print and ad creative', x:'Bilingual. One month minimum.', cta:['Start a project','https://tonight.design/brief']},
+    {name:'Meta ads', line:'Building, launching and testing', x:'The campaigns I design, with a short monthly report. Ad spend is paid separately, by you.', cta:['Start a project','https://tonight.design/brief']},
+    {name:'Websites', nw:1, line:'Websites and landing pages', x:'Designed for clarity and trust, so a visitor says yes.', cta:['Start a project','https://tonight.design/brief']}]},
   {id:'photography', name:'Photography', intro:'Powder days and floodlit nights, shot by me.', items:[
     {pano:'s01-pano-clouds'},
     {name:'Powder', rows:[S01([1,2,3]),S01([4,5,6]),S01([7,8,9])]},
@@ -1381,6 +1381,18 @@ function hsEnter(btn,id,o){
   for(const other of document.querySelectorAll('.hs-o')) if(other!==btn) other.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out',fill:'forwards'});
   btn.style.position='relative'; btn.style.zIndex=5; btn.style.transformOrigin='50% 50%';
 }
+const WOR=()=>`<div class="wo-embed"><div class="wo-site"><div class="wo-host"></div></div>${WOHOW()}</div>`;
+const WOHOW=()=>{ const o=WO; return `<article class="wo wo-how"><p class="wo-open"><a href="#" class="btn ghost" onclick="this.closest('.wo-embed').classList.remove('show-how');return false">Back to the event site</a></p>
+  <div class="wo-head rv"><div><span class="lab">${o.tag}</span><h2>${o.name}</h2><p class="wo-line">${o.line}</p><p class="wo-intro">${o.intro}</p></div>
+    <dl class="wo-facts">${o.facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
+  <ol class="wo-story rv">${o.story.map(([k,v])=>`<li><h3>${k}</h3><p>${v}</p></li>`).join('')}</ol>
+  <section class="wo-sec rv"><div class="wo-sec-hd"><h3>The volumes</h3><p>One flyer per night. The light forms move on the beat of the track each one is scored to.</p></div>
+    <ol class="vols">${o.vols.map(([n,nm,note,v])=>v?`<li class="vol"><video src="/work/${v}.mp4" poster="/work/${v}-poster.webp" width="720" height="1280" muted loop playsinline preload="none" aria-label="${nm}, animated flyer"></video><span class="vol-nm"><span class="vol-n">Vol ${n}</span> ${nm}</span><span class="vol-tx">${note}</span></li>`
+      :`<li class="vol empty"><div class="vol-media" aria-hidden="true"><span>${n}</span></div><span class="vol-nm"><span class="vol-n">Vol ${n}</span> <span class="dim">Coming soon</span></span></li>`).join('')}</ol></section>
+  <section class="wo-sec rv"><div class="wo-sec-hd"><h3>From the photo</h3><p>Every volume starts with one of my night or powder shots. The rider is cut out so the light can pass behind and in front of him.</p></div>
+    <div class="wo-pairs">${[0,2,4].map(i=>`<div class="row wo-pair">${o.photo.slice(i,i+2).map(x=>fig(x)).join('')}</div>`).join('')}</div></section>
+  </article>`; };
+const MORE=`<div class="more"><p>Start with a free review of your ads, website and social.<br>Back in 24 hours.</p><a class="btn primary" href="https://tonight.design/brief/review" target="_blank" rel="noopener">Get my free review ${AR}</a></div>`;
 const HS_WK={shmokey:'sh',mare:'mare',kakaw:'kk',yuu:'yuu',ahau:'ahau',lr:'lr'};   // cube on a landing: project in WKP
 function hsShow(id){ const S=$('#sec'), F=current; hsCur=id; if(orbStop) orbStop();
   const food=F.id==='food', H=id==='hub'?F:{name:food?(id==='yuu'?'YUU':FD_NAMES[id]):id==='ahau'?'Ahau Collection':'La Reserva'};
@@ -1615,11 +1627,11 @@ function adxInit(S){ adxStop(); const els=S.querySelectorAll('.adx'); if(!els.le
 const RENDER={
   hospitality:()=>HS.hub(),
   food:()=>FD.hub(),
-  nightlife:()=>wkSolo('wo'),
+  nightlife:()=>`${WOR()}<div class="sw">${MORE}</div>`,   // the event site is the whole page, edge to edge
   photography:F=>`<div class="orb" id="orb"><div class="orb-g"></div><canvas tabindex="0" aria-label="${LANG==='es'?'Órbita de fotos. Deslice el anillo para llevar una foto al centro.':'Photo orbit. Slide the ring to bring a photo to the middle.'}"></canvas><div class="orb-v"></div><div class="sr" id="orbs" role="status" aria-live="polite"></div><div class="orb-a" id="orba"><div class="orb-l"><div class="orb-li" id="orbl" role="group" aria-label="${LANG==='es'?'Álbumes':'Albums'}"></div></div><button class="orb-t" id="orbt" aria-expanded="false" aria-controls="orbl" aria-label="${LANG==='es'?'Álbumes':'Albums'}"><span class="otx"></span><svg class="oar" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 6.5L5 3L8.5 6.5"/></svg></button></div></div>`,
   work:()=>WORK(),
   services:F=>`<div class="sw">${HERO({name:'Services'})}
-    <ol class="svc">${F.items.map(it=>`<li${it.nw?' data-nw':''}><div class="s1"><h2>${esc(it.name)}</h2><p class="ln">${it.line}</p></div><p class="tx">${it.x}</p><div class="s3"><span class="pr">${it.price}</span><a class="btn ${it.price==='Free'?'primary':'ghost'} sm" href="${it.cta[1]}" target="_blank" rel="noopener">${it.cta[0]} ${AR}</a></div></li>`).join('')}</ol></div><div class="sw ct" id="contact"><h2>Tell me about your business.</h2>
+    <ol class="svc">${F.items.map(it=>`<li${it.nw?' data-nw':''}><div class="s1"><h2>${esc(it.name)}</h2><p class="ln">${it.line}</p></div><p class="tx">${it.x}</p><div class="s3"><a class="btn primary sm" href="${it.cta[1]}" target="_blank" rel="noopener">${it.cta[0]} ${AR}</a></div></li>`).join('')}</ol></div><div class="sw ct" id="contact"><h2>Tell me about your business.</h2>
     <p class="intro">Or start with the free review: I go through your ads, website and social as a new customer would, and show you where they hesitate or leave. Back in 24 hours.</p>
     <div class="ctas ct-b"><a class="btn primary" href="https://tonight.design/brief/review" target="_blank" rel="noopener">Get my free review ${AR}</a><a class="btn ghost" href="mailto:julian@tonight.design">Email</a><a class="btn ghost" href="https://wa.me/352621585610" target="_blank" rel="noopener">WhatsApp</a></div></div>`
 };
@@ -1867,10 +1879,9 @@ function showSection(){
   S.dataset.s=F.id; hsCur='hub';
   delete S.dataset.hs;
   if(F.id==='hospitality'||F.id==='food'){ hpRefresh=()=>{ if(state==='section'&&(current.id==='hospitality'||current.id==='food')) hsShow(hsCur); }; hsShow('hub'); }
-  else if(F.id==='nightlife'){ const paint=()=>{ S.innerHTML=head(F)+RENDER.nightlife(F); S.scrollTop=0; bindSection(S); }; hpRefresh=()=>{ if(state==='section'&&current.id==='nightlife') paint(); }; paint(); }
   else { S.innerHTML=head(F)+RENDER[F.id](F); S.scrollTop=0; bindSection(S); }
   if(F.id==='photography'){ const o=S.querySelector('#orb'); if(o) initOrbit(o); }
-  document.body.classList.toggle('nogr',F.id!=='services');
+  document.body.classList.toggle('nogr',F.id!=='nightlife'&&F.id!=='services');
   S.classList.add('on'); chord();
 }
 
