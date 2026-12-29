@@ -1098,7 +1098,7 @@ function pick(e){
 }
 function bindPointer(c){
   c.addEventListener('pointerdown',e=>{
-    if(state!=='cube') return;
+    if(state!=='cube') return; ride=null;
     drag={lx:e.clientX,ly:e.clientY,lt:performance.now(),moved:0,i:pick(e)}; vYaw=vPitch=0; c.setPointerCapture(e.pointerId); c.classList.add('grab'); setPill(-1);
   });
   c.addEventListener('pointermove',e=>{
@@ -1144,6 +1144,7 @@ function frame(now){ if(++seatN>45){ seatN=0; seat(); }
   else if(!drag && state==='cube'){
     spin(vYaw*dt*60,vPitch*dt*60); const f=Math.pow(.14,dt); vYaw*=f; vPitch*=f; if(!reduce) level(dt,Math.hypot(vYaw,vPitch));
   }
+  if(ride&&state==='cube'&&!anim) stepRide(now);
   liquidU.uT.value=t;
   // left alone for three seconds, the cube turns back to Work (not while the pointer rests on another face)
   if(state==='cube'&&!anim&&!drag&&hoverI<1&&Math.hypot(vYaw,vPitch)<.004){ idleT+=dt; if(idleT>3&&!reduce) QT.slerp(HOMEQ,1-Math.pow(.35,dt)); } else idleT=0;
@@ -1179,11 +1180,19 @@ function frame(now){ if(++seatN>45){ seatN=0; seat(); }
 }
 
 /* ---------------- travel ---------------- */
+// /?ad=name is the link for an ad: the cube turns in from another side for 1.3 s, rests a moment, then opens itself into Work.
+// A touch or a key stops it and the visitor takes over. On a slow connection or a slow device it goes to Work at once
+let ride=new URLSearchParams(location.search).get('ad')?{t0:0,n:0,q0:null}:null;
+function stepRide(now){ const R=ride;
+  if(!R.t0){ R.t0=now; R.q0=HOMEQ.clone(); spin(2.1,-.25,R.q0); if(performance.now()>7000) R.late=1; }
+  const el=now-R.t0; R.n++; const slow=R.late||(R.n===10&&el/9>70);
+  if(!reduce){ QT.slerpQuaternions(R.q0,HOMEQ,easeIO(clamp(el/1300,0,1))); QD.copy(QT); }
+  if(slow||el>1650){ ride=null; QT.copy(HOMEQ); enter(0,slow); } }
 function nearestYaw(target){ return target+Math.round((yaw-target)/(2*Math.PI))*2*Math.PI; }
-function enter(i){
+function enter(i,quick){
   if(state!=='cube') return; state='travel'; current=FACES[i]; document.body.classList.add('travel'); setPill(-1); whoosh(1);
   const P=PLACE[i];
-  anim={kind:'in',t0:performance.now(),turn:reduce?1:650,dur:reduce?10:1000,q0:QT.clone(),q1:FACEQ[i],z0:camera.position.z};
+  anim={kind:'in',t0:performance.now(),turn:reduce||quick?1:650,dur:reduce||quick?10:1000,q0:QT.clone(),q1:FACEQ[i],z0:camera.position.z};
 }
 function leave(){
   if(state!=='section') return;
@@ -1973,7 +1982,7 @@ function setHints(m){
   h.innerHTML=html; const hb=$('#hb'); if(hb) hb.onclick=leave;
 }
 addEventListener('keydown',e=>{
-  if(state==='cube'){
+  if(state==='cube'){ if(/^(Arrow|Enter$| $)/.test(e.key)) ride=null;
     const k=.05;
     if(e.key==='ArrowRight') vYaw+=k; else if(e.key==='ArrowLeft') vYaw-=k;
     else if(e.key==='ArrowDown') vPitch+=k*.7; else if(e.key==='ArrowUp') vPitch-=k*.7;
@@ -2008,7 +2017,7 @@ catch(err){
   const nav=$('#fallback'); nav.hidden=false;
   FACES.forEach((F,i)=>{ const b=document.createElement('button'); b.className='btn'; b.textContent=T(F.name);
     b.onclick=()=>{ current=F; state='section'; nav.hidden=true; document.body.classList.add('section'); showSection(); }; nav.appendChild(b); });
-  setLang(LANG);
+  setLang(LANG); if(new URLSearchParams(location.search).get('ad')) setTimeout(()=>nav.querySelector('button').click(),0);
   window.leaveFallback=()=>{ $('#sec').classList.remove('on'); closeDetail(true); state='cube'; document.body.classList.remove('section'); nav.hidden=false; setHints('cube'); };
 }
 </script>
