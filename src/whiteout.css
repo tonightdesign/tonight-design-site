@@ -9,6 +9,8 @@
 .wo .lang button[aria-pressed="true"]{color:var(--wo-ink)}
 
 .wo-note{margin:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:10px var(--wo-pad);font-size:12px;color:var(--wo-dim);border-bottom:1px solid var(--wo-line)}
+/* On a phone each sentence of the note takes its own line */
+@media (max-width:640px){.wo-note-tx>span{display:block}}
 .wo-note a{text-decoration:none;color:var(--wo-ink)}
 .wo-note a:hover{text-decoration:underline;text-underline-offset:4px}
 
@@ -46,8 +48,9 @@
 .wo-vol.empty .wo-vol-media{display:grid;place-items:center;background:transparent;border:1px dashed #3a3a3a}
 .wo-vol.empty .wo-vol-media span{font-family:"WO Grotesk",var(--sans);font-weight:700;font-size:44px;color:#3a3a3a}
 .wo-vol-tx{display:flex;flex-direction:column;gap:8px;padding-top:6px}
-.wo-vol-tx .wo-mono{font-size:12px;letter-spacing:.06em;color:var(--wo-dim)}
 .wo-vol-nm{font-weight:700;font-size:22px;letter-spacing:-.02em;line-height:1.15}
+/* Three columns on a phone: the longest name, Revolution, has to fit its own column */
+@media (max-width:640px){.wo-vol-nm{font-size:min(18px,4.7vw)}}
 .wo-vol.empty .wo-vol-nm{color:#5a5a5a}
 .wo-dim{color:var(--wo-dim);font-size:14px;line-height:1.45}
 

@@ -66,7 +66,7 @@ export default function Whiteout({ embedded = false, onAbout } = {}) {
     <div className="wo">
       <a className="skip" href="#wo-main"><T en="Skip to content" es="Ir al contenido" /></a>
       <p className="wo-note">
-        <span><T en="A concept by tonight.design. Not a real event." es="Un concepto de tonight.design. No es un evento real." /></span>
+        <span className="wo-note-tx"><span><T en="A concept by tonight.design." es="Un concepto de tonight.design." /></span>{' '}<span><T en="Not a real event." es="No es un evento real." /></span></span>
         {about(<T en="About this project" es="Sobre este proyecto" />)}
       </p>
 
@@ -99,13 +99,12 @@ export default function Whiteout({ embedded = false, onAbout } = {}) {
             <p><T en="One night every second Saturday, each with its own light form and its own track." es="Una noche cada dos sábados, cada una con su propia forma de luz y su propia pista." /></p>
           </div>
           <ol className="wo-vols">
-            {VOLUMES.map((v, i) => (
+            {VOLUMES.map((v) => (
               <li key={v.n} className={v.video ? 'wo-vol' : 'wo-vol empty'}>
                 {v.video
                   ? <button type="button" className="wo-vol-open" onClick={() => setOpen(v)} aria-label={t({ en: `Watch ${t(v.name)} full screen`, es: `Ver ${t(v.name)} en pantalla completa` })}><LazyVideo className="wo-vol-media" src={v.video} poster={v.poster} width="720" height="1280" label={t(v.alt)} /></button>
                   : <div className="wo-vol-media" aria-hidden="true"><span>{v.n}</span></div>}
                 <div className="wo-vol-tx">
-                  <span className="wo-mono">VOL {v.n} · {DATES[i]}</span>
                   <span className="wo-vol-nm" translate="no">{t(v.name)}</span>
                   {v.note && <span className="wo-dim">{t(v.note)}</span>}
                 </div>
