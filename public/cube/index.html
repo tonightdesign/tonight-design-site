@@ -1626,6 +1626,7 @@ function initFold(el,on){ if(el.classList.contains('solo')) return; const tg=el.
   // the whole title bar opens and closes the project: the name, the logo and the button all do the same thing
   top.onclick=e=>{ const o=!wkOpen[id], S=$('#sec');
     if(!o){ const d=Math.round(el.getBoundingClientRect().top-top.getBoundingClientRect().top); if(d<0){ barLock=performance.now()+300; S.scrollTop+=d; } }   // the bar stays under the finger while the project closes
+    if(o) document.querySelectorAll('.wk[data-open="1"]').forEach(x=>{ if(x!==el){ const t=x.querySelector('.wk-top'); if(t&&t.onclick) t.onclick(); } });   // one project open at a time
     if(o){ el.classList.remove('shut'); void el.offsetHeight; } wkOpen[id]=o; el.dataset.open=o?1:0; tg.setAttribute('aria-expanded',o); tg.setAttribute('aria-label',T(o?'Close':'Open')+' '+el.getAttribute('aria-label'));
     if(o&&on) on(); if(!o) setTimeout(()=>{ if(wkOpen[id]) return; if(el._rest) el._rest(); el.classList.add('shut'); },700); if(o) setTimeout(()=>{ if(wkOpen[id]) toTop(el); },reduce?0:560); }; }
 function initWk(el){
