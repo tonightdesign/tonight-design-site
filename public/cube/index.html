@@ -1858,7 +1858,7 @@ let adxLib=null, adxOn=[], adxIO=null;
 const adxLoad=()=>window.AdsPreview&&AdsPreview.embed?Promise.resolve():adxLib||(adxLib=new Promise((ok,no)=>{ const x=document.createElement('script'); x.src='/ads/previewer.js?v=26'; x.onload=ok; x.onerror=()=>{ adxLib=null; no(); }; document.head.appendChild(x); }));
 function adxStop(){ if(adxIO) adxIO.disconnect(); adxIO=null; adxOn.forEach(a=>a.destroy()); adxOn=[]; }
 function adxInit(S){ adxStop(); const els=S.querySelectorAll('.adx'); if(!els.length) return;
-  const run=el=>adxLoad().then(()=>{ if(!el.isConnected||el.dataset.on) return; el.dataset.on=1; const c=ADX[el.dataset.ads](LANG); adxOn.push(el._ads=AdsPreview.embed(el,{...c,languages:{en:'EN',es:'ES'}},{controls:el.closest('.wk-s,.fd-adx,.cn-s').querySelector('.adx-ctl'),solo:!!el.closest('.wk-s'),lang:LANG,label:c.label+', '+T('Meta ads')})); }).catch(()=>{});
+  const run=el=>adxLoad().then(()=>{ if(!el.isConnected||el.dataset.on) return; el.dataset.on=1; const c=ADX[el.dataset.ads](LANG); adxOn.push(el._ads=AdsPreview.embed(el,{...c,languages:{en:'EN',es:'ES'}},{controls:el.closest('.wk-s,.fd-adx,.cn-s').querySelector('.adx-ctl'),solo:!!el.closest('.wk-yuu'),lang:LANG,label:c.label+', '+T('Meta ads')})); }).catch(()=>{});
   adxIO=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ adxIO.unobserve(e.target); run(e.target); } }),{root:S,rootMargin:'300px 0px'});
   els.forEach(e=>adxIO.observe(e)); }
 
