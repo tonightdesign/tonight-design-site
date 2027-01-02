@@ -1,7 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { LangProvider } from './lang.jsx'
-import Home from './pages/Home.jsx'
 
 // / is the cube page, served by the Worker outside the React app: a link to / inside the app reloads into it
 function ToCube() {
@@ -22,7 +21,7 @@ export default function App() {
       <Suspense fallback={<div className="bf" />}>
         <Routes>
           <Route path="/" element={<ToCube />} />
-          <Route path="/studio" element={<Home />} />
+          <Route path="/studio" element={<ToCube />} />
           <Route path="/work/:id" element={<Work />} />
           <Route path="/whiteout" element={<Whiteout />} />
           <Route path="/yuu" element={<Gallery slug="yuu" key="yuu" />} />

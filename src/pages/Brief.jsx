@@ -143,7 +143,8 @@ export default function Brief({ project: fixed }) {
       <Header simple />
       <main id="main" className="bf-main">
         <div className="bf-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Progress"><i style={{ transform: `scaleX(${pct / 100})` }} /></div>
-        <div className="wrap bf-wrap" ref={card}>
+        <div className={'wrap bf-wrap' + (step === 0 && status !== 'sent' ? ' bf-open' : '')} ref={card}>
+          {step === 0 && status !== 'sent' && <img className="bf-cube" src="/img/cube-hero.webp" alt="" width="1100" height="1100" fetchPriority="high" />}
           {status === 'sent' ? (
             <section className="bf-card bf-done">
               <p className="label" translate="no">{t(brief.title)}</p>

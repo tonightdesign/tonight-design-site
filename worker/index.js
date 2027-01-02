@@ -1,7 +1,7 @@
 /**
  * tonight.design Worker
  * - Serves the built site from dist/ (single-page app: unknown paths get index.html)
- * - / serves the cube home page (public/cube/index.html); the previous home page lives at /studio
+ * - / serves the cube home page (public/cube/index.html); /studio, the old home page, redirects to it
  * - www.tonight.design redirects to tonight.design
  * - POST /api/brief emails a brief through Resend
  * - /<brand>/ads/: client ads previews (static, public/<brand>/ads/index.html)
@@ -22,6 +22,7 @@ export default {
       url.hostname = 'tonight.design'
       return Response.redirect(url.toString(), 301)
     }
+    if (/^\/studio\/?$/.test(url.pathname)) return Response.redirect(new URL('/', url).toString(), 301)
     if (url.pathname === '/api/brief') {
       if (request.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405)
       return handleBrief(request, env)
