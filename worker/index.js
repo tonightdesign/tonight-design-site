@@ -1,7 +1,8 @@
 /**
  * tonight.design Worker
- * - Serves the built site from dist/ (single-page app: unknown paths get index.html)
- * - / serves the cube home page (public/cube/index.html); /studio, the old home page, redirects to it
+ * - Serves the built site from dist/. The React pages are the ones in src/meta.js; any other address is a real 404
+ * - / serves the cube home page (public/cube/index.html)
+ * - Old addresses redirect to their new place (MOVED)
  * - www.tonight.design redirects to tonight.design
  * - POST /api/brief emails a brief through Resend
  * - /<brand>/ads/: client ads previews (static, public/<brand>/ads/index.html)
@@ -13,15 +14,38 @@
  */
 
 import { META } from '../src/meta.js'
+import { WORK } from '../src/work.js'
+
+// Addresses that moved: the old site's pages, still listed in search, and short or old forms of the briefs
+const MOVED = {
+  '/studio': '/',
+  '/design': '/#work',
+  '/logofolio': '/#work',
+  '/video': '/#work',
+  '/photo': '/#photography',
+  '/contact': '/#contact',
+  '/ahau-collection': '/work/ahau-collection',
+  '/brief/studio': '/brief',
+  '/brief/casachina': '/casachina',
+  '/brief/walkthrough': '/brief/review',
+  '/brief/fixes': '/brief/review',
+}
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url)
+    const path = url.pathname.length > 1 ? url.pathname.replace(/\/$/, '') : url.pathname
+    // Before the www rule, so an old www address gets where it is going in one hop
+    if (Object.hasOwn(MOVED, path)) {
+      const to = new URL(MOVED[path], url)
+      if (to.hostname === 'www.tonight.design') to.hostname = 'tonight.design'
+      to.search = url.search
+      return Response.redirect(to.toString(), 301)
+    }
     if (url.hostname === 'www.tonight.design') {
       url.hostname = 'tonight.design'
       return Response.redirect(url.toString(), 301)
     }
-    if (/^\/studio\/?$/.test(url.pathname)) return Response.redirect(new URL('/', url).toString(), 301)
     if (url.pathname === '/api/brief') {
       if (request.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405)
       return handleBrief(request, env)
@@ -46,20 +70,48 @@ export default {
       out.headers.set('Cache-Control', 'no-cache')
       return out
     }
-    const page = url.pathname.length > 1 ? url.pathname.replace(/\/$/, '') : url.pathname
-    if (Object.hasOwn(META, page) && (request.method === 'GET' || request.method === 'HEAD')) return withMeta(request, env, page)
-    return env.ASSETS.fetch(request)
+    const reads = request.method === 'GET' || request.method === 'HEAD'
+    if (Object.hasOwn(META, path) && reads) return withMeta(request, env, path)
+    const res = await env.ASSETS.fetch(request)
+    // No such page: the app shows its own 404, sent as a real one. Missing files keep the plain 404
+    if (res.status === 404 && reads && !/\.[a-z0-9]+$/i.test(path)) return notFound(request, env)
+    return res
   },
+}
+
+/** The React app's HTML file, index.html, whatever address was asked for. */
+function appShell(request, env) {
+  // All pages share one file and one ETag, so an edit to META alone would answer 304: always ask for the whole page
+  const headers = new Headers(request.headers)
+  headers.delete('If-None-Match')
+  headers.delete('If-Modified-Since')
+  return env.ASSETS.fetch(new Request(new URL('/', request.url), { method: request.method, headers }))
+}
+
+async function notFound(request, env) {
+  const res = await appShell(request, env)
+  const out = new Response(res.body, { status: 404, headers: res.headers })
+  out.headers.delete('ETag')
+  out.headers.delete('Last-Modified')
+  out.headers.set('X-Robots-Tag', 'noindex')
+  return new HTMLRewriter().on('title', { element(e) { e.setInnerContent('Page not found · tonight.design') } }).transform(out)
+}
+
+/** The page's own words, in the HTML before any script runs. React replaces them with the real page. */
+function pageText(page, m) {
+  const w = WORK.find((x) => `/work/${x.id}` === page)
+  if (!w) return `<h1>${escapeHtml(m.title.split(' · ')[0])}</h1><p>${escapeHtml(m.description)}</p>`
+  const part = (h, p) => `${h ? `<h2>${escapeHtml(h.en)}</h2>` : ''}${p ? `<p>${escapeHtml(p.en)}</p>` : ''}`
+  return `<h1>${escapeHtml(w.name)}</h1>${part(null, w.line)}${part(null, w.intro)}`
+    + (w.story || []).map((b) => part(b.k, b.v)).join('')
+    + w.sections.map((s) => part(s.title, s.text)).join('')
+    + `<ul>${WORK.filter((x) => x !== w).map((x) => `<li><a href="/work/${x.id}">${escapeHtml(x.name)}</a></li>`).join('')}<li><a href="/">tonight.design</a></li></ul>`
 }
 
 /** Every React page is the same index.html: write this page's own title, description and preview into it. */
 async function withMeta(request, env, page) {
   const m = META[page]
-  // All pages share one file and one ETag, so an edit to META alone would answer 304: always send the page
-  const headers = new Headers(request.headers)
-  headers.delete('If-None-Match')
-  headers.delete('If-Modified-Since')
-  const res = await env.ASSETS.fetch(new Request(request, { headers }))
+  const res = await appShell(request, env)
   const out = new Response(res.body, res)
   out.headers.delete('ETag')
   out.headers.delete('Last-Modified')
@@ -72,6 +124,8 @@ async function withMeta(request, env, page) {
     .on('meta[property="og:title"]', set(m.title))
     .on('meta[property="og:description"]', set(m.description))
     .on('head', { element(e) { e.append(`<link rel="canonical" href="${href}"><meta property="og:url" content="${href}"><meta property="og:type" content="website">`, { html: true }) } })
+  // Visually hidden, so nothing unstyled flashes before React draws the page
+  if (!m.private) rewriter.on('#root', { element(e) { e.setInnerContent(`<div style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">${pageText(page, m)}</div>`, { html: true }) } })
   if (m.image) rewriter.on('meta[property="og:image"]', set(`https://tonight.design${m.image}`))
   if (m.lang) rewriter.on('html', { element(e) { e.setAttribute('lang', m.lang) } })
   return rewriter.transform(out)

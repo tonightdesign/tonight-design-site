@@ -12,6 +12,7 @@
 <meta property="og:url" content="https://tonight.design/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://tonight.design/img/og-chrome.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://tonight.design/#website", "url": "https://tonight.design/", "name": "tonight.design", "inLanguage": ["en", "es"], "publisher": {"@id": "https://tonight.design/#studio"}}, {"@type": "Organization", "@id": "https://tonight.design/#studio", "name": "tonight.design", "url": "https://tonight.design/", "logo": "https://tonight.design/img/touch-icon-chrome.png", "image": "https://tonight.design/img/og-chrome.jpg", "email": "julian@tonight.design", "description": "Design studio for brands, websites, social media content and Meta ads, in English and Spanish.", "contactPoint": {"@type": "ContactPoint", "contactType": "sales", "email": "julian@tonight.design", "url": "https://tonight.design/brief", "availableLanguage": ["English", "Spanish"]}, "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Brand"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Monthly creative"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Meta ads"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Websites"}}]}]}</script>
 <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-chrome-32.png">
 <link rel="icon" type="image/png" sizes="96x96" href="/img/favicon-chrome-96.png">
 <link rel="apple-touch-icon" href="/img/touch-icon-chrome.png">
@@ -52,7 +53,7 @@ body{background:var(--void);color:var(--ink);font-family:var(--grotesk);overflow
 body.section #gl{cursor:default}
 .vig{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(85% 75% at 50% 48%,transparent 30%,rgba(0,0,0,.6) 70%,rgba(0,0,0,.92) 100%)}
 /* the cube alone in the dark: no chrome UI until you are inside a section */
-body:not(.section) .top,body:not(.section) .hints,.note,.pill{display:none!important}
+body:not(.section) .top,body:not(.section) .hints,.pill{display:none!important}
 body.nogr::after{display:none}
 html.ff body::after{display:none}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.06;mix-blend-mode:overlay;
@@ -145,7 +146,6 @@ body.leaving .sec{transform:none;transition:opacity .3s linear;will-change:opaci
 .ph.im figcaption{position:absolute;left:8px;bottom:7px;padding:3px 7px;border-radius:6px;background:rgba(6,7,8,.6);color:var(--ink);font-family:var(--mono);font-size:10px}
 .back{margin-top:26px;background:none;border:1px solid var(--line);border-radius:999px;font-family:var(--mono);font-size:12px;padding:10px 16px;cursor:pointer}
 .back:hover{border-color:var(--ink)}
-.note{position:fixed;z-index:55;top:calc(env(safe-area-inset-top,0px) + 44px);left:0;right:0;text-align:center;font-size:11px;color:#45494d;padding-inline:18px}
 
 .fallback{position:fixed;inset:0;z-index:10;display:grid;place-content:center;gap:10px;justify-items:center;padding-inline:18px}
 /* ---------- sections: live-site branding (Night), each with its own mood ---------- */
@@ -156,7 +156,7 @@ html,body{overscroll-behavior:none}
 .sides{position:fixed;z-index:60;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);transform:translateX(-50%)} .sides button{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0;border:0;background:none;color:var(--ink);font-family:var(--mono);font-size:14px}
 .sides button:focus-visible{width:auto;height:auto;clip-path:none;transform:translate(-50%,-100%);padding:12px 18px;background:#060708;outline:1px solid var(--ink);outline-offset:0}
 .sec:focus{outline:none}
-body.section .sides,body.travel .sides,body.nogl .sides{visibility:hidden}
+body.section .sides,body.travel .sides,body.nogl .sides,body.section #about{visibility:hidden}
 /* the bar leaves when you scroll down and comes back when you scroll up; the small cube follows it (placeMini reads its place) */
 .sh{transition:transform .28s var(--ease)} .sh.off{transform:translateY(calc(-100% - 8px));pointer-events:none} @media (prefers-reduced-motion:reduce){.sh{transition:none}}
 .sec{display:block;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;transform:none;scroll-behavior:auto;
@@ -494,7 +494,6 @@ body.section .lang,body.travel .lang,body.leaving .lang{opacity:0;pointer-events
   .detail{grid-template-columns:1fr;align-items:start}
   .dcover{justify-self:center;width:min(210px,58vw);transform:none}
   .hints{gap:14px}
-  .note{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   .sec,.card,.rowL,.detail{transition-duration:.01s!important}
@@ -810,7 +809,33 @@ body.section .lang,body.travel .lang,body.leaving .lang{opacity:0;pointer-events
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","@pmndrs/assets/":"https://cdn.jsdelivr.net/npm/@pmndrs/assets@1.7.0/"}}
 </script>
 
-<h1 class="sr">tonight.design</h1>
+<!-- What search engines and screen readers read on the home page. Same copy as Contact; Spanish comes from the ES dictionary -->
+<div class="sr" id="about">
+<h1>Design studio for brands, websites, content and Meta ads</h1>
+<p>tonight.design works with any kind of business, in English and Spanish. Most of the work so far is for hotels, restaurants and real estate in Tulum.</p>
+<h2>Services</h2>
+<h3>Brand</h3>
+<p>A new identity or a tidy-up, delivered as a design system your team can use.</p>
+<h3>Monthly creative</h3>
+<p>Social media content, print and ad creative, in English and Spanish. One month minimum.</p>
+<h3>Meta ads</h3>
+<p>I design the campaigns, launch and test them, and send a short monthly report. Ad spend is paid separately, by you.</p>
+<h3>Websites</h3>
+<p>From one landing page to a full site, designed for clarity and trust so a visitor says yes.</p>
+<h2>Work</h2>
+<ul>
+<li><a href="/work/ahau-collection" tabindex="-1">Ahau Collection, hotel branding in Tulum</a></li>
+<li><a href="/work/la-reserva" tabindex="-1">La Reserva, website and Meta ads</a></li>
+<li><a href="/work/mare" tabindex="-1">Máre, a beach club brand in Tulum</a></li>
+<li><a href="/work/mr-shmokey" tabindex="-1">Mr. Shmokey, menus and food photography</a></li>
+<li><a href="/work/whiteout-sessions" tabindex="-1">Whiteout Sessions, event identity</a></li>
+</ul>
+<h2>Contact</h2>
+<ul>
+<li><a href="/brief/review" tabindex="-1">Free review</a></li>
+<li><a href="/brief" tabindex="-1">Start a project</a></li>
+</ul>
+</div>
 <canvas id="gl" role="img" aria-label="Site map cube. Drag to turn it, choose a side to enter."></canvas>
 <nav class="sides" id="sides" aria-label="Sections"></nav>
 <button type="button" class="lang" id="lang"></button>
@@ -820,7 +845,6 @@ body.section .lang,body.travel .lang,body.leaving .lang{opacity:0;pointer-events
   <button class="brand" id="home">tonight.design</button>
   <span class="rt"><button id="snd" aria-pressed="false">Sound off</button><span id="clock">TULUM --:--</span></span>
 </div>
-<div class="note hud">Prototype. Covers and frames are placeholders until the real work goes in.</div>
 <div class="pill" id="pill"></div>
 
 <div class="veil" id="veil"></div>
@@ -945,9 +969,12 @@ function noWidow(s){ const w=s.trim().split(/ +/), n=w.length; if(n<3) return s;
   const m=w.length; if(m>=6&&tail<=12&&w[m-2].length+w[m-1].length<=22) w.splice(m-2,2,w[m-2]+'\u00a0'+w[m-1]);
   return s.match(/^\s*/)[0]+w.join(' ')+s.match(/\s*$/)[0]; }
 function nw(root){ root.querySelectorAll('p,h1,h2,h3,li,dd,figcaption').forEach(e=>{ if(e.closest('.wo-host')) return; const n=e.lastChild; if(n&&n.nodeType===3) n.nodeValue=noWidow(n.nodeValue); }); }
+const ABOUT=$('#about').innerHTML;   // the English original, so the switch can go both ways
+Object.assign(ES,{"Design studio for brands, websites, content and Meta ads": "Estudio de diseño para marcas, sitios web, contenido y anuncios en Meta", "tonight.design works with any kind of business, in English and Spanish. Most of the work so far is for hotels, restaurants and real estate in Tulum.": "tonight.design trabaja con todo tipo de negocios, en español y en inglés. La mayor parte del trabajo hasta ahora es para hoteles, restaurantes y desarrollos inmobiliarios en Tulum.", "Ahau Collection, hotel branding in Tulum": "Ahau Collection, marca de hoteles en Tulum", "La Reserva, website and Meta ads": "La Reserva, sitio web y anuncios en Meta", "Máre, a beach club brand in Tulum": "Máre, marca de un beach club en Tulum", "Mr. Shmokey, menus and food photography": "Mr. Shmokey, menús y fotografía de comida", "Whiteout Sessions, event identity": "Whiteout Sessions, identidad para eventos"});
 function setLang(l){ LANG=l; if(typeof adxOn!=='undefined') adxOn.forEach(a=>a.setLang(l)); if(orbRefresh) orbRefresh(); if(typeof hpRefresh!=='undefined'&&hpRefresh) hpRefresh(); try{ localStorage.setItem('td-lang',l); }catch(e){} document.documentElement.lang=l;
   const b=$('#lang'); if(b){ b.textContent=l==='es'?'EN':'ES'; b.setAttribute('aria-label',l==='es'?'Switch to English':'Cambiar a español'); }
   document.querySelectorAll('#sides button').forEach((e,i)=>e.textContent=T(FACES[i].name));
+  const ab=$('#about'); ab.innerHTML=ABOUT; if(l==='es') trDOM(ab);
   $('#gl').setAttribute('aria-label',T('Site map cube. Drag to turn it, choose a side to enter.'));
   const fp=$('#fallback p'); if(fp) fp.textContent=T('3D view unavailable on this device. Choose a section.');
   document.querySelectorAll('#fallback .btn').forEach((b,i)=>b.textContent=T(FACES[i].name));
