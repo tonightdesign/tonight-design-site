@@ -781,6 +781,7 @@ body.section .lang,body.travel .lang,body.leaving .lang{opacity:0;pointer-events
 .sec .cn>.cn-go{background:none;padding:52px var(--p) 64px} .cn>.cn-go .btn{width:100%;justify-content:center;min-height:56px} .cn>.cn-go p{display:flex;gap:26px;margin:22px 0 0} .cn>.cn-go p a{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap;font-family:var(--mono);font-size:15px;color:var(--tx);text-decoration:underline var(--ed);text-underline-offset:7px;transition:text-decoration-color .15s} @media (hover:hover){.cn>.cn-go p a:hover{text-decoration-color:currentColor}} .cn>.cn-go p a:active{opacity:.6}
 @media (max-width:899px){.cn-i{padding-top:44px} .cn h2,.cn-tx{padding:0 var(--p)} .cn-tx{padding-top:8px;padding-bottom:22px} .cn h2 button{pointer-events:none} .cn-s{--sx:28px;--sy:26px;--ga:12px;height:min(84vw,520px)} .cn-w .cn-a{inset:28px 28px 0;align-items:flex-start} .cn-x{height:min(64vw,420px)}}
 @media (max-width:560px){.cn>.cn-go p{justify-content:space-between;gap:12px} .cn>.cn-go p a{font-size:14px} .cn-m,.cn-d{--sx:28px} .cn-m .cn-a>img:first-child,.cn-d .cn-a>img:last-child{display:none} .cn-m{--k:1.125} .cn-d{--k:1.6} .cn-x{--sx:20px;height:46vw}}
+@media (max-width:899px){.cn>.cn-go{display:contents} .sec .cn>.cn-go a.btn.primary{position:sticky;z-index:5;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;width:auto;margin:48px var(--p) 0;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 10px 30px rgba(0,0,0,.55)} .cn>.cn-go p{padding:0 var(--p);margin:22px 0 56px}}
 @media (min-width:900px){
   .cn{--w:clamp(350px,33vw,560px);height:calc(var(--vh,100vh) - 57px);min-height:560px;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(32px,6vh,64px) 0 clamp(28px,5vh,52px)}
   .cn-l,.cn>.cn-go{width:var(--w);padding:0 32px 0 var(--p)!important} .cn h2 button{padding:clamp(7px,calc(4vh - 17px),20px) 0;font-size:clamp(24px,2.1vw,34px);color:var(--dm,#8b887f);cursor:pointer;transition:color .2s} .cn-i.on h2 button{color:var(--tx);cursor:default} @media (hover:hover){.cn h2 button:hover{color:var(--tx)}}
@@ -861,9 +862,9 @@ const FACES=[
       line:'Luxury real estate in Tulum. Website, Meta ads, organic content and the sales brochure.',
       site:['la-reserva-site-full','lareservatulum.com'], book:15,
       rows:[[['la-reserva-ad-en-1','Meta ads, 4:5'],['la-reserva-ad-en-2',''],['la-reserva-ad-en-3','']],[['la-reserva-day-en-1','Organic posts, 1:1'],['la-reserva-day-en-2','']]]}]},
-  {id:'nightlife', name:'Whiteout Sessions', intro:'Whiteout Sessions, a night series of my own.', items:[
+  {id:'nightlife', slug:'whiteout', name:'Whiteout Sessions', intro:'Whiteout Sessions, a night series of my own.', items:[
     {wo:1}]},
-  {id:'food', name:'Restaurants', items:[]},
+  {id:'food', slug:'restaurants', name:'Restaurants', items:[]},
   {id:'services', name:'Contact', slug:'contact', items:[
     {name:'Free review', line:'Back in 24 hours', x:'I go through your ads, website and social as a new customer would, and show you where they hesitate or leave.', cta:['Get my free review','https://tonight.design/brief/review']},
     {name:'Brand', line:'A new identity or a tidy-up', x:'Delivered as a design system your team can use.', cta:['Start a project','https://tonight.design/brief/brand']},
@@ -2055,7 +2056,7 @@ function showSection(){
   if(F.id==='photography'){ const o=S.querySelector('#orb'); if(o) initOrbit(o); }
   document.body.classList.toggle('nogr',F.id!=='nightlife');
   S.classList.add('on'); chord();
-  if(!pushed){ try{ history.pushState({td:F.id},'','#'+(F.slug||F.id)); pushed=true; }catch(e){} }
+  if(!pushed){ const h='#'+(F.slug||F.id); try{ if(location.hash!==h) history.pushState({td:F.id},'',h); pushed=true; }catch(e){} }
 }
 
 /* lightbox: the image alone on black, click or Esc to close */
@@ -2092,6 +2093,11 @@ addEventListener('keydown',e=>{
   }
 });
 // the hidden list of sides: focus turns the cube to that side, Enter opens it, and coming back returns to the same name
+// a link to a section, such as tonight.design/#contact, opens it at once. Leaving it shows the cube as usual
+const hashFace=()=>{ const h=location.hash.slice(1).toLowerCase(); return h?FACES.findIndex(F=>F.slug===h||F.id===h):-1; };
+function openHash(){ const i=hashFace(); if(i<0) return; try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+  ride=null; if(renderer) enter(i,true); else $('#fallback').querySelectorAll('button')[i].click(); }
+addEventListener('hashchange',()=>{ const i=hashFace(); if(i>=0&&state==='cube'&&renderer) enter(i); });
 FACES.forEach((F,i)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=T(F.name);
   b.onfocus=()=>{ ride=null; sideI=i; vYaw=vPitch=0; QT.copy(FACEQ[i]); }; b.onblur=()=>{ sideI=-1; }; b.onclick=()=>{ if(state==='cube'){ sideBack=i; enter(i); } }; $('#sides').appendChild(b); });
 $('#home').onclick=()=>{ if(state==='section') leave(); };
@@ -2113,13 +2119,14 @@ function frontFace(){ let b=0,bz=-2; const v=new THREE.Vector3(); PLACE.forEach(
 /* ---------------- boot ---------------- */
 $('#lang').onclick=()=>setLang(LANG==='es'?'en':'es');
 setHints('cube');
-try{ initGL(); }
+try{ initGL(); openHash(); }
 catch(err){
   console.error(err); document.body.classList.add('nogl'); $('#gl').hidden=true; document.querySelectorAll('.hud').forEach(el=>el.hidden=true);
   const nav=$('#fallback'); nav.hidden=false;
   FACES.forEach((F,i)=>{ const b=document.createElement('button'); b.className='btn'; b.textContent=T(F.name);
     b.onclick=()=>{ current=F; state='section'; nav.hidden=true; document.body.classList.add('section'); showSection(); }; nav.appendChild(b); });
   setLang(LANG); if(new URLSearchParams(location.search).get('ad')) setTimeout(()=>nav.querySelector('button').click(),0);
+  setTimeout(openHash,0);
   window.leaveFallback=()=>{ $('#sec').classList.remove('on'); closeDetail(true); state='cube'; document.body.classList.remove('section'); nav.hidden=false; setHints('cube'); };
 }
 </script>
