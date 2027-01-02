@@ -224,7 +224,7 @@ const ALL = [
       {
         title: { en: 'The website', es: 'El sitio web' },
         text: { en: 'Step 1: a home page that sells the stay before the sale.', es: 'Paso 1: una página de inicio que vende la estancia antes que la compra.' },
-        site: { src: '/work/la-reserva-site-full.webp', w: 1200, h: 6834, url: 'lareservatulum.com', alt: { en: 'The full La Reserva Tulum home page, from the hero to the footer', es: 'La página de inicio completa de La Reserva Tulum, del encabezado al pie' } },
+        site: { src: '/work/la-reserva-site-full.webp', w: 1453, h: 8000, url: 'lareservatulum.com', alt: { en: 'The full La Reserva Tulum home page, from the hero to the footer', es: 'La página de inicio completa de La Reserva Tulum, del encabezado al pie' } },
       },
       {
         title: { en: 'Meta ads', es: 'Anuncios en Meta' },
