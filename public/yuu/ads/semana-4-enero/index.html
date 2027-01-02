@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>YUU · Anuncios del 4 al 10 de enero</title>
+<link rel="stylesheet" href="/ads/previewer.css?v=20">
+</head>
+<body>
+<script src="/ads/previewer.js?v=20"></script>
+<script>
+/* YUU Temaki + HiFi Bar, one week's ads for the owners to review: tonight.design/yuu/ads/semana-4-enero/
+   Frames in this folder's img/ (WebP 1080x1920 for Stories and Reels, 1080x1350 for Feed). Logo, avatar and font come from /yuu/ads/.
+   The lineup frames hold placeholder names until the week's lineup arrives: replace the files and raise V.
+   status: draft | review | approved | live */
+const V=1;
+const I=(id,en,es,status='review')=>({
+  es:[{src:`/yuu/ads/semana-4-enero/img/${id}-es.webp?v=${V}`,label:es,status}],
+  en:[{src:`/yuu/ads/semana-4-enero/img/${id}-en.webp?v=${V}`,label:en,status}]});
+AdsPreview({
+  title:'YUU · Anuncios del 4 al 10 de enero',
+  brand:{title:'YUU', logo:'/yuu/ads/img/logo.webp', name:'yuuhifi', avatar:'/yuu/ads/img/avatar.webp', avatarBg:'#a83511'},
+  theme:{bg:'#a83511', panel:'#952f13', line:'rgba(255,255,255,.3)', ink:'#ffffff', muted:'rgba(255,255,255,.78)', accent:'#ffffff', accentInk:'#a83511', bezel:'#140806', grain:false},
+  fonts:{faces:[{family:'UglyDave', src:'/yuu/ads/fonts/uglydave.woff2'}], title:'"UglyDave",sans-serif'},
+  languages:{es:'ES', en:'EN'},
+  campaigns:[{id:'w', label:'4 al 10 de enero'}],
+  ads:{
+    lineup:{camp:'w', name:'Lineup (nombres pendientes)',
+      cap:{es:'Los DJs de esta semana en YUU. Vinilos desde las 6pm, el miércoles descansamos. Zona Hotelera de Tulum. Reserva tu mesa.', en:'This week’s DJs at YUU. Vinyl from 6pm, closed Wednesday. Tulum Beach Road. Book your table.'},
+      vert:I('lineup-story','This week','Esta semana','draft'), feed:I('lineup-feed','This week','Esta semana','draft')},
+    dj:{camp:'w', name:'Vinilos toda la noche',
+      cap:{es:'Vinilos toda la noche en la Zona Hotelera de Tulum. Desde las 6pm. Reserva tu mesa.', en:'Vinyl all night on Tulum Beach Road. From 6pm. Book your table.'},
+      vert:I('booth-story','Vinyl all night','Vinilos toda la noche'), feed:I('booth-feed','Vinyl all night','Vinilos toda la noche')},
+    cena:{camp:'w', name:'Cena y vinilos',
+      cap:{es:'Cena, cocteles y vinilos en la Zona Hotelera de Tulum. Desde las 6pm. Reserva tu mesa.', en:'Dinner, cocktails and vinyl on Tulum Beach Road. From 6pm. Book your table.'},
+      vert:I('room-story','Dinner and vinyl','Cena y vinilos'), feed:I('room-feed','Dinner and vinyl','Cena y vinilos')}
+  }
+});
+</script>
+</body>
+</html>
