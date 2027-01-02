@@ -25,7 +25,7 @@ export function Header({ simple = false }) {
     <header>
       <div className="wrap hd">
         <Link className="brand" to="/" aria-label="tonight.design, home">
-          <img src="/img/cube-mark.webp" alt="" width="36" height="36" /><span translate="no">tonight.design</span>
+          <img src="/img/cube-chrome.webp" alt="" width="36" height="36" /><span translate="no">tonight.design</span>
         </Link>
         <div className="right">
           <LangSwitch />

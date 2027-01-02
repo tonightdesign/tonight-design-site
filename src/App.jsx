@@ -13,7 +13,6 @@ const Brief = lazy(() => import('./pages/Brief.jsx'))
 const Work = lazy(() => import('./pages/Work.jsx'))
 const NotFound = lazy(() => import('./pages/NotFound.jsx'))
 const Whiteout = lazy(() => import('./pages/Whiteout.jsx'))
-const Gallery = lazy(() => import('./pages/Gallery.jsx'))
 
 export default function App() {
   return (
@@ -24,8 +23,6 @@ export default function App() {
           <Route path="/studio" element={<ToCube />} />
           <Route path="/work/:id" element={<Work />} />
           <Route path="/whiteout" element={<Whiteout />} />
-          <Route path="/yuu" element={<Gallery slug="yuu" key="yuu" />} />
-          <Route path="/clockit" element={<Gallery slug="clockit" key="clockit" />} />
           <Route path="/casachina" element={<Brief project="casachina" />} />
           <Route path="/brief" element={<Brief />} />
           <Route path="/brief/:project" element={<Brief />} />

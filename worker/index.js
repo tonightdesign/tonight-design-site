@@ -5,15 +5,12 @@
  * - www.tonight.design redirects to tonight.design
  * - POST /api/brief emails a brief through Resend
  * - /<brand>/ads/: client ads previews (static, public/<brand>/ads/index.html)
- * - /api/<slug> and /<slug>-files/*: password-gated client galleries (see worker/galleries.js)
  *
  * Variables (Workers & Pages > tonight-design-site > Settings > Variables and secrets):
  *   RESEND_API_KEY  secret, from resend.com (needed only for the brief)
  *   BRIEF_TO        where briefs go, default julian@tonight.design
  *   BRIEF_FROM      sender on a domain verified in Resend, default "tonight.design <briefs@tonight.design>"
  */
-
-import { handleGalleryFiles, handleGalleryLogin, matchGallery } from './galleries.js'
 
 export default {
   async fetch(request, env, ctx) {
@@ -33,9 +30,6 @@ export default {
       url.pathname = `/${ads[1].toLowerCase()}/ads/`
       return Response.redirect(url.toString(), 301)
     }
-    const gallery = matchGallery(url.pathname)
-    if (gallery?.kind === 'login') return handleGalleryLogin(gallery.slug, request, env)
-    if (gallery?.kind === 'files') return handleGalleryFiles(gallery.slug, request, env, ctx)
     // Ads previews change often: make browsers check for a fresh copy of the page every time
     if (/^\/[a-z0-9-]+\/ads\/(index\.html)?$/i.test(url.pathname) || /^\/ads\/previewer\.(css|js)$/.test(url.pathname)) {
       const res = await env.ASSETS.fetch(request)
