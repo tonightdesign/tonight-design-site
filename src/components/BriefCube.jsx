@@ -75,7 +75,7 @@ export default function BriefCube() {
 
         const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(.42, -.62, .04, 'YXZ')), qd = q.clone()
         const YA = new THREE.Vector3(0, 1, 0), XA = new THREE.Vector3(1, 0, 0), tq = new THREE.Quaternion()
-        const IDLE = reduce ? 0 : .13
+        const IDLE = reduce ? 0 : .002 // radians per frame at 60 fps, so about one turn a minute
         let vy = IDLE, vp = 0, drag = null, vis = true, raf = 0, last = 0, t = 0
         const spin = (dy, dp) => { tq.setFromAxisAngle(YA, dy); q.premultiply(tq); tq.setFromAxisAngle(XA, dp); q.premultiply(tq) }
 
@@ -96,7 +96,7 @@ export default function BriefCube() {
         const draw = now => {
           const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; t += dt
           if (!drag) {
-            spin(vy * dt * 60 * (Math.abs(vy) > .3 ? 1 : 1), vp * dt * 60)
+            spin(vy * dt * 60, vp * dt * 60)
             const f = Math.pow(.16, dt) // after a flick, ease back to the slow idle turn
             vy = IDLE + (vy - IDLE) * f; vp *= f
           }
