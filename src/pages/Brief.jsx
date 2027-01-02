@@ -158,7 +158,6 @@ export default function Brief({ project: fixed }) {
             </section>
           ) : step === 0 ? (
             <section className="bf-card">
-              <p className="label" translate="no">tonight.design · brief</p>
               <h1 tabIndex={-1} translate="no">{t(brief.title)}</h1>
               <p className="lede">{t(brief.intro)}</p>
               {brief.pricing && <p className="pricing">{t(brief.pricing)}</p>}
