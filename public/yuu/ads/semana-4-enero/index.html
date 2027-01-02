@@ -5,38 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>YUU · Anuncios del 4 al 10 de enero</title>
-<link rel="stylesheet" href="/ads/previewer.css?v=20">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;height:100vh;height:100svh;background:#f3eee7;color:#22211e;font:500 15px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+#bar{flex:none;display:flex;justify-content:center;align-items:center;gap:36px;padding:14px 20px 0}
+#ctl{display:contents}
+.adp-ads,.adp-nav{display:none}
+.adp-seg,#lang{display:flex;gap:6px}
+button{appearance:none;border:0;background:none;color:inherit;font:inherit;min-height:44px;padding:0 10px;cursor:pointer;opacity:.5;text-underline-offset:7px;text-decoration-thickness:1px}
+button:hover{opacity:.8}
+button[aria-pressed="true"]{opacity:1;text-decoration-line:underline}
+button:focus-visible{outline:2px solid #22211e;outline-offset:-4px;opacity:1}
+#ads{flex:1;min-height:0;margin:10px 0 16px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+@media (max-width:700px){#bar{justify-content:space-between;gap:8px;padding:8px 10px 0}.adp-seg,#lang{gap:0}#ads{margin:0 0 56px;-webkit-mask-image:none;mask-image:none}
+.adp-nav{position:fixed;left:0;right:0;bottom:8px;display:flex;justify-content:center;align-items:center;gap:12px}.adp-nav button{min-width:48px;font-size:20px;opacity:1}.adp-nav button:disabled{opacity:.25}}
+</style>
 </head>
 <body>
-<script src="/ads/previewer.js?v=20"></script>
+<div id="bar"><div id="ctl"></div><div id="lang" role="group" aria-label="Idioma"><button type="button" data-l="es" aria-pressed="true">ES</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></div>
+<div id="ads"></div>
+<script src="/ads/previewer.js?v=25"></script>
 <script>
 /* YUU Temaki + HiFi Bar, one week's ads for the owners to review: tonight.design/yuu/ads/semana-4-enero/
-   Frames in this folder's img/ (WebP 1080x1920 for Stories and Reels, 1080x1350 for Feed). Logo, avatar and font come from /yuu/ads/.
+   The simple phone view from the Work section (AdsPreview.embed), full window. Frames in this folder's img/.
    The lineup frames hold placeholder names until the week's lineup arrives: replace the files and raise V.
-   status: draft | review | approved | live */
-const V=1;
-const I=(id,en,es,status='review')=>({
-  es:[{src:`/yuu/ads/semana-4-enero/img/${id}-es.webp?v=${V}`,label:es,status}],
-  en:[{src:`/yuu/ads/semana-4-enero/img/${id}-en.webp?v=${V}`,label:en,status}]});
-AdsPreview({
-  title:'YUU · Anuncios del 4 al 10 de enero',
-  brand:{title:'YUU', logo:'/yuu/ads/img/logo.webp', name:'yuuhifi', avatar:'/yuu/ads/img/avatar.webp', avatarBg:'#a83511'},
-  theme:{bg:'#a83511', panel:'#952f13', line:'rgba(255,255,255,.3)', ink:'#ffffff', muted:'rgba(255,255,255,.78)', accent:'#ffffff', accentInk:'#a83511', bezel:'#140806', grain:false},
-  fonts:{faces:[{family:'UglyDave', src:'/yuu/ads/fonts/uglydave.woff2'}], title:'"UglyDave",sans-serif'},
-  languages:{es:'ES', en:'EN'},
-  campaigns:[{id:'w', label:'4 al 10 de enero'}],
-  ads:{
-    lineup:{camp:'w', name:'Lineup (nombres pendientes)',
-      cap:{es:'Los DJs de esta semana en YUU. Vinilos desde las 6pm, el miércoles descansamos. Zona Hotelera de Tulum. Reserva tu mesa.', en:'This week’s DJs at YUU. Vinyl from 6pm, closed Wednesday. Tulum Beach Road. Book your table.'},
-      vert:I('lineup-story','This week','Esta semana','draft'), feed:I('lineup-feed','This week','Esta semana','draft')},
-    dj:{camp:'w', name:'Vinilos toda la noche',
-      cap:{es:'Vinilos toda la noche en la Zona Hotelera de Tulum. Desde las 6pm. Reserva tu mesa.', en:'Vinyl all night on Tulum Beach Road. From 6pm. Book your table.'},
-      vert:I('booth-story','Vinyl all night','Vinilos toda la noche'), feed:I('booth-feed','Vinyl all night','Vinilos toda la noche')},
-    cena:{camp:'w', name:'Cena y vinilos',
-      cap:{es:'Cena, cocteles y vinilos en la Zona Hotelera de Tulum. Desde las 6pm. Reserva tu mesa.', en:'Dinner, cocktails and vinyl on Tulum Beach Road. From 6pm. Book your table.'},
-      vert:I('room-story','Dinner and vinyl','Cena y vinilos'), feed:I('room-feed','Dinner and vinyl','Cena y vinilos')}
-  }
-});
+   In Feed the three ads share one track so they slide past each other; its carousel count and dots are hidden. */
+const V=1,NAMES=[['lineup','Esta semana','This week'],['booth','Vinilos toda la noche','Vinyl all night'],['room','Cena y vinilos','Dinner and vinyl']];
+const F=(id,s,l,label)=>({src:`/yuu/ads/semana-4-enero/img/${id}-${s}-${l}.webp?v=${V}`,label});
+const set=(list,s)=>({es:list.map(n=>F(n[0],s,'es',n[1])),en:list.map(n=>F(n[0],s,'en',n[2]))});
+const ads={feed:{name:'Feed',places:['feed'],feed:set(NAMES,'feed')}};
+NAMES.forEach(n=>ads[n[0]]={name:n[1],places:['stories','reels'],vert:set([n],'story')});
+const el=document.getElementById('ads');
+const api=AdsPreview.embed(el,{brand:{name:'yuuhifi',avatar:'/yuu/ads/img/avatar.webp',avatarBg:'#a83511'},languages:{es:'ES',en:'EN'},ads},
+  {controls:document.getElementById('ctl'),lang:'es',label:'YUU, anuncios de Meta'});
+const css=document.createElement('style');css.textContent='.feed .count,.feed .dots{display:none!important}';el.shadowRoot.appendChild(css);
+document.getElementById('lang').onclick=e=>{const b=e.target.closest('button');if(!b)return;api.setLang(b.dataset.l);document.documentElement.lang=b.dataset.l;
+  document.querySelectorAll('#lang button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
 </script>
 </body>
 </html>
