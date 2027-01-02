@@ -207,11 +207,12 @@ body.section #gl,body.leaving #gl{z-index:30;pointer-events:none}
 .sec .btn .ar{transition:transform .2s} .sec .btn:hover .ar{transform:translateX(4px)}
 .sec .btn.primary{background:var(--tx);border-color:var(--tx);color:var(--bg)}
 .sec .btn.primary:hover{background:var(--ac);border-color:var(--ac);color:#000}
-.sec a.btn.primary[href$="/brief/review"]{position:relative;overflow:hidden;isolation:isolate;color:#0b0c0d;border-color:transparent;background:linear-gradient(115deg,#8d949b 0%,#f4f7fa 22%,#aab1b8 38%,#fff 52%,#7c848b 70%,#dfe4e9 88%,#9aa2a9 100%);box-shadow:0 0 0 1px rgba(255,255,255,.2),0 8px 30px -8px rgba(207,216,225,.55)}
-.sec a.btn.primary[href$="/brief/review"]::after{content:"";position:absolute;z-index:-1;top:-20%;bottom:-20%;left:-45%;width:32%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);animation:chromeShine 4.2s ease-in-out infinite}
-@keyframes chromeShine{0%,55%{left:-45%}100%{left:125%}}
-.sec a.btn.primary[href$="/brief/review"]:hover{background:linear-gradient(115deg,#a3aab1 0%,#fff 24%,#bcc3ca 40%,#fff 54%,#939aa1 72%,#eef2f5 90%,#aeb5bc 100%);color:#000;border-color:transparent}
-@media (prefers-reduced-motion:reduce){.sec a.btn.primary[href$="/brief/review"]::after{animation:none;left:55%}}
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+.sec a.btn.primary[href$="/brief/review"]{position:relative;isolation:isolate;justify-content:center;justify-self:start;align-self:flex-start;min-height:54px;padding:0 60px 0 calc(60px + .14em);border:0;border-radius:3px;font-family:Inter,"Aktiv Grotesk",system-ui,sans-serif;font-weight:700;font-size:13px;line-height:1;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:#050506;box-shadow:0 14px 34px -14px #000}
+.sec a.btn.primary[href$="/brief/review"] .ar{position:absolute;right:22px;top:50%;margin-top:-6px;display:flex}
+.sec a.btn.primary[href$="/brief/review"]::before{content:"";position:absolute;inset:0;z-index:-1;padding:1.5px;border-radius:3px;background:conic-gradient(from var(--ang),#fff,#5b6066 12%,#0d0e10 28%,#3a3e43 48%,#f4f7fa 64%,#101113 82%,#fff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:btnRim 7s linear infinite}
+@keyframes btnRim{to{--ang:360deg}}
+.sec a.btn.primary[href$="/brief/review"]:hover{color:#fff;background:#0a0b0c}
 .sec .btn.ghost:hover{color:var(--ac);border-color:var(--ac)}
 .sec .btn.sm{font-size:13px;padding:10px 16px;min-height:42px}
 .ctas{display:flex;flex-wrap:wrap;gap:12px}
