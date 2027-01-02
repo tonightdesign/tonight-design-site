@@ -84,6 +84,84 @@ const ALL = [
     ],
   },
   {
+    id: 'yuu',
+    name: 'YUU',
+    line: { en: 'Meta ads, photography and menus for a listening bar.', es: 'Anuncios en Meta, fotografía y menús para un listening bar.' },
+    cover: { src: '/work/cover-yuu.webp', alt: { en: 'The YUU logo over the bar', es: 'El logo de YUU sobre la barra' } },
+    intro: {
+      en: 'YUU is a temaki restaurant and listening bar on the Tulum beach road. I make and run the Meta ads, in English and Spanish, and design the menus.',
+      es: 'YUU es un restaurante de temakis y listening bar en la Zona Hotelera de Tulum. Hago y administro los anuncios en Meta, en español y en inglés, y diseño los menús.',
+    },
+    facts: [
+      { k: { en: 'Client', es: 'Cliente' }, v: { en: 'YUU Temaki + HiFi Bar', es: 'YUU Temaki + HiFi Bar' } },
+      { k: { en: 'Place', es: 'Lugar' }, v: { en: 'Tulum', es: 'Tulum' } },
+      { k: { en: 'Made', es: 'Hice' }, v: { en: 'Meta ads, photography and menus', es: 'Anuncios en Meta, fotografía y menús' } },
+    ],
+    sections: [
+      {
+        title: { en: 'Meta ads', es: 'Anuncios en Meta' },
+        text: { en: 'The brand\'s drawings climb into the photos, so an ad reads as YUU before anyone gets to the text.', es: 'Los dibujos de la marca se meten en las fotos, así un anuncio se reconoce como YUU antes de leer el texto.' },
+        cols: 4,
+        images: [
+          ['cocktail', 'a cocktail with two drawn legs climbing out of the glass', 'un coctel con dos piernas dibujadas que salen de la copa'],
+          ['food', 'salmon nigiri and a drawn figure with its arms up', 'un nigiri de salmón y una figura dibujada con los brazos arriba'],
+          ['dj', 'a DJ at the turntable and two drawn figures dancing on the record', 'un DJ en la tornamesa y dos figuras dibujadas que bailan sobre el disco'],
+          ['space', 'the bar under its lit ceiling', 'la barra bajo el techo iluminado'],
+        ].map(([f, en, es]) => ({ src: { en: `/work/yuu/ad-${f}-story-en.webp`, es: `/work/yuu/ad-${f}-story-es.webp` }, w: 1080, h: 1920, alt: { en: `YUU ad: ${en}`, es: `Anuncio de YUU: ${es}` } })),
+      },
+      {
+        title: { en: 'Photography', es: 'Fotografía' },
+        text: { en: 'I photographed the soft opening: the room, the bar and the records.', es: 'Fotografié el soft opening: el salón, la barra y los vinilos.' },
+        cols: 4,
+        images: [
+          [2, 'the bar under its lit ceiling', 'la barra bajo el techo iluminado'],
+          [3, 'a record on the turntable in red light', 'un disco en la tornamesa con luz roja'],
+          [1, 'the room, with its wood walls and low tables', 'el salón, con muros de madera y mesas bajas'],
+          [4, 'the DJ booth in front of a glowing red sun', 'la cabina de DJ frente a un sol rojo encendido'],
+        ].map(([n, en, es]) => ({ src: `/work/yuu/yuu-0${n}.webp`, w: 1400, h: 2489, alt: { en: `YUU: ${en}`, es: `YUU: ${es}` } })),
+      },
+      {
+        title: { en: 'The menu', es: 'El menú' },
+        text: { en: 'One sheet folded in half: the cover, the food inside, the drinks on the back.', es: 'Una hoja doblada a la mitad: la portada, la comida adentro, las bebidas atrás.' },
+        cols: 2,
+        images: [
+          ['cover', 'portada'], ['food', 'comida'], ['temakis', 'temakis'], ['drinks', 'bebidas'],
+        ].map(([en, es], i) => ({ src: `/work/yuu-menu-${i + 1}.webp`, w: 1700, h: 2200, alt: { en: `YUU menu, ${en}`, es: `Menú de YUU, ${es}` } })),
+      },
+    ],
+  },
+  {
+    id: 'kin-kakaw',
+    name: 'K’in Kakaw',
+    line: { en: 'A brand and a menu in two languages.', es: 'Una marca y un menú en dos idiomas.' },
+    cover: { src: '/work/cover-kin-kakaw.webp', alt: { en: 'The K’in Kakaw symbol, a cacao pod in front of the sun, next to the menu', es: 'El símbolo de K’in Kakaw, una mazorca de cacao frente al sol, junto al menú' } },
+    intro: {
+      en: 'K’in Kakaw is a plant‑based restaurant in Tulum, part of Ahau Collection. I made the brand and the menu, in Spanish and English.',
+      es: 'K’in Kakaw es un restaurante plant‑based en Tulum, parte de Ahau Collection. Hice la marca y el menú, en español y en inglés.',
+    },
+    facts: [
+      { k: { en: 'Client', es: 'Cliente' }, v: { en: 'K’in Kakaw', es: 'K’in Kakaw' } },
+      { k: { en: 'Place', es: 'Lugar' }, v: { en: 'Tulum', es: 'Tulum' } },
+      { k: { en: 'Made', es: 'Hice' }, v: { en: 'Brand and menu', es: 'Marca y menú' } },
+    ],
+    sections: [
+      {
+        title: { en: 'The menu', es: 'El menú' },
+        text: { en: 'Spanish and English share every line, so one sheet works at every table. Bowls in front, drinks behind.', es: 'El español y el inglés comparten cada línea, así una sola hoja sirve en todas las mesas. Bowls al frente, bebidas atrás.' },
+        cols: 2,
+        images: [
+          { src: '/work/kinkakaw-menu-front-v2.webp', w: 1200, h: 1890, alt: { en: 'K’in Kakaw menu, front', es: 'Menú de K’in Kakaw, frente' } },
+          { src: '/work/kinkakaw-menu-back-v2.webp', w: 1200, h: 1890, alt: { en: 'K’in Kakaw menu, back', es: 'Menú de K’in Kakaw, reverso' } },
+        ],
+      },
+      {
+        title: { en: 'The brand sheet', es: 'La hoja de marca' },
+        text: { en: 'The rules on one page, so whoever makes the next menu or sign can do it without me.', es: 'Las reglas en una página, para que quien haga el siguiente menú o letrero pueda hacerlo sin mí.' },
+        images: [{ src: '/work/kinkakaw-branding.webp', w: 1600, h: 1436, alt: { en: 'K’in Kakaw brand sheet: logo, colours, type and graphic elements', es: 'Hoja de marca de K’in Kakaw: logo, colores, tipografía y elementos gráficos' } }],
+      },
+    ],
+  },
+  {
     id: 'ahau-collection',
     site: { k: { en: 'Website', es: 'Sitio web' }, url: 'https://ahaucollection.com/', text: 'ahaucollection.com' },
     name: 'Ahau Collection',
@@ -246,7 +324,7 @@ ALL.push({
 })
 
 // Order on the page
-export const WORK = ['ahau-collection', 'la-reserva', 'mare', 'mr-shmokey', 'whiteout-sessions'].map((id) => ALL.find((w) => w.id === id))
+export const WORK = ['ahau-collection', 'la-reserva', 'mare', 'yuu', 'kin-kakaw', 'mr-shmokey', 'whiteout-sessions'].map((id) => ALL.find((w) => w.id === id))
 
 // The three nights, shared by the project page and the event site
 export const VOLUMES = ALL.find((w) => w.id === 'whiteout-sessions').sections[0].volumes

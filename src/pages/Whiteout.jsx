@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { T, useT } from '../lang.jsx'
+import { T, useLang, useT } from '../lang.jsx'
+import { metaFor } from '../meta.js'
 import { LangSwitch } from '../components/Chrome.jsx'
 import WhiteoutOrb from '../components/WhiteoutOrb.jsx'
 import { LazyVideo } from './Work.jsx'
@@ -47,13 +48,14 @@ function Viewer({ vol, label, onClose }) {
 
 export default function Whiteout({ embedded = false, onAbout } = {}) {
   const t = useT()
+  const { lang } = useLang()
   const [open, setOpen] = useState(null)
 
   useEffect(() => {
     if (embedded) return undefined
     window.scrollTo(0, 0)
     const before = document.title
-    document.title = 'Whiteout Sessions · a concept by tonight.design'
+    document.title = metaFor('/whiteout', lang).title
     return () => { document.title = before }
   }, [])
 

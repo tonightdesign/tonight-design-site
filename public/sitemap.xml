@@ -1,12 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://tonight.design/</loc></url>
-  <url><loc>https://tonight.design/work/ahau-collection</loc></url>
-  <url><loc>https://tonight.design/work/la-reserva</loc></url>
-  <url><loc>https://tonight.design/work/mare</loc></url>
-  <url><loc>https://tonight.design/work/mr-shmokey</loc></url>
-  <url><loc>https://tonight.design/work/whiteout-sessions</loc></url>
-  <url><loc>https://tonight.design/whiteout</loc></url>
-  <url><loc>https://tonight.design/brief</loc></url>
-  <url><loc>https://tonight.design/brief/review</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://tonight.design/</loc><xhtml:link rel="alternate" hreflang="en" href="https://tonight.design/"/><xhtml:link rel="alternate" hreflang="es" href="https://tonight.design/es/"/></url>
+  <url><loc>https://tonight.design/es/</loc><xhtml:link rel="alternate" hreflang="en" href="https://tonight.design/"/><xhtml:link rel="alternate" hreflang="es" href="https://tonight.design/es/"/></url>
+  <url><loc>https://tonight.design/work/ahau-collection</loc><xhtml:link rel="alternate" hreflang="en" href="https://tonight.design/work/ahau-collection"/><xhtml:link rel="alternate" hreflang="es" href="https://tonight.design/es/work/ahau-collection"/></url>
+  <url><loc>https://tonight.design/es/work/ahau-collection</loc><xhtml:link rel="alternate" hreflang="en" href="https://tonight.design/work/ahau-collection"/><xhtml:link rel="alternate" hreflang="es" href="https://tonight.design/es/work/ahau-collection"/></url>
+  <url><loc>https://tonight.design/work/la-reserva</loc><xhtml:link rel="alternate" hreflang="en" href="https://tonight.design/work/la-reserva"/><xhtml:link rel="alternate" hreflang="es" href="https://tonight.design/es/work/la-reserva"/></url>
+  <url><loc>https://tonight.design/es/work/la-reserva</loc><xhtml:link rel="alternate" hreflang="en" href="https://tonight.design/work/la-reserva"/><xhtml:link rel="alternate" hreflang="es" href="https://tonight.design/es/work/la-reserva"/></url>
+  <url><loc>https://tonight.design/work/mare</loc><xhtml:link rel="alternate" hreflang="en" href="https://tonight.design/work/mare"/><xhtml:link rel="alternate" hreflang="es" href="https://tonight.design/es/work/mare"/></url>
+  <url><loc>https://tonight.design/es/work/mare</loc><xhtml:link rel="alternate" hreflang="en" href="https://tonight.design/work/mare"/><xhtml:link rel="alternate" hreflang="es" href="https://tonight.design/es/work/mare"/></url>
+  <url><loc>https://tonight.design/work/yuu</loc><xhtml:link rel="alternate" hreflang="en" href="https://tonight.design/work/yuu"/><xhtml:link rel="alternate" hreflang="es" href="https://tonight.design/es/work/yuu"/></url>
+  <url><loc>https://tonight.design/es/work/yuu</loc><xhtml:link rel="alternate" hreflang="en" href="https://tonight.design/work/yuu"/><xhtml:link rel="alternate" hreflang="es" href="https://tonight.design/es/work/yuu"/></url>
+  <url><loc>https://tonight.design/work/kin-kakaw</loc><xhtml:link rel="alternate" hreflang="en" href="https://tonight.design/work/kin-kakaw"/><xhtml:link rel="alternate" hreflang="es" href="https://tonight.design/es/work/kin-kakaw"/></url>
+  <url><loc>https://tonight.design/es/work/kin-kakaw</loc><xhtml:link rel="alternate" hreflang="en" href="https://tonight.design/work/kin-kakaw"/><xhtml:link rel="alternate" hreflang="es" href="https://tonight.design/es/work/kin-kakaw"/></url>
+  <url><loc>https://tonight.design/work/mr-shmokey</loc><xhtml:link rel="alternate" hreflang="en" href="https://tonight.design/work/mr-shmokey"/><xhtml:link rel="alternate" hreflang="es" href="https://tonight.design/es/work/mr-shmokey"/></url>
+  <url><loc>https://tonight.design/es/work/mr-shmokey</loc><xhtml:link rel="alternate" hreflang="en" href="https://tonight.design/work/mr-shmokey"/><xhtml:link rel="alternate" hreflang="es" href="https://tonight.design/es/work/mr-shmokey"/></url>
+  <url><loc>https://tonight.design/work/whiteout-sessions</loc><xhtml:link rel="alternate" hreflang="en" href="https://tonight.design/work/whiteout-sessions"/><xhtml:link rel="alternate" hreflang="es" href="https://tonight.design/es/work/whiteout-sessions"/></url>
+  <url><loc>https://tonight.design/es/work/whiteout-sessions</loc><xhtml:link rel="alternate" hreflang="en" href="https://tonight.design/work/whiteout-sessions"/><xhtml:link rel="alternate" hreflang="es" href="https://tonight.design/es/work/whiteout-sessions"/></url>
+  <url><loc>https://tonight.design/whiteout</loc><xhtml:link rel="alternate" hreflang="en" href="https://tonight.design/whiteout"/><xhtml:link rel="alternate" hreflang="es" href="https://tonight.design/es/whiteout"/></url>
+  <url><loc>https://tonight.design/es/whiteout</loc><xhtml:link rel="alternate" hreflang="en" href="https://tonight.design/whiteout"/><xhtml:link rel="alternate" hreflang="es" href="https://tonight.design/es/whiteout"/></url>
+  <url><loc>https://tonight.design/brief</loc><xhtml:link rel="alternate" hreflang="en" href="https://tonight.design/brief"/><xhtml:link rel="alternate" hreflang="es" href="https://tonight.design/es/brief"/></url>
+  <url><loc>https://tonight.design/es/brief</loc><xhtml:link rel="alternate" hreflang="en" href="https://tonight.design/brief"/><xhtml:link rel="alternate" hreflang="es" href="https://tonight.design/es/brief"/></url>
+  <url><loc>https://tonight.design/brief/review</loc><xhtml:link rel="alternate" hreflang="en" href="https://tonight.design/brief/review"/><xhtml:link rel="alternate" hreflang="es" href="https://tonight.design/es/brief/review"/></url>
+  <url><loc>https://tonight.design/es/brief/review</loc><xhtml:link rel="alternate" hreflang="en" href="https://tonight.design/brief/review"/><xhtml:link rel="alternate" hreflang="es" href="https://tonight.design/es/brief/review"/></url>
 </urlset>

@@ -1,7 +1,8 @@
 /**
  * tonight.design Worker
  * - Serves the built site from dist/. The React pages are the ones in src/meta.js; any other address is a real 404
- * - / serves the cube home page (public/cube/index.html)
+ * - / serves the cube home page (public/cube/index.html), and /es/ the same page in Spanish
+ * - Every public page also has a Spanish address, /es/...
  * - Old addresses redirect to their new place (MOVED)
  * - www.tonight.design redirects to tonight.design
  * - POST /api/brief emails a brief through Resend
@@ -13,7 +14,7 @@
  *   BRIEF_FROM      sender on a domain verified in Resend, default "tonight.design <briefs@tonight.design>"
  */
 
-import { META } from '../src/meta.js'
+import { META, basePath, isEs, metaFor, twin } from '../src/meta.js'
 import { WORK } from '../src/work.js'
 
 // Addresses that moved: the old site's pages, still listed in search, and short or old forms of the briefs
@@ -64,19 +65,43 @@ export default {
       return out
     }
     // The front door is the chrome cube (public/cube/index.html); every other page is the React app
-    if ((url.pathname === '/' || url.pathname === '/index.html') && (request.method === 'GET' || request.method === 'HEAD')) {
-      const res = await env.ASSETS.fetch(new Request(new URL('/cube/', url), request))
+    if (url.pathname === '/es') return Response.redirect(new URL('/es/' + url.search, url).toString(), 301)
+    if ((url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/es/') && (request.method === 'GET' || request.method === 'HEAD')) {
+      const es = url.pathname === '/es/'
+      const res = await env.ASSETS.fetch(new Request(new URL('/cube/', url), es ? { method: request.method } : request))
       const out = new Response(res.body, res)
       out.headers.set('Cache-Control', 'no-cache')
-      return out
+      if (!es) return out
+      out.headers.delete('ETag')
+      out.headers.delete('Last-Modified')
+      return spanishHome(out)
     }
     const reads = request.method === 'GET' || request.method === 'HEAD'
-    if (Object.hasOwn(META, path) && reads) return withMeta(request, env, path)
+    const lang = isEs(path) ? 'es' : 'en'
+    const page = basePath(path)
+    if (reads && Object.hasOwn(META, page) && (lang === 'en' || twin(path, 'es'))) return withMeta(request, env, page, lang)
     const res = await env.ASSETS.fetch(request)
     // No such page: the app shows its own 404, sent as a real one. Missing files keep the plain 404
     if (res.status === 404 && reads && !/\.[a-z0-9]+$/i.test(path)) return notFound(request, env)
     return res
   },
+}
+
+/** The cube page at /es/: same file, with Spanish tags and the Spanish half of its hidden text. */
+function spanishHome(res) {
+  const title = 'tonight.design · Marcas, sitios web, contenido y anuncios en Meta'
+  const description = 'Marcas, sitios web, contenido para redes y anuncios en Meta, en español y en inglés. Trabajo para hoteles, restaurantes y desarrollos inmobiliarios en Tulum.'
+  const set = (k, v) => ({ element(e) { e.setAttribute(k, v) } })
+  return new HTMLRewriter()
+    .on('html', set('lang', 'es'))
+    .on('title', { element(e) { e.setInnerContent(title) } })
+    .on('meta[name="description"]', set('content', description))
+    .on('meta[property="og:description"]', set('content', description))
+    .on('link[rel="canonical"]', set('href', 'https://tonight.design/es/'))
+    .on('meta[property="og:url"]', set('content', 'https://tonight.design/es/'))
+    .on('#about [data-l="en"]', { element(e) { e.tagName = 'template' } })
+    .on('#about [data-l="es"]', { element(e) { e.tagName = 'div' } })
+    .transform(res)
 }
 
 /** The React app's HTML file, index.html, whatever address was asked for. */
@@ -98,36 +123,39 @@ async function notFound(request, env) {
 }
 
 /** The page's own words, in the HTML before any script runs. React replaces them with the real page. */
-function pageText(page, m) {
+function pageText(page, m, lang) {
+  const root = lang === 'es' ? '/es' : ''
   const w = WORK.find((x) => `/work/${x.id}` === page)
   if (!w) return `<h1>${escapeHtml(m.title.split(' · ')[0])}</h1><p>${escapeHtml(m.description)}</p>`
-  const part = (h, p) => `${h ? `<h2>${escapeHtml(h.en)}</h2>` : ''}${p ? `<p>${escapeHtml(p.en)}</p>` : ''}`
+  const part = (h, p) => `${h ? `<h2>${escapeHtml(h[lang])}</h2>` : ''}${p ? `<p>${escapeHtml(p[lang])}</p>` : ''}`
   return `<h1>${escapeHtml(w.name)}</h1>${part(null, w.line)}${part(null, w.intro)}`
     + (w.story || []).map((b) => part(b.k, b.v)).join('')
     + w.sections.map((s) => part(s.title, s.text)).join('')
-    + `<ul>${WORK.filter((x) => x !== w).map((x) => `<li><a href="/work/${x.id}">${escapeHtml(x.name)}</a></li>`).join('')}<li><a href="/">tonight.design</a></li></ul>`
+    + `<ul>${WORK.filter((x) => x !== w).map((x) => `<li><a href="${root}/work/${x.id}">${escapeHtml(x.name)}</a></li>`).join('')}<li><a href="${root}/">tonight.design</a></li></ul>`
 }
 
 /** Every React page is the same index.html: write this page's own title, description and preview into it. */
-async function withMeta(request, env, page) {
-  const m = META[page]
+async function withMeta(request, env, page, lang) {
+  const m = metaFor(page, lang)
   const res = await appShell(request, env)
   const out = new Response(res.body, res)
   out.headers.delete('ETag')
   out.headers.delete('Last-Modified')
   if (m.private) out.headers.set('X-Robots-Tag', 'noindex')
   const set = (value) => ({ element(e) { e.setAttribute('content', value) } })
-  const href = `https://tonight.design${page}`
+  const site = 'https://tonight.design'
+  const href = site + (lang === 'es' ? `/es${page}` : page)
+  const alternates = m.private ? '' : `<link rel="alternate" hreflang="en" href="${site}${page}"><link rel="alternate" hreflang="es" href="${site}/es${page}"><link rel="alternate" hreflang="x-default" href="${site}${page}">`
   const rewriter = new HTMLRewriter()
     .on('title', { element(e) { e.setInnerContent(m.title) } })
     .on('meta[name="description"]', set(m.description))
     .on('meta[property="og:title"]', set(m.title))
     .on('meta[property="og:description"]', set(m.description))
-    .on('head', { element(e) { e.append(`<link rel="canonical" href="${href}"><meta property="og:url" content="${href}"><meta property="og:type" content="website">`, { html: true }) } })
+    .on('head', { element(e) { e.append(`<link rel="canonical" href="${href}">${alternates}<meta property="og:url" content="${href}"><meta property="og:type" content="website">`, { html: true }) } })
   // Visually hidden, so nothing unstyled flashes before React draws the page
-  if (!m.private) rewriter.on('#root', { element(e) { e.setInnerContent(`<div style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">${pageText(page, m)}</div>`, { html: true }) } })
+  if (!m.private) rewriter.on('#root', { element(e) { e.setInnerContent(`<div style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">${pageText(page, m, lang)}</div>`, { html: true }) } })
   if (m.image) rewriter.on('meta[property="og:image"]', set(`https://tonight.design${m.image}`))
-  if (m.lang) rewriter.on('html', { element(e) { e.setAttribute('lang', m.lang) } })
+  if (m.lang || lang === 'es') rewriter.on('html', { element(e) { e.setAttribute('lang', m.lang || lang) } })
   return rewriter.transform(out)
 }
 

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { T, useT } from '../lang.jsx'
+import { T, useLang, useT } from '../lang.jsx'
 import { Footer, Header } from '../components/Chrome.jsx'
-import { META } from '../meta.js'
+import { metaFor } from '../meta.js'
 import { WORK } from '../work.js'
 import NotFound from './NotFound.jsx'
 
@@ -10,6 +10,7 @@ import NotFound from './NotFound.jsx'
 export default function Work() {
   const { id } = useParams()
   const t = useT()
+  const { lang } = useLang()
   const i = WORK.findIndex((w) => w.id === id)
   const w = WORK[i]
   const next = WORK[(i + 1) % WORK.length]
@@ -18,9 +19,9 @@ export default function Work() {
     if (!w) return
     window.scrollTo(0, 0)
     const before = document.title
-    document.title = META[`/work/${w.id}`]?.title || `${w.name} · tonight.design`
+    document.title = metaFor(`/work/${w.id}`, lang)?.title || `${w.name} · tonight.design`
     return () => { document.title = before }
-  }, [w])
+  }, [w, lang])
 
   if (!w) return <NotFound />
 
@@ -72,7 +73,7 @@ export default function Work() {
               {s.images.map((img) => img.video ? (
                 <LazyVideo key={img.video} className={img.lead ? 'shot lead' : 'shot'} src={img.video} poster={img.src} width={img.w} height={img.h} label={t(img.alt)} />
               ) : (
-                <img key={img.src} className="shot" src={img.src} {...srcset(img, s.cols)} width={img.w} height={img.h} alt={t(img.alt)} loading={n === 0 ? 'eager' : 'lazy'} decoding="async" />
+                <img key={t(img.src)} className="shot" src={t(img.src)} {...srcset({ ...img, src: t(img.src) }, s.cols)} width={img.w} height={img.h} alt={t(img.alt)} loading={n === 0 ? 'eager' : 'lazy'} decoding="async" />
               ))}
             </div>}
             {s.live && <p className="wp-live"><Link className="btn primary" to={s.live.to}>{t(s.live.text)}<span className="ar" aria-hidden="true">→</span></Link></p>}

@@ -1,9 +1,11 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { isEs } from './meta.js'
 
 const LangContext = createContext({ lang: 'en', setLang: () => {} })
 
 function initialLang() {
   try {
+    if (isEs(window.location.pathname)) return 'es'   // the Spanish address always wins
     const q = new URLSearchParams(window.location.search).get('lang')
     if (q === 'es' || q === 'en') return q
     if (window.location.hash === '#es') return 'es'

@@ -1,10 +1,10 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { LangProvider } from './lang.jsx'
 
-// / is the cube page, served by the Worker outside the React app: a link to / inside the app reloads into it
+// / and /es/ are the cube page, served by the Worker outside the React app: a link there reloads into it, section included (/#work)
 function ToCube() {
-  if (typeof window !== 'undefined') window.location.replace('/')
+  useEffect(() => { window.location.reload() }, [])
   return null
 }
 

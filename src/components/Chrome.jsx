@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { T, useLang } from '../lang.jsx'
+import { twin } from '../meta.js'
 
 export const CONTACT = {
   email: 'julian@tonight.design',
@@ -12,10 +13,19 @@ export const REVIEW = '/brief/review'
 
 export function LangSwitch() {
   const { lang, setLang } = useLang()
+  // Each language has its own address: go to this page's twin. Pages with one address switch in place
+  const pick = (l) => {
+    const to = twin(window.location.pathname, l)
+    if (!to || to === window.location.pathname.replace(/(.)\/$/, '$1')) return setLang(l)
+    try { localStorage.setItem('td-lang', l) } catch { /* ignore */ }
+    const q = new URLSearchParams(window.location.search)
+    q.delete('lang')
+    window.location.assign(to + (q.size ? `?${q}` : '') + window.location.hash)
+  }
   return (
     <div className="lang" role="group" aria-label="Language">
-      <button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')}>EN</button>
-      <button type="button" aria-pressed={lang === 'es'} onClick={() => setLang('es')}>ES</button>
+      <button type="button" aria-pressed={lang === 'en'} onClick={() => pick('en')}>EN</button>
+      <button type="button" aria-pressed={lang === 'es'} onClick={() => pick('es')}>ES</button>
     </div>
   )
 }
@@ -68,6 +78,7 @@ function useTulumTime() {
 
 /** Site footer. With cta, it carries the "Where are you losing customers?" block. */
 export function Footer({ cta = false }) {
+  const { lang } = useLang()
   const time = useTulumTime()
   return (
     <footer className={cta ? 'ft ft-cta' : 'ft'}>
@@ -77,7 +88,7 @@ export function Footer({ cta = false }) {
             <h2><T en="Where are you losing customers?" es="¿Dónde está perdiendo clientes?" /></h2>
             <div className="ft-ctas">
               <Link className="btn primary lg" to={REVIEW}><T en="Get my free review" es="Quiero mi revisión" /><span className="ar" aria-hidden="true">→</span></Link>
-              <a className="btn ghost lg" href="/#work"><T en="See the work" es="Ver el trabajo" /></a>
+              <a className="btn ghost lg" href={lang === 'es' ? '/es/#work' : '/#work'}><T en="See the work" es="Ver el trabajo" /></a>
             </div>
             <p className="ft-note"><T en="I go through your ads, website and social as a new customer would, and show you where they hesitate or leave. In 24 hours, free." es="Reviso sus anuncios, su sitio web y sus redes como lo haría un cliente nuevo, y le señalo dónde duda o se va. En 24 horas, sin costo." /></p>
           </div>
