@@ -640,7 +640,8 @@ body.section .lang,body.travel .lang,body.leaving .lang{opacity:0;pointer-events
 .sec .wk h1{flex:1 1 auto;min-width:0;white-space:nowrap;font-family:var(--wf);font-size:clamp(32px,3vw,42px);line-height:46px;height:46px;letter-spacing:-.01em;margin-left:-.02em} .wk h1:has(img){display:flex;align-items:center} .wk h1 img{height:46px;width:auto} .wk-ahau h1 img{height:19px} .wk-sh h1 img{height:44px}
 .sec :is(.wk-mare,.wk-ahau,.wk-yuu,.wk-sh) h1{margin-left:0}
 .wk-sb{display:none}
-.sec .wk.wk-lr h1 img{height:21px} @media (max-width:760px){.sec .wk.wk-lr h1 img{height:14px}}
+.sec .wk.wk-bns{display:grid;gap:clamp(10px,1.6vw,18px);width:100%;align-content:center;margin:auto} .wk-bns img{display:block;width:100%;height:auto} @media (min-width:761px){.wk-bns{width:min(100%,calc((var(--h,80vh) - 18px)*.88))}}
+.wk-lr h1 img{height:21px} @media (max-width:760px){.sec .wk.wk-lr h1 img{height:14px}}
 @media (min-width:761px){.wk-top{transition:top .28s var(--ease),height .4s var(--ease)} .wk[data-open="0"] .wk-top{height:var(--rw)}}
 /* one quiet language for every control: plain text, an arrow, an underline for where you are. The quote is the only real button */
 .wk-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;border-radius:0;background:none;color:var(--wi);font-family:var(--mono);font-size:14.5px;line-height:1.25;text-decoration:underline transparent;text-underline-offset:6px;cursor:pointer;white-space:nowrap;transition:text-decoration-color .15s,color .15s}
@@ -1743,7 +1744,7 @@ const WORK=()=>WKP.map(wkProject).join('');
 /* The page of each face: the same project, from the same data, open and filling the screen. What only the face shows is in WK_X, as [the screen it follows, the screen] */
 const WK_X={
   ahau:[['Brand',{t:'Sub-brands',c:'wk-proj',h:()=>`<h2>Sub-brands</h2><div class="wk-md"><div class="wk-sub">${[['cinema-pescadores','Cinema Pescadores',928,322],['dinner-under-the-stars','Dinner Under the Stars',676,560],['mexican-mercadito','Mexican Mercadito',938,362],['mare','Máre',745,390],['ceremonia','Ceremonia',999,254]].map(([f,n,w,h])=>`<img src="/work/subbrand-white-${f}-trim.png" alt="${n}" width="${w}" height="${h}" loading="lazy" decoding="async">`).join('')}</div></div><div class="wk-note"><p>Each venue and event has its own voice, so each gets its own mark instead of a line under the hotel's.</p></div>`}],
-    ['Christmas',wkWork('Banners','Banners','The New Year and anniversary parties again, rebuilt for wide screens without cropping the artwork.',()=>wkDeck([['nye-web.jpg',"New Year's Eve web banner",1080,608],['ed-wide.jpg','15 Years of Ahau banner',1600,900]]))]],
+    ['Christmas',wkWork('Banners','Banners','The New Year and anniversary parties again, rebuilt for wide screens without cropping the artwork.',()=>`<div class="wk-bns"><img src="/work/nye-web.jpg" alt="${T("New Year's Eve web banner")}" width="1080" height="608" loading="lazy" decoding="async"><img src="/work/ed-wide.jpg" alt="${T('15 Years of Ahau banner')}" width="1600" height="900" loading="lazy" decoding="async"></div>`)]],
   yuu:[['Menu',wkWork('Photography','Photography','I photographed the soft opening: the room, the bar, the records and the first guests.',()=>wkDeck([[2,2488],[3,2489],[1,2489],[5,1867]].map(([i,h])=>[`yuu/yuu-0${i}.webp`,'YUU, soft opening',1400,h])))]]
 };
 /* Work and the face pages show the same projects: the extra screens are part of the project everywhere */
