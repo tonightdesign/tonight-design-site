@@ -95,5 +95,6 @@
 .wo-tix li::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,5,.85) 0%,rgba(5,5,5,.15) 16%,rgba(5,5,5,.55) 50%,rgba(5,5,5,.94) 100%)}
 .wo-tix li>*{position:relative}
 .wo-tix li:nth-child(3){background-position:center 26%}   /* Voyager: show the skier's face and upper body */
+.wo-tix li:nth-child(2){background-position:center 18%}   /* XTAL: keep the rider's head in frame */
 .wo-tix-vol{font-size:12px;letter-spacing:.06em;color:#cfcfcf;margin-bottom:auto}
 .wo-tix .wo-dim{color:#c4c4c4}

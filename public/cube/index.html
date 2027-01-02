@@ -86,6 +86,7 @@ body.section .hud,body.travel .hud{opacity:0;pointer-events:none}
 /* Section */
 .sec{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .7s var(--ease),transform .9s var(--ease);transform:scale(.95)}
 .sec.on{opacity:1;pointer-events:auto;transform:none}
+body.leaving .sec{transform:none;transition:opacity .3s linear;will-change:opacity} body.leaving .sec video{visibility:hidden}
 .sechead{margin-top:calc(env(safe-area-inset-top,0px) + 62px);padding-inline:max(18px,env(safe-area-inset-left,0px));text-align:center}
 .eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .chrome{background:var(--chrome);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
@@ -1227,12 +1228,16 @@ function enter(i,quick){
   const P=PLACE[i];
   anim={kind:'in',t0:performance.now(),turn:reduce||quick?1:650,dur:reduce||quick?10:1000,q0:QT.clone(),q1:FACEQ[i],z0:camera.position.z};
 }
-function leave(){
+// the whole site is one page, so the browser's Back button has to mean "back to the cube"
+let pushed=false;
+function leave(){ if(state!=='section') return; if(pushed){ pushed=false; try{ history.back(); return; }catch(e){} } leaveNow(); }
+addEventListener('popstate',()=>{ if(state==='section'){ pushed=false; if(detailOpen) closeDetail(true); leaveNow(); } });
+function leaveNow(){
   if(state!=='section') return;
   if(!renderer){ window.leaveFallback&&window.leaveFallback(); return; }
   state='travel'; closeDetail(true); adxStop(); whoosh(-1);
   $('#sec').classList.remove('on'); document.body.classList.remove('section','nogr'); document.body.classList.add('travel','leaving');
-  setTimeout(()=>{ if(state!=='section') $('#sec').innerHTML=''; },800);
+  setTimeout(()=>{ const z=()=>{ if(state!=='section') $('#sec').innerHTML=''; }; (window.requestIdleCallback||setTimeout)(z,{timeout:400}); },1300);
   anim={kind:'out',t0:performance.now(),dur:reduce?10:1250,k:0};
 }
 function stepAnim(now){
@@ -1620,10 +1625,11 @@ const WK_X={
   ahau:[['Brand',{t:'Sub-brands',c:'wk-proj',h:()=>`<h2>Sub-brands</h2><div class="wk-md"><div class="wk-sub">${[['cinema-pescadores','Cinema Pescadores',928,322],['dinner-under-the-stars','Dinner Under the Stars',676,560],['mexican-mercadito','Mexican Mercadito',938,362],['mare','Máre',745,390],['ceremonia','Ceremonia',999,254]].map(([f,n,w,h])=>`<img src="/work/subbrand-white-${f}-trim.png" alt="${n}" width="${w}" height="${h}" loading="lazy" decoding="async">`).join('')}</div></div><div class="wk-note"><p>Each venue and event has its own voice, so each gets its own mark instead of a line under the hotel's.</p></div>`}],
     ['Christmas',wkWork('Banners','Banners','The New Year and anniversary parties again, rebuilt for wide screens without cropping the artwork.',()=>wkDeck([['nye-web.jpg',"New Year's Eve web banner",1080,608],['ed-wide.jpg','15 Years of Ahau banner',1600,900]]))]],
   yuu:[['Menu',wkWork('Photography','Photography','I photographed the soft opening: the room, the bar, the records and the first guests.',()=>wkDeck([[2,2488],[3,2489],[1,2489],[5,1867]].map(([i,h])=>[`yuu/yuu-0${i}.webp`,'YUU, soft opening',1400,h])))]],
-  sh:[['Burgers',wkWork('Pattern','Pattern','Made for the fifth year: the logo repeats beside five years of burgers, brisket and pastrami.',()=>`<img class="wk-one hs-im" src="/work/shmokey-logo-board.webp" data-full="/work/shmokey-logo-board.webp" width="1400" height="713" alt="Pattern banner" decoding="async">`)]]};
+  sh:[['Brand',wkWork('Pattern','Pattern','Made for the fifth year: the logo repeats beside five years of burgers, brisket and pastrami.',()=>`<img class="wk-one hs-im" src="/work/shmokey-logo-board.webp" data-full="/work/shmokey-logo-board.webp" width="1400" height="713" alt="Pattern banner" decoding="async">`)]]};
+/* Work and the face pages show the same projects: the extra screens are part of the project everywhere */
+WKP.forEach(p=>(WK_X[p.id]||[]).forEach(([a,c])=>{ const i=p.s.findIndex(x=>x.t===a); if(i>=0) p.s.splice(i+1,0,c); }));
 const WK_NEXT={lr:['ahau','Ahau Collection'],ahau:['lr','La Reserva'],sh:['mare','Máre'],mare:['kakaw',"K'in Kakaw"],kk:['yuu','YUU'],yuu:['shmokey','Mr. Shmokey']};
 const wkSolo=id=>{ const p=WKP.find(x=>x.id===id), nx=WK_NEXT[id], face=current.name, s=p.s.slice(0,-1), e=p.s[p.s.length-1];
-  (WK_X[id]||[]).forEach(([a,c])=>s.splice(s.findIndex(x=>x.t===a)+1,0,c));
   s.push({...e,h:()=>wkEndH(nx?e.q:'Want to see more of my work?',nx?`<button type="button" class="wk-btn" data-hs="${nx[0]}"><span>${nx[1]}</span> ${AR}</button>`:wkGo('work','Work'))});
   return `<article class="wk wk-${id} solo" data-wk="${id}" data-open="1" aria-label="${p.name}">
   <header class="wk-top"${nx?' data-hs="hub"':''}><h1>${p.title}</h1>${nx?`<button type="button" class="wk-tg" aria-label="${T('Back to')} ${T(face)}"><i aria-hidden="true"></i></button>`:''}</header>
@@ -1832,6 +1838,7 @@ function initOrbit(stage){
   list.addEventListener('click',e=>{ const r=e.target.closest('.orb-r'); if(!r) return; const a=ALBUMS.find(x=>x.id===r.dataset.al); closeList(); if(a&&a!==al) loadAlbum(a); });
   const esc2=e=>{ if(e.key==='Escape'&&A.classList.contains('open')){ e.stopImmediatePropagation(); closeList(); } };
   addEventListener('keydown',esc2,true);
+  let wAt=0; cvs.addEventListener('wheel',e=>{ if(!showing()||detailOpen) return; const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY; if(Math.abs(d)<4) return; e.preventDefault(); const n=performance.now(); if(n-wAt<140) return; wAt=n; stepBy(d>0?1:-1); },{passive:false});
   const key=e=>{ if(!showing()||detailOpen||current.id!==home||(box&&!stage.contains(document.activeElement))) return; if(e.key==='ArrowRight'||e.key==='ArrowDown') stepBy(1); else if(e.key==='ArrowLeft'||e.key==='ArrowUp') stepBy(-1); };
   const refresh=()=>{ ttl.textContent=albumName(al); const es=LANG==='es'; cvs.setAttribute('aria-label',es?'Órbita de fotos. Deslice el anillo para llevar una foto al centro.':'Photo orbit. Slide the ring to bring a photo to the middle.'); btn.setAttribute('aria-label',es?'Álbumes':'Albums'); list.setAttribute('aria-label',es?'Álbumes':'Albums'); list.querySelectorAll('.orb-r').forEach(r=>{ const a=ALBUMS.find(x=>x.id===r.dataset.al); r.textContent=albumName(a); }); say(); };
   orbRefresh=refresh;
@@ -1995,6 +2002,7 @@ function showSection(){
   if(F.id==='photography'){ const o=S.querySelector('#orb'); if(o) initOrbit(o); }
   document.body.classList.toggle('nogr',F.id!=='nightlife'&&F.id!=='services');
   S.classList.add('on'); chord();
+  if(!pushed){ try{ history.pushState({td:F.id},'','#'+F.id); pushed=true; }catch(e){} }
 }
 
 /* lightbox: the image alone on black, click or Esc to close */
