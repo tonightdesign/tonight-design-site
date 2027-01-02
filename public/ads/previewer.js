@@ -490,7 +490,7 @@ AdsPreview.embed=function(el,config,opt={}){
   const own=document.createElement('style');own.textContent=EMBED_CSS;
   const wrap=document.createElement('div');wrap.style.visibility='hidden';wrap.innerHTML=EMBED_MARKUP;
   const box=wrap.firstElementChild,stage=box.querySelector('.stage');stage.setAttribute('aria-label',opt.label||(config.brand&&config.brand.name)||'');
-  css.onload=css.onerror=()=>{if(dead||api)return;wrap.style.visibility='';api=AdsPreview(config,{root,box,stage,controls:opt.controls,lang,solo:opt.solo})};
+  css.onload=css.onerror=()=>{if(dead||api)return;wrap.style.opacity='0';wrap.style.visibility='';api=AdsPreview(config,{root,box,stage,controls:opt.controls,lang,solo:opt.solo});wrap.style.transition='opacity .5s ease';requestAnimationFrame(()=>requestAnimationFrame(()=>{wrap.style.opacity='1'}))};
   root.replaceChildren(css,own,wrap);
   return {setLang(l){lang=l;if(api)api.setLang(l)},reset(){if(api)api.reset()},_can(d){return !!api&&api.can(d)},drop(){el.dispatchEvent(new CustomEvent('adhold'))},full(on){if(api)api.full(on);else el.toggleAttribute('data-full',on)},destroy(){dead=true;if(api)api.destroy();root.replaceChildren()}};
 };
