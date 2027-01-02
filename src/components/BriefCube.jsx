@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 
 /* The cube on the first screen of a brief: the same chrome and studio light as the landing cube, turning slowly.
-   The still picture shows at once and is swapped for the live cube when it is ready. Drag to turn it. */
+   The cube fades in once it is ready, with the space held meanwhile; the still picture only shows where 3D is not available. Drag to turn it. */
 export default function BriefCube() {
   const box = useRef(null)
-  const [live, setLive] = useState(false)
+  const [state, setState] = useState('wait') // wait, live or fail
 
   useEffect(() => {
     let dead = false, stop = () => {}
@@ -108,15 +108,15 @@ export default function BriefCube() {
         const loop = now => { if (dead) return; if (vis && !document.hidden) draw(now); else last = 0; raf = requestAnimationFrame(loop) }
         draw(performance.now())
         if (!reduce) raf = requestAnimationFrame(loop)
-        setLive(true)
+        requestAnimationFrame(() => { if (!dead) setState('live') }) // fade in once a first frame is on the canvas
         stop = () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); cv.remove(); geo.dispose(); m.dispose(); R.dispose(); R.forceContextLoss() }
-      } catch (_) { /* the still picture stays */ }
+      } catch (_) { if (!dead) setState('fail') } // no 3D here: the still picture shows instead
     })()
     return () => { dead = true; stop() }
   }, [])
 
   return (
-    <div className={'bf-cube' + (live ? ' live' : '')} ref={box}>
+    <div className={'bf-cube ' + state} ref={box}>
       <img src="/img/cube-chrome-hero.webp" alt="" width="1100" height="1100" fetchPriority="high" />
     </div>
   )
