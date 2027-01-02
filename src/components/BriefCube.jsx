@@ -70,7 +70,7 @@ export default function BriefCube() {
         }
         const geo = new RoundedBoxGeometry(2, 2, 2, 14, .1)
         const cube = new THREE.Mesh(geo, m), holder = new THREE.Group(); holder.add(cube); sc.add(holder)
-        holder.scale.setScalar(1.12)
+        holder.scale.setScalar(.9)
         const cam = new THREE.PerspectiveCamera(28, 1, .05, 100); cam.position.set(0, 0, 9.2); cam.lookAt(0, 0, 0)
 
         const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(.42, -.62, .04, 'YXZ')), qd = q.clone()
