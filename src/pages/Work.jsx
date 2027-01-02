@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { T, useT } from '../lang.jsx'
 import { Footer, Header } from '../components/Chrome.jsx'
+import { META } from '../meta.js'
 import { WORK } from '../work.js'
 import NotFound from './NotFound.jsx'
 
@@ -17,7 +18,7 @@ export default function Work() {
     if (!w) return
     window.scrollTo(0, 0)
     const before = document.title
-    document.title = `${w.name} · tonight.design`
+    document.title = META[`/work/${w.id}`]?.title || `${w.name} · tonight.design`
     return () => { document.title = before }
   }, [w])
 

@@ -12,6 +12,8 @@
  *   BRIEF_FROM      sender on a domain verified in Resend, default "tonight.design <briefs@tonight.design>"
  */
 
+import { META } from '../src/meta.js'
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url)
@@ -44,8 +46,35 @@ export default {
       out.headers.set('Cache-Control', 'no-cache')
       return out
     }
+    const page = url.pathname.length > 1 ? url.pathname.replace(/\/$/, '') : url.pathname
+    if (Object.hasOwn(META, page) && (request.method === 'GET' || request.method === 'HEAD')) return withMeta(request, env, page)
     return env.ASSETS.fetch(request)
   },
+}
+
+/** Every React page is the same index.html: write this page's own title, description and preview into it. */
+async function withMeta(request, env, page) {
+  const m = META[page]
+  // All pages share one file and one ETag, so an edit to META alone would answer 304: always send the page
+  const headers = new Headers(request.headers)
+  headers.delete('If-None-Match')
+  headers.delete('If-Modified-Since')
+  const res = await env.ASSETS.fetch(new Request(request, { headers }))
+  const out = new Response(res.body, res)
+  out.headers.delete('ETag')
+  out.headers.delete('Last-Modified')
+  if (m.private) out.headers.set('X-Robots-Tag', 'noindex')
+  const set = (value) => ({ element(e) { e.setAttribute('content', value) } })
+  const href = `https://tonight.design${page}`
+  const rewriter = new HTMLRewriter()
+    .on('title', { element(e) { e.setInnerContent(m.title) } })
+    .on('meta[name="description"]', set(m.description))
+    .on('meta[property="og:title"]', set(m.title))
+    .on('meta[property="og:description"]', set(m.description))
+    .on('head', { element(e) { e.append(`<link rel="canonical" href="${href}"><meta property="og:url" content="${href}"><meta property="og:type" content="website">`, { html: true }) } })
+  if (m.image) rewriter.on('meta[property="og:image"]', set(`https://tonight.design${m.image}`))
+  if (m.lang) rewriter.on('html', { element(e) { e.setAttribute('lang', m.lang) } })
+  return rewriter.transform(out)
 }
 
 const MAX_FIELD = 200
