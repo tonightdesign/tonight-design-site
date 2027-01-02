@@ -1,3 +1,4 @@
+import BriefCube from '../components/BriefCube.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { T, useLang, useT } from '../lang.jsx'
@@ -144,7 +145,7 @@ export default function Brief({ project: fixed }) {
       <main id="main" className="bf-main">
         <div className="bf-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Progress"><i style={{ transform: `scaleX(${pct / 100})` }} /></div>
         <div className={'wrap bf-wrap' + (step === 0 && status !== 'sent' ? ' bf-open' : '')} ref={card}>
-          {step === 0 && status !== 'sent' && <img className="bf-cube" src="/img/cube-chrome-hero.webp" alt="" width="1100" height="1100" fetchPriority="high" />}
+          {step === 0 && status !== 'sent' && <BriefCube />}
           {status === 'sent' ? (
             <section className="bf-card bf-done">
               <p className="label" translate="no">{t(brief.title)}</p>
