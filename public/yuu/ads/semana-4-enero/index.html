@@ -9,17 +9,17 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{display:flex;flex-direction:column;height:100vh;height:100svh;background:#f3eee7;color:#22211e;font:500 15px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
-#bar{flex:none;display:flex;justify-content:center;align-items:center;gap:36px;padding:14px 20px 0}
+#bar{flex:none;display:flex;justify-content:center;align-items:center;gap:36px;padding:20px 20px 0}
 #ctl{display:contents}
 .adp-ads,.adp-nav{display:none}
-.adp-seg,#lang{display:flex;gap:6px}
-button{appearance:none;border:0;background:none;color:inherit;font:inherit;min-height:44px;padding:0 10px;cursor:pointer;opacity:.5;text-underline-offset:7px;text-decoration-thickness:1px}
-button:hover{opacity:.8}
-button[aria-pressed="true"]{opacity:1;text-decoration-line:underline}
-button:focus-visible{outline:2px solid #22211e;outline-offset:-4px;opacity:1}
-#ads{flex:1;min-height:0;margin:10px 0 16px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
-@media (max-width:700px){#bar{justify-content:space-between;gap:8px;padding:8px 10px 0}.adp-seg,#lang{gap:0}#ads{margin:0 0 56px;-webkit-mask-image:none;mask-image:none}
-.adp-nav{position:fixed;left:0;right:0;bottom:8px;display:flex;justify-content:center;align-items:center;gap:12px}.adp-nav button{min-width:48px;font-size:20px;opacity:1}.adp-nav button:disabled{opacity:.25}}
+.adp-seg,#lang{display:flex;gap:8px}
+button{appearance:none;border:1px solid #22211e;border-radius:0;background:none;color:#22211e;font:inherit;min-height:44px;padding:0 18px;cursor:pointer;transition:background .15s,color .15s}
+@media (hover:hover){button:hover{background:#e4ddd2}}
+button[aria-pressed="true"]{background:#22211e;color:#f3eee7}
+button:focus-visible{outline:2px solid #22211e;outline-offset:3px}
+#ads{flex:1;min-height:0;margin:22px 0 44px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+@media (max-width:700px){#bar{justify-content:space-between;gap:8px;padding:12px 14px 0}.adp-seg,#lang{gap:5px}.adp-seg button,#lang button{padding:0 11px;font-size:14px}#ads{margin:10px 14px 64px;-webkit-mask-image:none;mask-image:none}
+.adp-nav{position:fixed;left:0;right:0;bottom:8px;display:flex;justify-content:center;align-items:center;gap:12px}.adp-nav button{min-width:48px;padding:0;font-size:20px}.adp-nav button:disabled{opacity:.25}}
 </style>
 </head>
 <body>
