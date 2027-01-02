@@ -420,7 +420,7 @@ function bindTrack(){T=flat();aim=null;const s=$('snap'),sig={signal:renderAbort
   warm()}
 function fitEmbed(){
   const w=BOX.clientWidth,h=BOX.clientHeight;if(!w||!h)return;const full=ROOT.host.hasAttribute('data-full'),m=full?0:32;
-  R.setProperty('--ph',PHONE+'px');scale=Math.max(.3,Math.min((h-m)/PHONE,(w-m)/340,full?3:1.25));
+  R.setProperty('--ph',PHONE+'px');scale=Math.max(.3,Math.min((h-m)/PHONE,(w-m)/340,full?3:1.5));
   $('pwrap').style.setProperty('--s',scale.toFixed(4));layoutStrip()}
 function layoutEmbedStrip(){
   const strip=$('strip'),el=st.pl==='feed'?ROOT.querySelector('.feed .media'):$('snap');if(!el)return;
@@ -471,6 +471,7 @@ const EMBED_CSS=`:host{display:block;position:relative;overflow:hidden}
 .adp .tk{position:absolute;left:0;right:0;top:0;height:604px}.adp .tk>div{height:100%}.adp .story .tk,.adp .reels .tk{cursor:pointer}.adp .vert .ui{pointer-events:none}
 .adp .feed .cap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.adp .feed .more{display:none}
 :host([data-full]) .strip{display:none}:host([data-full]) .screen{clip-path:inset(0 1px 0 0);border-radius:0!important;box-shadow:none!important}
+.adp,.adp *{-webkit-user-select:none;user-select:none}.adp ::selection{background:transparent}
 .adp .stage{outline:none}
 .adp{touch-action:pan-y}.adp *{touch-action:pan-y pinch-zoom}
 .adp .screen{border-radius:30px;box-shadow:0 0 0 9px #101112,0 0 0 10px rgba(255,255,255,.14),0 26px 50px -18px rgba(0,0,0,.45)}

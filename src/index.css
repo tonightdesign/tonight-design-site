@@ -344,3 +344,5 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:rg
 
 /* The card's cover rule (.wc img) must not resize the rider cutout */
 .wc .wb img.wo-rider{width:39.8%;height:50.2%;aspect-ratio:auto;transition:none}
+
+::selection{background:rgba(140,136,126,.42)}
