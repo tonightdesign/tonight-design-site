@@ -14,12 +14,12 @@ const ALL = [
     line: { en: 'Food photography and menus that stop the street.', es: 'Fotografía de comida y menús que detienen la calle.' },
     cover: { src: '/work/cover-shmokey.webp', alt: { en: 'The Mr. Shmokey Smokehouse logo over three burgers on a yellow logo pattern', es: 'El logo de Mr. Shmokey Smokehouse sobre tres hamburguesas y un patrón de logos amarillo' } },
     intro: {
-      en: 'Smokehouse and coffee bar in Tulum, and my first project after university. I shot the food photography and designed the branded menus, from the light boxes over the counter to the printed menus along the bar.',
-      es: 'Smokehouse y coffee bar en Tulum, y mi primer proyecto al salir de la universidad. Hice la fotografía de comida y diseñé los menús de marca, de las cajas de luz sobre la barra a los menús impresos del mostrador.',
+      en: 'Smokehouse and coffee bar in Tulum. I shot the food photography and designed the branded menus, from the light boxes over the counter to the printed menus along the bar.',
+      es: 'Smokehouse y coffee bar en Tulum. Hice la fotografía de comida y diseñé los menús de marca, de las cajas de luz sobre la barra a los menús impresos del mostrador.',
     },
     story: [
       { k: { en: 'The problem', es: 'El problema' }, v: { en: 'A smokehouse and coffee bar in Tulum with a long menu and a street full of passers-by to win over.', es: 'Un smokehouse y coffee bar en Tulum con un menú largo y una calle llena de gente que pasa y hay que convencer.' } },
-      { k: { en: 'What I did', es: 'Lo que hice' }, v: { en: 'I shot the food and designed the branded menus, from the light boxes over the counter to the printed menus along the bar. My first project after university.', es: 'Hice la fotografía de comida y diseñé los menús de marca, de las cajas de luz sobre la barra a los menús impresos del mostrador. Mi primer proyecto al salir de la universidad.' } },
+      { k: { en: 'What I did', es: 'Lo que hice' }, v: { en: 'I shot the food and designed the branded menus, from the light boxes over the counter to the printed menus along the bar.', es: 'Hice la fotografía de comida y diseñé los menús de marca, de las cajas de luz sobre la barra a los menús impresos del mostrador.' } },
       { k: { en: 'The result', es: 'El resultado' }, v: { en: 'The food sells itself from the sidewalk: every dish is shown before anyone has to read a word.', es: 'La comida se vende sola desde la banqueta: cada plato se ve antes de que alguien tenga que leer una palabra.' } },
     ],
     facts: [
