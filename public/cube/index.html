@@ -635,6 +635,7 @@ body.section .lang,body.travel .lang,body.leaving .lang{opacity:0;pointer-events
 .sec :is(.wk-mare,.wk-ahau,.wk-yuu,.wk-sh) h1{margin-left:0}
 .wk-sb{display:none}
 .sec .wk.wk-lr h1 img{height:21px} @media (max-width:760px){.sec .wk.wk-lr h1 img{height:17px}}
+@media (min-width:761px){.wk-top{transition:top .28s var(--ease),height .4s var(--ease)} .wk[data-open="0"] .wk-top{height:clamp(80px,calc((var(--vh,100vh) - 57px)/var(--n,8)),132px)}}
 /* one quiet language for every control: plain text, an arrow, an underline for where you are. The quote is the only real button */
 .wk-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;border-radius:0;background:none;color:var(--wi);font-family:var(--mono);font-size:14.5px;line-height:1.25;text-decoration:underline transparent;text-underline-offset:6px;cursor:pointer;white-space:nowrap;transition:text-decoration-color .15s,color .15s}
 .wk-ar button{width:44px;height:44px;padding:0;border:0;background:none;color:var(--wi);font-family:var(--mono);font-size:19px;line-height:1;cursor:pointer} .wk-ar button{display:flex;align-items:center;justify-content:flex-end} .wk-ar svg{width:20px;height:12px} .wk-ar button:disabled{opacity:.28;cursor:default}
@@ -766,20 +767,29 @@ body.section .lang,body.travel .lang,body.leaving .lang{opacity:0;pointer-events
 @media (max-width:380px){.wk .adp-ads{column-gap:10px} .wk .adp-ads button{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.wk-top,.bl-b,.bl-l,.bl-s{transition:none!important} .wk-fold,.wk-bdy,.wk[data-open="0"] :is(.wk-fold,.wk-fold>div,.wk-bdy),.wk-tg i::after{transition:none!important} .wk-more svg{animation:none}}
 .sec[data-s="services"]{--bg:#060708;--tx:#ece8de;--mu:#b5b1a7;--ru:#1c1d1d;--ed:#77736a;--ac:#fff;background:#060708}
-/* contact: the ways to reach me first, then each service as a panel in its client's colours, with the work that proves it */
-.cn{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:24px;padding:clamp(32px,6vh,72px) clamp(20px,5vw,72px);min-height:min(620px,calc(100vh - 57px))}
-.cn h1{font-family:var(--mono);font-weight:400;font-size:clamp(34px,4vw,60px);line-height:1.1;letter-spacing:-.03em;margin:0;max-width:13em} .cn p{margin:22px 0 36px;max-width:34em;font-size:18px;line-height:1.6;color:var(--mu)}
-.cn-c{display:block;width:min(100%,540px);height:auto;justify-self:center;mix-blend-mode:lighten;-webkit-mask:radial-gradient(closest-side,#000 72%,transparent);mask:radial-gradient(closest-side,#000 72%,transparent)}
-.cp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .cp section{--p:clamp(20px,5vw,72px);display:flex;flex-direction:column;padding:clamp(36px,4vw,60px) var(--p);min-width:0} .cp section:nth-child(even){--p:clamp(20px,3.6vw,56px)}
-.cp h2{font-family:var(--mono);font-weight:400;font-size:clamp(26px,2.6vw,38px);line-height:1.15;letter-spacing:-.03em;margin:0} .cp p{margin:12px 0 clamp(28px,3vw,44px);max-width:30em;font-size:17px;line-height:1.55;color:inherit}
-.cp-a{display:flex;gap:clamp(12px,1.4vw,20px);margin-top:auto} .cp-a img{display:block;min-width:0;flex:var(--r) var(--r) 0;width:0;height:auto;aspect-ratio:var(--r)}
-.cp-b{background:#e9af1f;color:#0f4046} .cp-b .cp-a{margin:auto calc(-1*var(--p)) calc(-1*clamp(36px,4vw,60px))} .cp-m{background:#123642;color:#f3f1e6} .cp-d{background:#f3eee7;color:#22211e} .cp-w{background:#868a79;color:#0d0e0b}
-.cp-w .cp-a{height:clamp(220px,27vw,430px);overflow:hidden;margin-bottom:calc(-1*clamp(36px,4vw,60px))} .cp-w .cp-a img{flex:none;width:100%;height:auto;align-self:flex-start}
-.cp .cp-x{grid-column:1/-1;background:#a83511;color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);align-items:center;gap:clamp(32px,5vw,80px)} .cp-x p{margin-bottom:28px} .cp-x .cp-a{margin:0} .sec .cp-x .btn.ghost{color:#fff;border-color:#fff} .sec .cp-x .btn.ghost:hover{background:#fff;color:#a83511}
-@media (max-width:1000px){.cn .ctas{display:grid;grid-template-columns:1fr 1fr;gap:12px} .cn .ctas .btn{justify-content:center;padding-inline:10px} .cn .ctas .btn:nth-child(-n+2){grid-column:1/-1}}
-@media (max-width:760px){.cp-d .cp-a img:nth-child(3){display:none} .cn{grid-template-columns:1fr;min-height:0;padding-top:44px;padding-bottom:52px} .cn-c{display:none} .cn p{margin:18px 0 28px;font-size:17px}
-  .cp,.cp .cp-x{grid-template-columns:1fr} .cp section,.cp section:nth-child(even){--p:20px;padding-block:40px} .cp-b .cp-a,.cp-w .cp-a{margin-bottom:-40px} .cp-w .cp-a{height:78vw} .cp-x .cp-a{flex-wrap:wrap} .cp-x .cp-a img:first-child{flex:1 0 100%}}
-@media (max-width:760px){.cp-x .cp-a img:not(:first-child){flex:calc(var(--r)*100) 1 calc(var(--r)*60vw)}}
+/* contact: the services as a list, and the work that proves each one beside it. On a phone every service comes with its work, one after the other */
+.cn{position:relative;--p:clamp(20px,5vw,72px)} .cn,.cn *{box-sizing:border-box}
+.cn h2{font-weight:400;margin:0} .cn h2 button{display:block;width:100%;padding:0;border:0;background:none;color:var(--tx);font-family:var(--mono);font-size:26px;line-height:1.2;letter-spacing:-.03em;text-align:left;-webkit-tap-highlight-color:transparent}
+.cn-tx p{margin:0;font-size:16px;line-height:1.55;color:var(--mu);max-width:32em}
+.cn-s{position:relative;container-type:size;overflow:hidden} .cn-a{position:absolute;inset:0;margin:auto;display:flex;align-items:center;justify-content:center;gap:var(--ga,16px)} .cn-a img{display:block;min-width:0;height:auto}
+.cn-b{background:#e9af1f;color:#0f4046} .cn-m{background:#123642;color:#f3f1e6} .cn-d{background:#f3eee7;color:#22211e} .cn-w{background:#868a79;color:#0d0e0b} .cn-x{background:#a83511;color:#fff}
+/* each row of pieces is as big as the stage allows, whole, all at one height. --k is the sum of their proportions */
+.cn-s:not(.cn-b):not(.cn-w) .cn-a>img{flex:var(--r) var(--r) 0;width:0;aspect-ratio:var(--r)} .cn-s:not(.cn-w) .cn-a{width:min(100cqw - 2*var(--sx),(100cqh - 2*var(--sy))*var(--k) + 2*var(--ga,16px));height:fit-content} .cn-m{--k:1.6875} .cn-d{--k:2.4} .cn-x{--k:2.8671}
+.cn-s.cn-b .cn-a{width:100cqw} .cn-s.cn-b img{width:100%}
+.cn-sc{width:100%;height:100%;overflow:hidden} .cn-sc img{width:100%}
+.cn-c{display:none;font-family:var(--mono);font-size:14px}
+.sec .cn>.cn-go{background:none;padding:52px var(--p) 64px} .cn>.cn-go .btn{width:100%;justify-content:center;min-height:56px} .cn>.cn-go p{display:flex;gap:26px;margin:22px 0 0} .cn>.cn-go p a{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap;font-family:var(--mono);font-size:15px;color:var(--tx);text-decoration:underline var(--ed);text-underline-offset:7px;transition:text-decoration-color .15s} @media (hover:hover){.cn>.cn-go p a:hover{text-decoration-color:currentColor}} .cn>.cn-go p a:active{opacity:.6}
+@media (max-width:899px){.cn-i{padding-top:44px} .cn h2,.cn-tx{padding:0 var(--p)} .cn-tx{padding-top:8px;padding-bottom:22px} .cn h2 button{pointer-events:none} .cn-s{--sx:28px;--sy:26px;--ga:12px;height:min(84vw,520px)} .cn-w .cn-a{inset:28px 28px 0;align-items:flex-start} .cn-x{height:min(64vw,420px)}}
+@media (max-width:560px){.cn>.cn-go p{justify-content:space-between;gap:12px} .cn>.cn-go p a{font-size:14px} .cn-m,.cn-d{--sx:28px} .cn-m .cn-a>img:first-child,.cn-d .cn-a>img:last-child{display:none} .cn-m{--k:1.125} .cn-d{--k:1.6} .cn-x{--sx:20px;height:46vw}}
+@media (min-width:900px){
+  .cn{--w:clamp(350px,33vw,560px);height:calc(var(--vh,100vh) - 57px);min-height:560px;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(32px,6vh,64px) 0 clamp(28px,5vh,52px)}
+  .cn-l,.cn>.cn-go{width:var(--w);padding:0 32px 0 var(--p)!important} .cn h2 button{padding:clamp(7px,calc(4vh - 17px),20px) 0;font-size:clamp(24px,2.1vw,34px);color:var(--dm,#8b887f);cursor:pointer;transition:color .2s} .cn-i.on h2 button{color:var(--tx);cursor:default} @media (hover:hover){.cn h2 button:hover{color:var(--tx)}}
+  .cn-tx{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .28s cubic-bezier(.23,1,.32,1),visibility 0s .28s} .cn-tx p{min-height:0;overflow:hidden} .cn-i.on .cn-tx{grid-template-rows:1fr;visibility:visible;transition-delay:0s} .cn-i.on .cn-tx p{padding-bottom:0} .cn-i.on{padding-bottom:clamp(8px,1.4vh,16px)}
+  .cn-s{position:absolute;left:var(--w);right:0;top:0;bottom:0;--sx:clamp(32px,4vw,90px);--sy:88px;--ga:clamp(16px,1.6vw,30px);opacity:0;visibility:hidden;transition:opacity .3s cubic-bezier(.23,1,.32,1),visibility 0s .3s} .cn-i.on .cn-s{opacity:1;visibility:visible;transition-delay:0s;z-index:1}
+  .cn-w .cn-a{inset:clamp(36px,7vh,72px) clamp(40px,7cqw,120px) 0;align-items:flex-start} .cn-sc{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none} .cn-sc::-webkit-scrollbar{display:none}
+  .cn-c{display:block;position:absolute;left:var(--sx);bottom:30px} .cn-w .cn-c{display:none} .cn>.cn-go .btn{width:auto;min-height:52px} .cn>.cn-go p{margin-top:14px;gap:clamp(16px,1.5vw,26px)} .cn>.cn-go p a{font-size:clamp(14px,1.05vw,15px)}
+}
+@media (prefers-reduced-motion:reduce){.cn-s,.cn-tx{transition:none!important}}
 </style>
 
 <script type="importmap">
@@ -950,7 +960,7 @@ let state='cube', current=null;
 let renderer, scene, camera, composer, cube, body, beams, ground, atlasU={value:null};
 const liquidU={uT:{value:0},uLiquid:{value:.11}};
 // the Work face is a window into a lit room: uCam is the camera seen from the cube, uClear goes to 1 under the pointer
-const roomU={uCam:{value:new THREE.Vector3(0,0,8)},uClear:{value:0},uGold:{value:1}};
+const roomU={uCam:{value:new THREE.Vector3(0,0,8)},uClear:{value:0}};
 const XA=new THREE.Vector3(1,0,0), YA=new THREE.Vector3(0,1,0), ZA=new THREE.Vector3(0,0,1), _q=new THREE.Quaternion(), _v=new THREE.Vector3(), _m=new THREE.Matrix4();
 const QT=new THREE.Quaternion().setFromEuler(new THREE.Euler(.36,-.62,0,'XYZ')), QD=QT.clone();
 const FN0=PLACE.map(P=>new THREE.Vector3(...P.n)), FUP0=[], FACEQ=[];
@@ -1050,15 +1060,15 @@ void main(){ vec3 d=normalize(vP-uCam), iv=1./(d+sign(d)*1e-5), lo=(vec3(-1.75,-
 const chromeMat=U=>{ const m=new THREE.MeshPhysicalMaterial({color:0xe3e6e9,metalness:1,roughness:.035,clearcoat:1,clearcoatRoughness:.02,
     iridescence:.22,iridescenceIOR:1.45,iridescenceThicknessRange:[220,520],envMapIntensity:1.25});
   m.onBeforeCompile=sh=>{
-    Object.assign(sh.uniforms,{uT:U.uT,uLiquid:U.uLiquid,uAtlas:U.uAtlas,uCam:roomU.uCam,uClear:roomU.uClear,uGold:roomU.uGold,uSweep:{value:reduce?0:1},uAx:{value:AX},uAy:{value:AY},uFN:{value:FN}});
+    Object.assign(sh.uniforms,{uT:U.uT,uLiquid:U.uLiquid,uAtlas:U.uAtlas,uCam:roomU.uCam,uClear:roomU.uClear,uSweep:{value:reduce?0:1},uAx:{value:AX},uAy:{value:AY},uFN:{value:FN}});
     sh.vertexShader='varying vec3 vObj; varying vec3 vON;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vObj=position; vON=normal;');
     sh.fragmentShader=`varying vec3 vObj; varying vec3 vON; uniform float uT; uniform float uLiquid; uniform mat3 normalMatrix;
-uniform vec3 uCam; uniform float uClear; uniform float uGold; uniform float uSweep; float eF=0.; uniform sampler2D uAtlas; uniform vec3 uAx[6]; uniform vec3 uAy[6]; uniform vec3 uFN[6];
+uniform vec3 uCam; uniform float uClear; uniform float uSweep; float eF=0.; uniform sampler2D uAtlas; uniform vec3 uAx[6]; uniform vec3 uAy[6]; uniform vec3 uFN[6];
 float eM=0., eB=0.; vec2 eG=vec2(0.); vec3 eAx=vec3(1,0,0), eAy=vec3(0,1,0);
 void etch(){
   int k=0; float b=-2.;
   for(int i=0;i<6;i++){ float d=dot(normalize(vON),uFN[i]); if(d>b){ b=d; k=i; } }
-  eAx=uAx[k]; eAy=uAy[k]; eF=k==0?smoothstep(.72,.97,b)*uGold:0.;
+  eAx=uAx[k]; eAy=uAy[k]; eF=k==0?smoothstep(.72,.97,b):0.;
   vec2 uv=vec2(dot(vObj,eAx),dot(vObj,eAy))/1.8+.5;
   float on=step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.)*smoothstep(.9,.98,b);
   int r=k/3; vec2 cell=vec2(float(k-3*r),float(r));
@@ -1226,7 +1236,6 @@ function frame(now){ if(++seatN>45){ seatN=0; seat(); }
   cube.visible=true;
   const mini=state==='section'||(anim&&anim.kind==='out');
   { const u=beams.material.uniforms.uFade; beams.visible=!mini; if(mini) u.value=0; else u.value=Math.min(u.value+dt/.7,smooth(1.6,4.2,camera.position.z)); } // the light comes up again after a visit
-  roomU.uGold.value=state==='section'?0:anim&&anim.kind==='out'?smooth(.45,1,anim.k||0):1;
   const seen=()=>{ cube.updateMatrixWorld(); roomU.uCam.value.copy(camera.position).applyMatrix4(_m.copy(cube.matrixWorld).invert()); }; // where the camera is, seen from the cube
   if(mini){
     if(state==='section'){ if(mdrag) {} else { if(!reduce) spin(dt*.2,dt*.08); spin(mvY*dt*60,mvP*dt*60); const f=Math.pow(.14,dt); mvY*=f; mvP*=f; } }
@@ -1783,19 +1792,14 @@ const RENDER={
   nightlife:()=>`${WOR()}<div class="sw">${MORE}</div>`,   // the event site is the whole page, edge to edge
   photography:F=>`<div class="orb" id="orb"><div class="orb-g"></div><canvas tabindex="0" aria-label="${LANG==='es'?'Órbita de fotos. Deslice el anillo para llevar una foto al centro.':'Photo orbit. Slide the ring to bring a photo to the middle.'}"></canvas><div class="orb-v"></div><div class="sr" id="orbs" role="status" aria-live="polite"></div><div class="orb-a" id="orba"><div class="orb-l"><div class="orb-li" id="orbl" role="group" aria-label="${LANG==='es'?'Álbumes':'Albums'}"></div></div><button class="orb-t" id="orbt" aria-expanded="false" aria-controls="orbl" aria-label="${LANG==='es'?'Álbumes':'Albums'}"><span class="otx"></span><svg class="oar" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 6.5L5 3L8.5 6.5"/></svg></button></div></div>`,
   work:()=>WORK(),
-  services:()=>{ const im=(f,w,h,a)=>`<img src="/work/${f}" width="${w}" height="${h}" alt="${a}" style="--r:${(w/h).toFixed(4)}" loading="lazy" decoding="async">`;
-    return `<div class="cn"><div class="cn-t"><h1>Tell me about your business.</h1>
-      <p>Or start with the free review: I go through your ads, website and social as a new customer would, and show you where they hesitate or leave. Back in 24 hours.</p>
-      <div class="ctas"><a class="btn primary" href="https://tonight.design/brief/review" target="_blank" rel="noopener">Get my free review ${AR}</a><a class="btn ghost" href="https://tonight.design/brief" target="_blank" rel="noopener">Start a project</a><a class="btn ghost" href="mailto:julian@tonight.design">Email</a><a class="btn ghost" href="https://wa.me/352621585610" target="_blank" rel="noopener">WhatsApp</a></div></div>
-      <img class="cn-c" src="/img/cube-chrome-hero.webp" width="1100" height="1100" alt=""></div>
-    <div class="cp">
-      <section class="cp-b"><h2>Brand</h2><p>A new identity or a tidy-up, delivered as a design system your team can use.</p><div class="cp-a">${im('mare-banner.webp',1800,917,'The Máre logo, two of its characters and the menu')}</div></section>
-      <section class="cp-m"><h2>Monthly creative</h2><p>Social media content, print and ad creative, in English and Spanish. One month minimum.</p><div class="cp-a">${im('ahau-nye-story-poster.webp',720,1280,'Ahau New Year’s Eve party')}${im('ahau-dj-sessions.webp',720,1280,'Ahau DJ Sessions')}${im('ahau-christmas.webp',720,1280,'Ahau Christmas menu')}</div></section>
-      <section class="cp-d"><h2>Meta ads</h2><p>I design the campaigns, launch and test them, and send a short monthly report. Ad spend is paid separately, by you.</p><div class="cp-a">${im('la-reserva-ad-en-1.webp',864,1080,'La Reserva ad, Architectural Digest')}${im('la-reserva-ad-en-2.webp',864,1080,'La Reserva ad, 42 residences')}${im('la-reserva-ad-en-3.webp',864,1080,'La Reserva ad, designed by Co-Lab')}</div></section>
-      <section class="cp-w"><h2>Websites</h2><p>From one landing page to a full site, designed for clarity and trust so a visitor says yes.</p><div class="cp-a">${im('la-reserva-site-full.webp',1200,6834,'The La Reserva website')}</div></section>
-      <section class="cp-x"><div><h2>Custom project</h2><p>A mix of these, or something else. Tell me what you need and I’ll put it together in one quote.</p><a class="btn ghost" href="https://tonight.design/brief" target="_blank" rel="noopener">Start a project ${AR}</a></div>
-        <div class="cp-a">${im('yuu/yuu-bar.webp',1440,940,'The bar at YUU')}${im('yuu-menu-1.webp',1700,2200,'The YUU menu')}${im('yuu/ad-food-story-en.webp',1080,1920,'YUU ad for sushi')}</div></section>
-    </div>`; }
+  services:()=>{ const im=(f,w,h,a)=>`<img src="/work/${f}" width="${w}" height="${h}" alt="${a}" style="--r:${(w/h).toFixed(4)}" decoding="async">`, l=LANG,
+      L=[['Brand','A new identity or a tidy-up, delivered as a design system your team can use.','Máre','b',im('mare-banner.webp',1800,917,'The Máre logo, two of its characters and the menu')],
+        ['Monthly creative','Social media content, print and ad creative, in English and Spanish. One month minimum.','Ahau Collection','m',im('ahau-nye-story-poster.webp',720,1280,'Ahau New Year’s Eve party')+im('ahau-dj-sessions.webp',720,1280,'Ahau DJ Sessions')+im('ahau-christmas.webp',720,1280,'Ahau Christmas menu')],
+        ['Meta ads','I design the campaigns, launch and test them, and send a short monthly report. Ad spend is paid separately, by you.','La Reserva','d',im(`la-reserva-ad-${l}-1.webp`,864,1080,'La Reserva ad, Architectural Digest')+im(`la-reserva-ad-${l}-2.webp`,864,1080,'La Reserva ad, 42 residences')+im(`la-reserva-ad-${l}-3.webp`,864,1080,'La Reserva ad, designed by Co-Lab')],
+        ['Websites','From one landing page to a full site, designed for clarity and trust so a visitor says yes.','La Reserva','w',`<div class="cn-sc" role="region" aria-label="The La Reserva website">${im('la-reserva-site-full.webp',1200,6834,'The La Reserva website')}</div>`],
+        ['Custom project','A mix of these, or something else. Tell me what you need and I’ll put it together in one quote.','YUU','x',im('yuu/yuu-bar.webp',1440,940,'The bar at YUU')+im('yuu-menu-1.webp',1700,2200,'The YUU menu')+im(`yuu/ad-food-story-${l}.webp`,1080,1920,'YUU ad for sushi')]];
+    return `<div class="cn"><h1 class="sr">Contact</h1><div class="cn-l">${L.map(([n,d,c,k,a],i)=>`<section class="cn-i${i?'':' on'}"><h2><button type="button" aria-expanded="${!i}" aria-controls="cn-${k}">${n}</button></h2><div class="cn-tx"><p>${d}</p></div><div class="cn-s cn-${k}" id="cn-${k}"><div class="cn-a">${a}</div><span class="cn-c">${c}, ${T(n).replace(/^[A-Z](?=[a-z])/,x=>n==='Meta ads'&&l==='en'?x:x.toLowerCase())}</span></div></section>`).join('')}</div>
+      <div class="cn-go"><a class="btn primary" href="https://tonight.design/brief/review" target="_blank" rel="noopener">Get my free review ${AR}</a><p><a href="https://tonight.design/brief" target="_blank" rel="noopener">Start a project</a><a href="mailto:julian@tonight.design">Email</a><a href="https://wa.me/352621585610" target="_blank" rel="noopener">WhatsApp</a></p></div></div>`; }
 };
 /* ---------------- Photography orbit ---------------- */
 let orbRefresh=null;
@@ -2017,6 +2021,10 @@ function toTop(el,again){ const S=$('#sec'), h=S.querySelector('.sh'), d=Math.ro
   barLock=performance.now()+(reduce?60:750); h.classList.toggle('off',hide); S.scrollBy({top:d-(hide?0:56),behavior:reduce?'instant':'smooth'});
   // the page can still be growing while it scrolls: look once more and finish the move
   if(!again) setTimeout(()=>{ if(el.dataset.open==='1'&&Math.abs(el.getBoundingClientRect().top-(hide?0:56))>3&&!S._touch) toTop(el,1); },reduce?80:760); }
+function initCn(S){ const I=[...S.querySelectorAll('.cn-i')], mq=matchMedia('(min-width:900px)');
+  const set=k=>I.forEach((e,i)=>{ e.classList.toggle('on',i===k); e.querySelector('button').setAttribute('aria-expanded',i===k); });
+  I.forEach((e,i)=>e.querySelector('button').onclick=()=>{ if(mq.matches&&!e.classList.contains('on')){ set(i); blip(760,.03,.02); } });
+  const fit=()=>{ I.forEach(e=>{ e.querySelector('button').disabled=!mq.matches; const c=e.querySelector('.cn-sc'); if(c) c.tabIndex=mq.matches?0:-1; }); }; fit(); mq.onchange=fit; }
 function bindSection(S){
   S.querySelectorAll('.wk-s:not([data-loop]) .wk-orb').forEach(o=>{ if(reduce) return; const io=new IntersectionObserver(es=>{ if(!es.some(x=>x.isIntersecting)) return; io.disconnect(); loadWO(()=>{ if(!o.isConnected||!window.mountWhiteoutOrb) return; const d=document.createElement('div'); d.className='lv'; o.appendChild(d); window.mountWhiteoutOrb(d); setTimeout(()=>o.classList.add('on'),250); }); },{root:S,rootMargin:'300px 0px'}); io.observe(o); });   // the event site's own spinning sphere
   S.querySelectorAll('.wo-host').forEach(h=>loadWO(()=>window.mountWhiteout(h)));
@@ -2043,6 +2051,7 @@ function showSection(){
   delete S.dataset.hs;
   if(F.id==='hospitality'||F.id==='food'){ hpRefresh=()=>{ if(state==='section'&&(current.id==='hospitality'||current.id==='food')) hsShow(hsCur); }; hsShow('hub'); }
   else { S.innerHTML=head(F)+RENDER[F.id](F); S.scrollTop=0; bindSection(S); }
+  if(F.id==='services') initCn(S);
   if(F.id==='photography'){ const o=S.querySelector('#orb'); if(o) initOrbit(o); }
   document.body.classList.toggle('nogr',F.id!=='nightlife');
   S.classList.add('on'); chord();
