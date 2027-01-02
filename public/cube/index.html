@@ -198,6 +198,11 @@ body.section #gl,body.leaving #gl{z-index:30;pointer-events:none}
 .sec .btn .ar{transition:transform .2s} .sec .btn:hover .ar{transform:translateX(4px)}
 .sec .btn.primary{background:var(--tx);border-color:var(--tx);color:var(--bg)}
 .sec .btn.primary:hover{background:var(--ac);border-color:var(--ac);color:#000}
+.sec a.btn.primary[href$="/brief/review"]{position:relative;overflow:hidden;isolation:isolate;color:#0b0c0d;border-color:transparent;background:linear-gradient(115deg,#8d949b 0%,#f4f7fa 22%,#aab1b8 38%,#fff 52%,#7c848b 70%,#dfe4e9 88%,#9aa2a9 100%);box-shadow:0 0 0 1px rgba(255,255,255,.2),0 8px 30px -8px rgba(207,216,225,.55)}
+.sec a.btn.primary[href$="/brief/review"]::after{content:"";position:absolute;z-index:-1;top:-20%;bottom:-20%;left:-45%;width:32%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);animation:chromeShine 4.2s ease-in-out infinite}
+@keyframes chromeShine{0%,55%{left:-45%}100%{left:125%}}
+.sec a.btn.primary[href$="/brief/review"]:hover{background:linear-gradient(115deg,#a3aab1 0%,#fff 24%,#bcc3ca 40%,#fff 54%,#939aa1 72%,#eef2f5 90%,#aeb5bc 100%);color:#000;border-color:transparent}
+@media (prefers-reduced-motion:reduce){.sec a.btn.primary[href$="/brief/review"]::after{animation:none;left:55%}}
 .sec .btn.ghost:hover{color:var(--ac);border-color:var(--ac)}
 .sec .btn.sm{font-size:13px;padding:10px 16px;min-height:42px}
 .ctas{display:flex;flex-wrap:wrap;gap:12px}
@@ -677,7 +682,7 @@ body.section .lang,body.travel .lang,body.leaving .lang{opacity:0;pointer-events
 .wk-lg4{background:#fff;display:grid;align-items:center;padding:0 clamp(16px,3vw,48px)} .wk-lg4>div{padding-bottom:clamp(14px,2.7vw,40px);display:flex;align-items:flex-end;justify-content:space-evenly;gap:clamp(14px,4vw,64px)} .wk .wk-lg4 img{height:auto;flex:0 1 auto;min-width:0} .wk-lg4 img:nth-child(1){width:9.6%} .wk .wk-lg4 img:nth-child(2){transform:translateY(32.5%)} .wk-lg4 img:nth-child(2){width:10.8%} .wk-lg4 img:nth-child(3){width:19%} .wk-lg4 img:nth-child(4){width:13.4%}
 .wk-ahau .wk-sw{grid-template-columns:repeat(8,1fr)} .wk-ahau .wk-sw .lt:first-child,.wk-yuu .wk-sw span:first-child,.wk-kk .wk-sw span:first-child{box-shadow:inset 0 0 0 1px var(--ln)}
 .wk-yuu .wk-sw span:first-child{box-shadow:inset 0 0 0 2px #fff} .wk-kk .wk-sw span:first-child{box-shadow:inset 0 0 0 1px var(--wi)} .wk-kk .wk-logo{box-shadow:inset 0 0 0 1px var(--wi)}
-.wk-lr .wk-logo img{width:min(430px,54%)}
+.wk-lr .wk-logo img{width:min(520px,66%);height:auto}
 .wk-lr .ts :is(.ts-b,.ts-n){color:#22211e;opacity:1}
 /* the opening picture keeps the page margin on the left on a big screen and runs to the edge on a phone */
 .wk-half:not(.en)>.wk-ph{width:calc(100% + var(--g));max-width:none;margin-left:calc(-1*var(--g))} .wk-half>.wk-cv{margin-left:calc(-1*var(--g))} 
@@ -1544,9 +1549,9 @@ const wkMenus=[['breakfast','Breakfast'],['lunch','Lunch'],['drinks','Drinks']];
 const WK_PAIRS=[['Revolution 909','whiteout-source-grab',[720,1280],'whiteout-revolution-909-v2-poster'],['XTAL','whiteout-source-carve',[720,1280],'whiteout-xtal-v4-poster'],['Voyager','whiteout-source-night-crop',[656,1166],'whiteout-voyager-v3-poster']];
 // always sorted by category: hospitality, Whiteout, restaurants, photography
 const WKP=[
-  {id:'lr',name:'La Reserva',title:'La Reserva',go:'hospitality',all:'Hospitality',s:[
+  {id:'lr',name:'La Reserva',title:'<img src="/work/la-reserva-residences-black.png" alt="La Reserva Tulum Residences" width="619" height="105">',go:'hospitality',all:'Hospitality',s:[
     wkIntro('brochure-en-02.webp','A residence at La Reserva, open to its pool',1600,900,'La Reserva is a collection of 42 residences in the Tulum jungle.','I designed the website and the sales brochure, and I make and run the Meta ads. Units are selling to buyers who first met La Reserva through them.'),
-    {t:'Brand',c:'wk-br',h:l=>`<div class="wk-logo"><img src="/work/la-reserva-logo-official.png" alt="La Reserva Tulum logo" width="1334" height="784"></div>
+    {t:'Brand',c:'wk-br',h:l=>`<div class="wk-logo"><img src="/work/la-reserva-residences-white.png" alt="La Reserva Tulum Residences logo" width="619" height="105"></div>
       <div class="wk-bd"><div class="wk-sw"><span style="background:#fbf8f3">Cream</span><span style="background:#868a79">Sage</span><span class="lt" style="background:#494c54">Slate</span><span class="lt" style="background:#22211e">Ink</span></div>
       ${wkTy('lr',l)}</div>`},
     wkWork('Brochure','Sales brochure',"Sent to buyers after their first chat. It covers the architecture, the residences and the life around them, in English and Spanish.",()=>book(15)),
