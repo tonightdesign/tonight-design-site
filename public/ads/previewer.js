@@ -378,7 +378,7 @@ fromHash();{const k=st.ad;render();fit();if(isM()&&st.pl!=='stories'){const firs
 /* ---- embed only: everything below runs inside HOST and nowhere else ---- */
 function placements(){return ['feed','stories','reels'].filter(pl=>adsFor(pl).length)}
 /* embed: T is the list the phone scrolls through. In Feed it is the cards of one ad, in Stories and Reels all the frames of all the ads */
-function flat(){return st.pl==='feed'?frames().map((f,i)=>({k:st.ad,i,f})):adsFor(st.pl).flatMap(([k,a])=>framesOf(a,st.pl).map((f,i)=>({k,i,f})))}
+function flat(){return st.pl==='feed'||(E&&E.solo)?frames().map((f,i)=>({k:st.ad,i,f})):adsFor(st.pl).flatMap(([k,a])=>framesOf(a,st.pl).map((f,i)=>({k,i,f})))}
 function at(){return Math.max(0,T.findIndex(x=>x.k===st.ad&&x.i===st.i))}
 function goTo(k,smooth=true){const s=$('snap');if(!s)return;k=Math.max(0,Math.min(T.length-1,k));aim=k;clearTimeout(aimT);aimT=setTimeout(()=>aim=null,600);if(smooth&&Math.abs(k-at())<3)glide(s,k*340);else{stopTw();s.style.scrollSnapType='';s.scrollTo({left:k*340,behavior:'auto'})}}
 /* moves the cards itself instead of the browser's smooth scroll, so they always arrive on a card */
@@ -387,7 +387,7 @@ function glide(s,x){stopTw();const a=s.scrollLeft,t0=performance.now();s.style.s
   if(STILL||Math.abs(a-x)<1)return end();
   const f=n=>{const p=Math.max(0,Math.min(1,(n-t0)/360));s.scrollLeft=a+(x-a)*(1-Math.pow(1-p,3));if(p<1)twR=requestAnimationFrame(f);else end()};twR=requestAnimationFrame(f);twT=setTimeout(end,600)}
 function setAd(k){const a=ADS[k],pl=st.pl;if(!framesOf(a,pl).length||!(a.places||[pl]).includes(pl))st.pl=placements().find(p=>adsFor(p).some(x=>x[0]===k));
-  if(st.pl===pl&&pl!=='feed'){goTo(T.findIndex(x=>x.k===k));return}
+  if(st.pl===pl&&pl!=='feed'&&!(E&&E.solo)){goTo(T.findIndex(x=>x.k===k));return}
   st.ad=k;st.i=0;render()}
 /* what sits over a story or reel: header, progress, button, caption. Redrawn only when the frame changes */
 function chrome(){const c=$('chr');if(!c)return;const a=a0(),n=framesOf(a,st.pl).length,who=`<div class="who">${AVA('width:30px;height:30px')}<div><div class="n">${BN()}</div><div class="s">${spL()}</div></div></div>`;
@@ -490,7 +490,7 @@ AdsPreview.embed=function(el,config,opt={}){
   const own=document.createElement('style');own.textContent=EMBED_CSS;
   const wrap=document.createElement('div');wrap.style.visibility='hidden';wrap.innerHTML=EMBED_MARKUP;
   const box=wrap.firstElementChild,stage=box.querySelector('.stage');stage.setAttribute('aria-label',opt.label||(config.brand&&config.brand.name)||'');
-  css.onload=css.onerror=()=>{if(dead||api)return;wrap.style.visibility='';api=AdsPreview(config,{root,box,stage,controls:opt.controls,lang})};
+  css.onload=css.onerror=()=>{if(dead||api)return;wrap.style.visibility='';api=AdsPreview(config,{root,box,stage,controls:opt.controls,lang,solo:opt.solo})};
   root.replaceChildren(css,own,wrap);
   return {setLang(l){lang=l;if(api)api.setLang(l)},reset(){if(api)api.reset()},_can(d){return !!api&&api.can(d)},drop(){el.dispatchEvent(new CustomEvent('adhold'))},full(on){if(api)api.full(on);else el.toggleAttribute('data-full',on)},destroy(){dead=true;if(api)api.destroy();root.replaceChildren()}};
 };
